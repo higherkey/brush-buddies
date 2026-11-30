@@ -13,7 +13,7 @@
   const achievementPrefix = 'achievement:';
   const starters = Object.freeze(['cat', 'bunny']);
   const catalog = [
-    ['cat', '🐱', 'Toebean the Cat', 'meow', 'cottage'],
+    ['cat', '🐱', 'Tobee the Cat', 'meow', 'cottage'],
     ['bunny', '🐰', 'Bubbles the Bunny', 'squeak', 'meadow'],
     ['koala', '🐨', 'Koko the Koala', 'koala', 'eucalyptus'],
     ['dog', '🐶', 'Scout the Puppy', 'woof', 'cottage'],
@@ -96,7 +96,7 @@
   let state, loadedScope;
 
   function get(id) { return byId.get(id); }
-  function nickname(id) { return id === 'cat' ? 'Tobee' : get(id)?.name.split(' ')[0]; }
+  function nickname(id) { return get(id)?.name.split(' ')[0]; }
   function isSimpleCredit(id) { return id.startsWith(brushPrefix) || id.startsWith('simple:'); }
   function isAchievementCredit(id) { return id.startsWith(achievementPrefix); }
   function isVisitCredit(id) { return !isSimpleCredit(id) && !isAchievementCredit(id); }

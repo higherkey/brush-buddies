@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
 
   const LEGACY_ANIMALS = {
-    cat: ["🐱", "Toebean the Cat", "meow"],
+    cat: ["🐱", "Tobee the Cat", "meow"],
     bunny: ["🐰", "Bubbles the Bunny", "squeak"],
     koala: ["🐨", "Koko the Koala", "koala"],
     dog: ["🐶", "Scout the Puppy", "woof"],
@@ -1555,7 +1555,7 @@
     $("theme-select").value = selected;
     save();
     applyTheme();
-    say(selected === "cat" ? "Hello! I'm Toebean. You can call me Tobee!" : "Hello! I'm " + animal()[1] + "!");
+    say("Hello! I'm " + animal()[1] + "!");
     render();
   });
 

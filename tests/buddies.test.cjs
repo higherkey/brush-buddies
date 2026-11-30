@@ -44,7 +44,7 @@ test('profile scopes keep guest and sibling collections separate', () => {
 test('standalone Node and browser exports expose distinct animals and valid homes', () => {
   const api = require('../buddies.js');
   assert.ok(api.catalog.length >= 60);
-  assert.equal(api.get('cat').name,'Toebean the Cat');
+  assert.equal(api.get('cat').name,'Tobee the Cat');
   assert.equal(api.nickname('cat'), 'Tobee');
   assert.equal(api.get('bunny').name,'Bubbles the Bunny');
   assert.equal(api.get('fox').name,'Finn the Fox');
