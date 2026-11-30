@@ -50,7 +50,7 @@
     }
     record(data, ['collection', 'journal']);
     record(data.collection, ['visits', 'completed', 'credits'], ['daily']);
-    record(data.journal, ['stickers', 'sessions', 'last']);
+    record(data.journal, ['stickers', 'sessions', 'last'], ['kept']);
     record(data.collection.visits);
     record(data.collection.credits);
     record(data.journal.stickers);
@@ -63,12 +63,24 @@
     for (const [key, value] of Object.entries(data.collection.credits)) credits[session(key)] = animal(value, catalog);
     const stickers = {};
     for (const [key, value] of Object.entries(data.journal.stickers)) stickers[sticker(key)] = count(value);
+    // Optional: the treasures each buddy kept, { buddyId: { stickerId: count } }.
+    let kept;
+    if (Object.hasOwn(data.journal, 'kept')) {
+      record(data.journal.kept);
+      kept = {};
+      for (const [buddy, items] of Object.entries(data.journal.kept)) {
+        record(items);
+        const clean = {};
+        for (const [key, value] of Object.entries(items)) clean[sticker(key)] = count(value);
+        kept[animal(buddy, catalog)] = clean;
+      }
+    }
     if (typeof data.journal.last !== 'string' || data.journal.last.length > 64) fail();
     if (data.journal.last) id(data.journal.last, 64, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     // Daily selection belongs to the current profile and is deliberately not synced.
     return {
       collection: { visits, completed: [...new Set(completed)], credits },
-      journal: { stickers, sessions: count(data.journal.sessions), last: data.journal.last }
+      journal: { stickers, sessions: count(data.journal.sessions), last: data.journal.last, ...(kept ? { kept } : {}) }
     };
   }
 
@@ -90,6 +102,10 @@
       result.collection.visits[buddyId] = count((result.collection.visits[buddyId] || 0) + 1);
       result.journal.stickers[stickerId] = count((result.journal.stickers[stickerId] || 0) + 1);
       result.journal.sessions = count(result.journal.sessions + 1);
+      // Each trip's treasure belongs to the buddy who walked it.
+      const kept = result.journal.kept ||= {};
+      const items = kept[buddyId] ||= {};
+      items[stickerId] = count((items[stickerId] || 0) + 1);
     }
     return result;
   }

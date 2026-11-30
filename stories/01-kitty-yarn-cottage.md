@@ -1,6 +1,6 @@
 # Tobee and the Runaway Ball of Yarn
 
-**Buddy:** Toebean the Cat (Tobee)
+**Buddy:** Tobee the Cat
 
 **Destination:** Tobee's Yarn Cottage
 
@@ -8,7 +8,7 @@
 **Goal item:** Ball of Yarn  
 **Read-aloud time:** About 5 minutes
 
-Toebean the Cat, or Tobee to her friends, had a very important job to do.
+Tobee the Cat had a very important job to do.
 
 Today was the day she would make the softest, warmest blanket in the whole cottage. It would be just the right size for a little mouse who had been shivering outside her window every evening.
 

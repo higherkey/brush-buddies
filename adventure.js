@@ -8,6 +8,7 @@
   const COLLECTION = window.BB_BUDDIES;
   const STORIES = window.BB_STORYBOOK;
   const ACHIEVEMENTS = window.BB_ACHIEVEMENTS;
+  const RARITY = window.BB_RARITY;
   if (!DATA) return;
 
   const KEY = "brushBuddiesAdventureV1";
@@ -21,12 +22,20 @@
     destinations.set(d.id, existing ? { ...existing, stickers: [...existing.stickers, ...d.stickers] } : d); // Preserve named home metadata; keep previously earned legacy stickers.
   });
   const ALL = [...destinations.values()];
+  // Every sticker has a rarity tier; the Shooting Star is the one legendary find.
+  const stickerInfo = new Map([[RARE.id, { ...RARE, rarity: "legendary" }]]);
+  ALL.forEach(d => d.stickers.forEach((st, index) => {
+    if (!stickerInfo.has(st.id)) stickerInfo.set(st.id, { ...st, rarity: RARITY ? RARITY.tierAt(index) : "common" });
+  }));
+  const rarityOf = id => stickerInfo.get(id)?.rarity || "common";
+  const FIND_KEY = "brushBuddiesPendingFindV1";
+  const findKey = scope => FIND_KEY + (scope ? ':' + scope : '');
 
   const $ = id => document.getElementById(id);
   const pick = list => list[Math.floor(Math.random() * list.length)];
 
   function emptyStore() {
-    return { v: 1, stickers: {}, sessions: 0, last: "" };
+    return { v: 1, stickers: {}, sessions: 0, last: "", kept: {} };
   }
 
   // Journal progress lives under its own key so "Reset settings" never wipes it.
@@ -40,6 +49,15 @@
         }
       }
       if (Number.isInteger(v?.sessions) && v.sessions > 0) out.sessions = v.sessions;
+      // kept: the treasures each buddy chose for their own collection, { buddyId: { stickerId: count } }.
+      if (v && typeof v.kept === "object" && v.kept && !Array.isArray(v.kept)) {
+        for (const [buddy, items] of Object.entries(v.kept)) {
+          if (!/^[a-z]+(?:-[a-z]+)*$/.test(buddy) || !items || typeof items !== "object") continue;
+          for (const [id, n] of Object.entries(items)) {
+            if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && Number.isSafeInteger(n) && n > 0) (out.kept[buddy] ||= {})[id] = n;
+          }
+        }
+      }
       if (typeof v?.last === "string") out.last = v.last;
       return out;
     } catch {
@@ -56,6 +74,25 @@
   let readerTicket = 0;
   const rewardedSessions = new Set();
   let activeEncounter, displayedScope;
+  let pendingPick = null; // the three treasures waiting for a choice
+
+  function loadFind(scope = window.BB_PROFILE_SCOPE || "") {
+    try {
+      const v = JSON.parse(localStorage.getItem(findKey(scope)) || "null");
+      if (v && typeof v.creditId === "string" && v.scope === scope && COLLECTION?.get(v.buddy) && Array.isArray(v.offers) &&
+        v.offers.length && v.offers.every(o => o && stickerInfo.has(o.id))) {
+        return { ...v, offers: v.offers.map(o => stickerInfo.get(o.id)) };
+      }
+    } catch {}
+    return null;
+  }
+
+  function saveFind(scope, find) {
+    try {
+      if (find) localStorage.setItem(findKey(scope), JSON.stringify({ ...find, offers: find.offers.map(o => ({ id: o.id })) }));
+      else localStorage.removeItem(findKey(scope));
+    } catch {}
+  }
 
   function persist(scope = window.BB_PROFILE_SCOPE) {
     try {
@@ -146,7 +183,6 @@
       displayedScope = s.profileScope;
       $("unlock-status").textContent = "";
     }
-    $("simple-journal-open").hidden = on;
     $("adv-scene").hidden = !on;
     $("adv-bar").hidden = !on;
     if (on) {
@@ -160,6 +196,7 @@
       }
       renderScene(s);
       renderEncounter(s);
+      if (pendingPick && !treasureTimer) showPick();
       if (COLLECTION) {
         $("buddy-name").textContent = s.buddyName;
         const visiting = s.buddy === COLLECTION.daily();
@@ -195,7 +232,7 @@
     const total = COLLECTION.metrics(collection, loadStore()).brushes;
     const next = ACHIEVEMENTS.milestones.find(rule => !COLLECTION.unlocked(rule.id, collection));
     $("buddy-status").textContent = next
-      ? total + '/' + next.goal + ' brushes for ' + COLLECTION.get(next.id).name
+      ? 'Next buddy: ' + COLLECTION.get(next.id).name + ' · ' + total + '/' + next.goal + (next.goal === 1 ? ' brush' : ' brushes')
       : total + (total === 1 ? ' brush finished' : ' brushes finished');
   }
 
@@ -210,7 +247,7 @@
     button.hidden = !rule;
     if (!rule) { activeEncounter = null; return; }
     if (activeEncounter?.rule !== rule) {
-      button.querySelector("img").src = "animals/" + rule.id + ".svg";
+      button.querySelector("img").src = COLLECTION.art(rule.id);
       button.dataset.perch = String(ACHIEVEMENTS.rules.indexOf(rule) % 3);
     }
     activeEncounter = { rule, scope: s.profileScope };
@@ -265,6 +302,17 @@
     store = loadStore(s.profileScope); // Profile scope captured before an asynchronous finish.
     // Reward the same item named in the newly unlocked story, then retain the usual sticker pool.
     const creditId = 'adventure:' + s.sessionId;
+    if (COLLECTION && RARITY) {
+      const visits = COLLECTION.inScope(s.profileScope, () => COLLECTION.load().visits[s.buddy] || 0);
+      const story = STORIES?.unlockedAt(s.buddy, visits + 1).find(chapter => chapter.destinationId === dest.id);
+      if (!story || !dest.stickers.some(st => st.name === story.goal)) {
+        // Any other trip offers three treasures and the child keeps one for this buddy.
+        const find = { creditId, buddy: s.buddy, scope: s.profileScope, destId: dest.id,
+          offers: RARITY.offers(dest.stickers.map(st => stickerInfo.get(st.id) || st), store.stickers, rarityOf, stickerInfo.get(RARE.id)) };
+        saveFind(s.profileScope, find);
+        return { pick: find };
+      }
+    }
     const progress = COLLECTION?.completeInScope(creditId, s.buddy, s.profileScope);
     if (COLLECTION && !progress) return null;
     const newStory = progress && STORIES?.unlockedAt(s.buddy, progress.visits)
@@ -272,12 +320,87 @@
     const storySticker = newStory && dest.stickers.find(st => st.name === newStory.goal);
     const missing = dest.stickers.filter(st => !store.stickers[st.id]);
     const sticker = storySticker || (Math.random() < RARE_CHANCE ? RARE : missing.length ? missing[0] : pick(dest.stickers));
-    store.stickers[sticker.id] = (store.stickers[sticker.id] || 0) + 1;
-    store.sessions += 1;
-    store.last = dest.id;
+    keep(s.buddy, sticker.id, dest.id);
     persist(s.profileScope);
     saveReward(s.profileScope, creditId, s.buddy, sticker.id);
     return { sticker, count: store.stickers[sticker.id], newStory, buddyId: s.buddy, profileScope: s.profileScope };
+  }
+
+  function keep(buddy, stickerId, destId) {
+    store.stickers[stickerId] = (store.stickers[stickerId] || 0) + 1;
+    const kept = store.kept[buddy] ||= {};
+    kept[stickerId] = (kept[stickerId] || 0) + 1;
+    store.sessions += 1;
+    store.last = destId;
+  }
+
+  // The child's choice finishes the trip: the visit, the sticker and the synced event all land together.
+  async function choosePick(find, stickerId) {
+    const sticker = find.offers.find(o => o.id === stickerId);
+    if (!sticker) return;
+    const found = await withRewardLock(() => {
+      if (loadFind(find.scope)?.creditId !== find.creditId) return null;
+      saveFind(find.scope, null);
+      const progress = COLLECTION.completeInScope(find.creditId, find.buddy, find.scope);
+      if (!progress) return null;
+      store = loadStore(find.scope);
+      keep(find.buddy, sticker.id, find.destId);
+      persist(find.scope);
+      const count = store.stickers[sticker.id];
+      saveReward(find.scope, find.creditId, find.buddy, sticker.id);
+      const unlocks = earnFromProgress(find.scope);
+      store = loadStore();
+      return { sticker, count, newStory: null, buddyId: find.buddy, profileScope: find.scope, picked: true, unlocks };
+    });
+    pendingPick = null;
+    if ($("pick-dialog").open) $("pick-dialog").close();
+    if (!found) return;
+    celebrate(found.unlocks, found.profileScope);
+    updateJournalBadge();
+    if ($("journal-dialog").open) openJournal();
+    showTreasure(found);
+  }
+
+  function showPick() {
+    const s = api()?.snapshot();
+    const find = pendingPick;
+    if (!find || !s || s.experience !== "adventure" || find.scope !== (s.profileScope || "") || $("pick-dialog").open ||
+      $("treasure-dialog").open || s.phase === "running" || s.phase === "break") return;
+    const name = COLLECTION.nickname(find.buddy);
+    $("pick-title").textContent = "Pick a treasure for " + name;
+    $("pick-intro").textContent = "Choose one to keep in " + name + "’s collection.";
+    $("pick-options").replaceChildren(...find.offers.map(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pick-option rarity-" + item.rarity;
+      const emoji = document.createElement("span");
+      emoji.className = "pick-emoji";
+      emoji.setAttribute("aria-hidden", "true");
+      emoji.textContent = item.emoji;
+      const label = document.createElement("strong");
+      label.textContent = item.name;
+      const tier = document.createElement("small");
+      tier.className = "rarity-chip";
+      tier.textContent = RARITY.tier(item.rarity).name;
+      button.append(emoji, label, tier);
+      if (!store.stickers[item.id]) {
+        const fresh = document.createElement("small");
+        fresh.className = "new-chip";
+        fresh.textContent = "New";
+        button.append(fresh);
+      }
+      button.addEventListener("click", () => void choosePick(find, item.id), { once: true });
+      return button;
+    }));
+    $("pick-dialog").classList.toggle("animate", !s.calm);
+    api()?.say(firstName(s) + " found three treasures!");
+    $("pick-dialog").showModal();
+  }
+
+  function restorePick() {
+    store = loadStore();
+    pendingPick = loadFind();
+    showPick();
   }
 
   function awardSimple(s) {
@@ -299,6 +422,15 @@
     });
     celebrate(names, s.profileScope);
     if (!adventure || !found) return;
+    if (found.pick) {
+      pendingPick = found.pick;
+      clearTimeout(treasureTimer);
+      treasureTimer = setTimeout(() => {
+        treasureTimer = null;
+        showPick();
+      }, s.calm ? 300 : 1400);
+      return;
+    }
     found.unlocks = names;
     updateJournalBadge();
     if ($("journal-dialog").open) openJournal();
@@ -321,13 +453,14 @@
     lastDiscovery = found.profileScope === s.profileScope && ACHIEVEMENTS?.rules.find(rule => rule.sticker === sticker.id);
     $("treasure-discovery").hidden = !lastDiscovery;
     $("treasure-dialog").classList.toggle("animate", !s.calm);
+    $("treasure-title").textContent = found.picked ? "Added to " + COLLECTION.nickname(found.buddyId) + "’s collection" : "You found a treasure!";
     $("treasure-emoji").textContent = sticker.emoji;
     $("treasure-name").textContent = sticker.name + (count > 1 ? " ×" + count : "");
     if (found.profileScope === s.profileScope && found.unlocks.length) {
       $("treasure-name").textContent += " · New friends: " + newFriends(found.unlocks);
     }
     $("treasure-dialog").classList.toggle("rare", sticker.id === RARE.id);
-    api()?.say(firstName(s) + " found a " + sticker.name + "!");
+    api()?.say(found.picked ? firstName(s) + " kept the " + sticker.name + "!" : firstName(s) + " found a " + sticker.name + "!");
     api()?.tone(1318, 0.18, "triangle", 0.04);
     if (!$("treasure-dialog").open) $("treasure-dialog").showModal();
   }
@@ -335,9 +468,12 @@
   function stickerSlot(st) {
     const li = document.createElement("li");
     const n = store.stickers[st.id] || 0;
-    li.className = "sticker" + (n ? " found" : "");
+    const rarity = rarityOf(st.id);
+    li.className = "sticker rarity-" + rarity + (n ? " found" : "");
     li.textContent = n ? st.emoji : "?";
-    li.setAttribute("aria-label", n ? st.name + (n > 1 ? ", found " + n + " times" : "") : "Not found yet");
+    const tierName = RARITY ? RARITY.tier(rarity).name + " " : "";
+    li.setAttribute("aria-label", n ? tierName + st.name + (n > 1 ? ", found " + n + " times" : "") : tierName + "sticker, not found yet");
+    li.title = n ? st.name + " · " + RARITY?.tier(rarity).name : RARITY?.tier(rarity).name || "";
     if (n > 1) {
       const badge = document.createElement("span");
       badge.className = "sticker-count";
@@ -487,23 +623,51 @@
     button.disabled = !choosable;
     button.setAttribute("aria-pressed", String(a.id === current));
     const art = document.createElement("img");
-    art.src = "animals/" + a.id + ".svg";
+    art.src = COLLECTION.art(a.id);
     art.alt = "";
-    art.width = 48;
-    art.height = 48;
+    art.width = 56;
+    art.height = 56;
     const name = document.createElement("strong");
     name.textContent = a.name;
     const note = document.createElement("small");
-    note.textContent = a.id === current ? "Brushing with you"
-      : unlocked ? (COLLECTION.homeUnlocked(a.id) ? "Home open" : COLLECTION.starters.includes(a.id) ? "Starter buddy" : "Unlocked")
+    note.className = unlocked ? "buddy-card-how" : "";
+    note.textContent = unlocked ? COLLECTION.howUnlocked(a.id)
       : choosable ? "Today’s visitor · tap to brush together" : "Locked";
     const text = document.createElement("span");
     text.className = "buddy-card-text";
     text.append(name, note);
+    const status = a.id === current ? "Brushing with you" : unlocked && COLLECTION.homeUnlocked(a.id) ? "Home route open" : "";
+    if (status) {
+      const extra = document.createElement("small");
+      extra.className = "buddy-card-status";
+      extra.textContent = status;
+      text.append(extra);
+    }
     if (!unlocked && rule) {
       const hint = document.createElement("small");
       hint.textContent = rule.hint + (rule.metric ? " " + Math.min(metrics[rule.metric], rule.goal) + "/" + rule.goal : "");
       text.append(hint);
+    }
+    const kept = Object.entries(store.kept[a.id] || {}).filter(([id]) => stickerInfo.has(id))
+      .sort(([x], [y]) => RARITY ? RARITY.TIERS.findIndex(t => t.id === rarityOf(y)) - RARITY.TIERS.findIndex(t => t.id === rarityOf(x)) : 0);
+    if (kept.length) {
+      const row = document.createElement("span");
+      row.className = "buddy-keepsakes";
+      row.setAttribute("aria-label", a.name.split(" ")[0] + " kept " + kept.map(([id, n]) => stickerInfo.get(id).name + (n > 1 ? " ×" + n : "")).join(", "));
+      kept.slice(0, 6).forEach(([id]) => {
+        const item = document.createElement("i");
+        item.className = "rarity-" + rarityOf(id);
+        item.setAttribute("aria-hidden", "true");
+        item.textContent = stickerInfo.get(id).emoji;
+        row.append(item);
+      });
+      if (kept.length > 6) {
+        const more = document.createElement("small");
+        more.setAttribute("aria-hidden", "true");
+        more.textContent = "+" + (kept.length - 6);
+        row.append(more);
+      }
+      text.append(row);
     }
     button.append(art, text);
     button.addEventListener("click", () => {
@@ -546,6 +710,17 @@
     $("journal-sticker-count").textContent = found + "/" + total;
     $("journal-summary").textContent =
       found + " of " + total + " stickers found · " + store.sessions + (store.sessions === 1 ? " trip" : " trips");
+    if (RARITY) {
+      const legend = document.createElement("p");
+      legend.className = "rarity-legend";
+      legend.append(...RARITY.TIERS.map(tier => {
+        const chip = document.createElement("span");
+        chip.className = "rarity-chip rarity-" + tier.id;
+        chip.textContent = tier.name;
+        return chip;
+      }));
+      $("journal-list").prepend(legend);
+    }
     // Refreshing an open journal keeps the tab the child is looking at.
     if (!tab && $("journal-dialog").open) tab = ["stories", "buddies", "stickers"].find(name =>
       $("journal-tab-" + name).getAttribute("aria-selected") === "true") || "stickers";
@@ -557,10 +732,14 @@
   document.addEventListener("bb:reset", onReset);
   document.addEventListener("bb:finish", onFinish);
   document.addEventListener("bb:progress-loaded", reconcileProgress);
+  document.addEventListener("bb:progress-loaded", restorePick);
   document.addEventListener("bb:discovery-action", event => {
     discover(ACHIEVEMENTS?.forAction(event.detail), window.BB_PROFILE_SCOPE || "");
   });
   window.addEventListener("load", reconcileProgress);
+  window.addEventListener("load", restorePick);
+  // A treasure must be picked before the trip is finished, so Escape does not skip it.
+  $("pick-dialog").addEventListener("cancel", e => e.preventDefault());
   $("trail-encounter").addEventListener("click", () => {
     if (!activeEncounter) return;
     const { rule, scope } = activeEncounter;
@@ -568,8 +747,7 @@
   });
 
   // Defer scripts run in order, so the markup exists by now.
-  $("journal-open").addEventListener("click", () => openJournal());
-  $("simple-journal-open").addEventListener("click", () => openJournal("buddies"));
+  $("journal-open").addEventListener("click", () => openJournal(api()?.snapshot().experience === "simple" ? "buddies" : undefined));
   $("journal-tab-stickers").addEventListener("click", () => showJournalTab("stickers"));
   $("journal-tab-buddies").addEventListener("click", () => showJournalTab("buddies"));
   $("journal-tab-stories").addEventListener("click", () => { renderStories(); showJournalTab("stories"); });
@@ -585,7 +763,7 @@
   });
   $("journal-close").addEventListener("click", () => $("journal-dialog").close());
   $("journal-dialog").addEventListener("close", () =>
-    $(api()?.snapshot().experience === "simple" ? "simple-journal-open" : "journal-open").focus());
+    $("journal-open").focus());
   $("treasure-dialog").addEventListener("close", () => {
     if (!$("journal-dialog").open) $("start-button").focus();
   });

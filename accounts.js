@@ -29,7 +29,7 @@
   function snapshot() {
     const collection = window.BB_BUDDIES.load();
     const journal = JSON.parse(localStorage.getItem(scoped('brushBuddiesAdventureV1')) || '{"stickers":{},"sessions":0,"last":""}');
-    return checkedSnapshot({ collection: { visits: collection.visits, completed: collection.completed, credits: collection.credits || {} }, journal: { stickers: journal.stickers || {}, sessions: journal.sessions || 0, last: journal.last || '' } });
+    return checkedSnapshot({ collection: { visits: collection.visits, completed: collection.completed, credits: collection.credits || {} }, journal: { stickers: journal.stickers || {}, sessions: journal.sessions || 0, last: journal.last || '', ...(journal.kept && Object.keys(journal.kept).length ? { kept: journal.kept } : {}) } });
   }
   function apply(snapshot) {
     const checked = checkedSnapshot(snapshot);

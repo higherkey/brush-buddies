@@ -12,7 +12,7 @@ Two-minute toothbrushing trails with an animal friend. A kid-friendly toothbrush
 
 ## Features
 
-- 75 animal buddies, including Toebean (Tobee) and Bubbles as starters. Each other buddy has its own discovery, from brushing milestones to collectible stories, trail encounters, and secrets in the app.
+- 75 animal buddies, including Tobee the Cat and Bubbles the Bunny as starters. Each other buddy has its own discovery, from brushing milestones to collectible stories, trail encounters, and secrets in the app.
 - Two experiences: a Simple timer, or Adventure Mode, where each brush is a short trip with scenery to explore and stickers to collect in a Field Journal (switch with the 🗺️ button or in Buddy settings)
 - A Stories tab in the Field Journal: each of the 75 buddies has a story after their first completed adventure, and additional chapters unlock as more stories are authored
 

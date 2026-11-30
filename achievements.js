@@ -10,33 +10,34 @@
     ['giraffe', 60], ['tiger', 75], ['deer', 100], ['zebra', 125],
     ['hippopotamus', 150], ['rhinoceros', 180], ['camel', 210], ['kangaroo', 240],
     ['bison', 270], ['llama', 300], ['whale', 365], ['gorilla', 400], ['unicorn', 450]
-  ].map(([id, goal]) => ({ id, metric: 'brushes', goal, hint: 'Finish ' + goal + (goal === 1 ? ' brush' : ' brushes') + ' in either mode.' }));
+  ].map(([id, goal]) => ({ id, metric: 'brushes', goal, hint: 'Finish ' + goal + (goal === 1 ? ' brush' : ' brushes') + ' in either mode.',
+    done: 'Finished ' + goal + (goal === 1 ? ' brush' : ' brushes') }));
 
   const progress = [
-    ['bear', 'adventures', 1, 'Finish your first Adventure.'],
-    ['wolf', 'adventures', 10, 'Finish 10 Adventures.'],
-    ['moose', 'homes', 5, 'Open 5 home routes. A route opens after 3 trips with its buddy.'],
-    ['penguin', 'stickers', 5, 'Find 5 different stickers.'],
-    ['leopard', 'trailBuddies', 8, 'Finish Adventures with 8 different buddies.'],
-    ['cow', 'simple', 5, 'Finish 5 brushes with the Simple timer.'],
-    ['sheep', 'simple', 20, 'Finish 20 brushes with the Simple timer.'],
-    ['goat', 'modes', 2, 'Finish a brush in both Simple and Adventure.']
-  ].map(([id, metric, goal, hint]) => ({ id, metric, goal, hint }));
+    ['bear', 'adventures', 1, 'Finish your first Adventure.', 'Finished a first Adventure'],
+    ['wolf', 'adventures', 10, 'Finish 10 Adventures.', 'Finished 10 Adventures'],
+    ['moose', 'homes', 5, 'Open 5 home routes. A route opens after 3 trips with its buddy.', 'Opened 5 home routes'],
+    ['penguin', 'stickers', 5, 'Find 5 different stickers.', 'Found 5 different stickers'],
+    ['leopard', 'trailBuddies', 8, 'Finish Adventures with 8 different buddies.', 'Went on Adventures with 8 buddies'],
+    ['cow', 'simple', 5, 'Finish 5 brushes with the Simple timer.', 'Finished 5 Simple brushes'],
+    ['sheep', 'simple', 20, 'Finish 20 brushes with the Simple timer.', 'Finished 20 Simple brushes'],
+    ['goat', 'modes', 2, 'Finish a brush in both Simple and Adventure.', 'Brushed in both Simple and Adventure']
+  ].map(([id, metric, goal, hint, done]) => ({ id, metric, goal, hint, done }));
 
   const actions = [
-    ['owl', 'camera', 'Try Camera Assist.'],
-    ['seal', 'calibrate', 'A friend is waiting near the camera’s practice button.'],
-    ['hamster', 'gentle', 'Look for a gentler way for your buddy to move.'],
-    ['lizard', 'dark', 'Someone comes out when the lights go down.'],
-    ['flamingo', 'story-text', 'Turn on story text to read about each stop.'],
-    ['parrot', 'custom-song', 'Can you give the trails a tune of your own?'],
-    ['donkey', 'long-break', 'Who likes the longest breather between stages?'],
-    ['eagle', 'footer', 'Look beyond the trail map, down by the credits.'],
-    ['turkey', 'moonlight', 'Someone likes a mellow tune after sunset.'],
-    ['chicken', 'bubble-song', 'A peep follows the sound of popping bubbles.'],
-    ['orangutan', 'electric', 'Which brush makes its own buzz?'],
-    ['octopus', 'quiet', 'This friend prefers both sound effects turned off.']
-  ].map(([id, action, hint]) => ({ id, action, hint }));
+    ['owl', 'camera', 'Try Camera Assist.', 'Tried Camera Assist'],
+    ['seal', 'calibrate', 'A friend is waiting near the camera’s practice button.', 'Practiced with the camera'],
+    ['hamster', 'gentle', 'Look for a gentler way for your buddy to move.', 'Turned on gentle animations'],
+    ['lizard', 'dark', 'Someone comes out when the lights go down.', 'Switched to dark mode'],
+    ['flamingo', 'story-text', 'Turn on story text to read about each stop.', 'Turned on story text'],
+    ['parrot', 'custom-song', 'Can you give the trails a tune of your own?', 'Played a melody of your own'],
+    ['donkey', 'long-break', 'Who likes the longest breather between stages?', 'Picked the longest break'],
+    ['eagle', 'footer', 'Look beyond the trail map, down by the credits.', 'Found the credits'],
+    ['turkey', 'moonlight', 'Someone likes a mellow tune after sunset.', 'Played Moonlight Mellow'],
+    ['chicken', 'bubble-song', 'A peep follows the sound of popping bubbles.', 'Played Bubble Pop'],
+    ['orangutan', 'electric', 'Which brush makes its own buzz?', 'Picked an electric brush'],
+    ['octopus', 'quiet', 'This friend prefers both sound effects turned off.', 'Turned off sound effects']
+  ].map(([id, action, hint, done]) => ({ id, action, hint, done }));
 
   const encounters = [
     ['frog', 'bunny', .25, 'Bubbles heard a croak partway down the trail.'],
@@ -78,7 +79,8 @@
     ['turtle', 'starlight-hill-moon', 'Crescent Moon', 'the starlight sticker page', 'A Moon on the Pond', 'Benny tried to touch the crescent moon reflected in the pond. Tuck the Turtle showed him how the reflection came back each time the ripples settled.'],
     ['bee', 'home-bear-honey', 'Honey Pot', 'Benny’s Honey Cave', 'The Honey Pot Visit', 'Benny followed a drop of honey back to the pot. Bumble the Bee was buzzing by the lid, so Benny fetched two small spoons and offered to share.']
   ].map(([id, sticker, item, place, title, story]) => ({
-    id, sticker, title, story, hint: 'Find ' + item + ' on ' + place + '.'
+    id, sticker, item, place, title, story, hint: 'Find ' + item + ' on ' + place + '.',
+    done: 'Found the ' + item + ' on ' + place
   }));
 
   const rules = [...milestones, ...progress, ...actions, ...encounters, ...collectibles];

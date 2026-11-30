@@ -40,7 +40,7 @@ test('duplicates count exactly once and replay never mutates inputs', () => {
   const result = materialize(baseline, events);
   assert.deepEqual(result, {
     collection: { visits: { cat: 2 }, completed: ['device-a:1', 'device-a:2'], credits: { 'device-a:1': 'cat', 'device-a:2': 'cat' } },
-    journal: { stickers: { 'cat-star': 2 }, sessions: 2, last: '' }
+    journal: { stickers: { 'cat-star': 2 }, sessions: 2, last: '', kept: { cat: { 'cat-star': 2 } } }
   });
   assert.deepEqual({ baseline, events }, before);
   assert.deepEqual(materialize(result, events), result);
@@ -80,7 +80,7 @@ test('Simple timer events survive sync without incrementing adventure visits or 
   assert.deepEqual(result.collection.credits, { adventure: 'koala', 'simple:brush-1': 'koala', 'simple:brush-2': 'koala' });
   assert.deepEqual(result.collection.completed, ['adventure', 'simple:brush-1', 'simple:brush-2']);
   assert.deepEqual(result.collection.visits, { koala: 1 });
-  assert.deepEqual(result.journal, { stickers: { leaf: 1 }, sessions: 1, last: '' });
+  assert.deepEqual(result.journal, { stickers: { leaf: 1 }, sessions: 1, last: '', kept: { koala: { leaf: 1 } } });
 });
 
 test('modern Adventure, brush, and achievement events retain their distinct effects', () => {
@@ -92,7 +92,7 @@ test('modern Adventure, brush, and achievement events retain their distinct effe
   const result = materialize(snapshot(), [...events, ...events]);
   assert.deepEqual(result.collection.visits, { cat: 1 });
   assert.deepEqual(result.collection.credits, { 'adventure:one': 'cat', 'brush:two': 'cat', 'achievement:dog': 'dog' });
-  assert.deepEqual(result.journal, { stickers: { 'cat-star': 1 }, sessions: 1, last: '' });
+  assert.deepEqual(result.journal, { stickers: { 'cat-star': 1 }, sessions: 1, last: '', kept: { cat: { 'cat-star': 1 } } });
 });
 
 test('unknown catalog animals, fields and malformed snapshots throw', () => {
@@ -174,4 +174,19 @@ test('prototype pollution, inherited payloads and accessors are rejected', () =>
   assert.throws(() => validateSnapshot(input), TypeError);
   assert.equal(Object.prototype.polluted, undefined);
   assert.deepEqual(materialize(snapshot(), [event('toString')]).collection.credits, { toString: 'cat' });
+});
+
+test('kept treasures are optional, validated per buddy and survive replay', () => {
+  const plain = snapshot();
+  assert.equal('kept' in validateSnapshot(plain).journal, false);
+  const withKept = snapshot();
+  withKept.journal.kept = { cat: { 'cat-star': 2 } };
+  assert.deepEqual(validateSnapshot(withKept, ['cat']).journal.kept, { cat: { 'cat-star': 2 } });
+  const result = materialize(withKept, [event('adventure:x', 'cat', 'cat-star')]);
+  assert.deepEqual(result.journal.kept, { cat: { 'cat-star': 3 } });
+  for (const kept of [[], { dragon: { a: 1 } }, { cat: { 'Bad Id': 1 } }, { cat: { a: -1 } }, { cat: null }]) {
+    const bad = snapshot();
+    bad.journal.kept = kept;
+    assert.throws(() => validateSnapshot(bad, ['cat']), TypeError);
+  }
 });

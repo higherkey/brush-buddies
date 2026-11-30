@@ -19,3 +19,20 @@ test('every animal has safe, locally bundled and offline-cached artwork with pro
   }
   assert.ok(fs.existsSync(path.join(root,'animals/LICENSE-GRAPHICS.txt')));
 });
+
+test('every buddy the trail draws with a body has safe, cached full-body art', () => {
+  const root = path.resolve(__dirname,'..');
+  const buddies = require('../buddies.js');
+  const avatarSource = fs.readFileSync(path.join(root,'adventure-avatar.js'),'utf8');
+  const faces = JSON.parse('[' + /const FACES = new Set\(\[([^\]]*)\]/s.exec(avatarSource)[1].replace(/'/g,'"') + ']');
+  assert.deepEqual([...buddies.fullBody].sort(), [...faces].sort());
+  const worker = fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  for (const id of buddies.fullBody) {
+    assert.equal(buddies.art(id), 'animals/full/' + id + '.svg');
+    const svg = fs.readFileSync(path.join(root,'animals/full',id+'.svg'),'utf8');
+    assert.match(svg,/<svg\b/);
+    assert.doesNotMatch(svg,/<script\b|\bon\w+\s*=|(?:href|src)\s*=\s*["'](?:https?:|javascript:)/i);
+    assert.ok(worker.includes('"./animals/full/'+id+'.svg"'),id+' full body is cached offline');
+  }
+  assert.equal(buddies.art('owl'), 'animals/owl.svg');
+});

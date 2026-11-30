@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
 
   const LEGACY_ANIMALS = {
-    cat: ["🐱", "Toebean the Cat", "meow"],
+    cat: ["🐱", "Tobee the Cat", "meow"],
     bunny: ["🐰", "Bubbles the Bunny", "squeak"],
     koala: ["🐨", "Koko the Koala", "koala"],
     dog: ["🐶", "Scout the Puppy", "woof"],
@@ -350,11 +350,8 @@
   }
 
   function renderModeButton() {
-    const on = settings.experience === "adventure";
-    $("mode-toggle").setAttribute("aria-pressed", String(on));
-    $("mode-toggle").classList.toggle("enabled", on);
-    $("mode-toggle").textContent = on ? '⏱️ Switch to timer' : '🗺️ Switch to adventure';
-    $("mode-toggle").setAttribute('aria-label', on ? 'Switch to simple timer' : 'Switch to adventure');
+    document.querySelectorAll(".mode-option").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.mode === settings.experience)));
   }
 
   function setExperience(mode) {
@@ -685,15 +682,11 @@
   function applyTheme() {
     const a = animal();
     const art = document.createElement('img');
-    art.src = 'animals/' + (ANIMALS[selected] ? selected : 'cat') + '.svg';
+    art.src = COLLECTION ? COLLECTION.art(selected) : 'animals/' + (ANIMALS[selected] ? selected : 'cat') + '.svg';
     art.alt = '';
     art.width = 120;
     art.height = 120;
     $("buddy-emoji").replaceChildren(art);
-    const quickArt = art.cloneNode();
-    quickArt.width = 24;
-    quickArt.height = 24;
-    $("quick-buddy-emoji").replaceChildren(quickArt);
     $("buddy-name").textContent = a[1];
     $("app").dataset.theme = selected;
     $("app").dataset.mode = settings.experience;
@@ -1530,10 +1523,11 @@
     save();
     render();
   });
-  $("mode-toggle").addEventListener("click", () => {
-    setExperience(settings.experience === "adventure" ? "simple" : "adventure");
+  document.querySelectorAll(".mode-option").forEach(button => button.addEventListener("click", () => {
+    if (button.dataset.mode === settings.experience) return;
+    setExperience(button.dataset.mode);
     say(settings.experience === "adventure" ? "Adventure mode! Let's explore while we brush." : "Simple timer mode.");
-  });
+  }));
 
   $("add-stage").addEventListener("click", () => {
     settings.stages.push({
@@ -1546,17 +1540,6 @@
     });
     persistStagePlan();
     renderEditor();
-  });
-
-  $("buddy-quick").addEventListener("click", () => {
-    const keys = COLLECTION ? COLLECTION.available() : Object.keys(ANIMALS);
-    selected = keys[(keys.indexOf(selected) + 1) % keys.length];
-    settings.theme = selected;
-    $("theme-select").value = selected;
-    save();
-    applyTheme();
-    say(selected === "cat" ? "Hello! I'm Toebean. You can call me Tobee!" : "Hello! I'm " + animal()[1] + "!");
-    render();
   });
 
   document.addEventListener("bb:choose", event => {
