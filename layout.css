@@ -129,6 +129,11 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
 /* ---- Dialogs scroll once, not inside a second scroller ---- */
 .settings-dialog { overflow-y: auto; overscroll-behavior: contain; }
 .settings-dialog .settings-shell { max-block-size: none; overflow: visible; }
+.settings-dialog .settings-panel { max-block-size: none; overflow: visible; }
+
+/* Collection backup: a heading, then the two actions stacked and aligned. */
+#settings-dialog .setting-group:has(#backup-export) .account-actions { flex-direction: column; align-items: stretch; gap: .5rem; }
+#settings-dialog .setting-group:has(#backup-export) .setting-label { margin-block: .5rem 0; }
 
 /* ---- Collectible rarity ---- */
 :root {
