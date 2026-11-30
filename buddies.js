@@ -95,6 +95,14 @@
   const byId = new Map(catalog.map(function (buddy) { return [buddy.id, buddy]; }));
   let state, loadedScope;
 
+  // Buddies drawn as a body with the emoji face on top, saved as full-body art in animals/full.
+  const fullBody = new Set(['cat', 'bunny', 'koala', 'dog', 'fox', 'bear', 'panda', 'lion', 'frog', 'tiger', 'unicorn',
+    'mouse', 'hamster', 'wolf', 'raccoon', 'deer', 'moose', 'gorilla', 'orangutan', 'boar', 'cow', 'pig', 'horse']);
+  function art(id) { return 'animals/' + (fullBody.has(id) ? 'full/' : '') + (get(id) ? id : 'cat') + '.svg'; }
+  function achievements() {
+    if (root.BB_ACHIEVEMENTS) return root.BB_ACHIEVEMENTS;
+    try { return typeof require === 'function' ? require('./achievements.js') : null; } catch (_) { return null; }
+  }
   function get(id) { return byId.get(id); }
   function nickname(id) { return get(id)?.name.split(' ')[0]; }
   function isSimpleCredit(id) { return id.startsWith(brushPrefix) || id.startsWith('simple:'); }
@@ -157,6 +165,20 @@
       if (buddy === id && session.startsWith('simple:') && ++legacyBrushes === 3) return true;
     }
     return false;
+  }
+  // A short past-tense line on how a buddy joined, or '' while it is still locked.
+  function howUnlocked(id, collection = current()) {
+    if (!unlocked(id, collection)) return '';
+    if (starters.includes(id)) return 'Starter buddy';
+    const credits = collection.credits || {};
+    if (credits[achievementPrefix + id] === id) {
+      const rule = achievements()?.get(id);
+      if (rule?.host) return 'Met on ' + (nickname(rule.host) || 'a') + '’s trail';
+      if (rule?.done) return rule.done;
+      return 'Earned an achievement';
+    }
+    if ((collection.visits[id] || 0) >= 3 + newAdventureVisits(id, collection)) return 'Earned on 3 trips together';
+    return 'Earned with 3 Simple brushes';
   }
   function available() { return catalog.filter(buddy => unlocked(buddy.id)).map(buddy => buddy.id); }
   function metrics(collection, journal) {
@@ -293,5 +315,5 @@
   }
   return { catalog: catalog, starters: starters, get: get, load: load, save: save, unlocked: unlocked,
     available: available, daily: daily, setDaily: setDaily, complete: complete, completeInScope: completeInScope, homeUnlocked: homeUnlocked, home: home,
-    nickname, isVisitCredit, newAdventureVisits, metrics, inScope, completeSimpleInScope, grantAchievements };
+    nickname, art, howUnlocked, fullBody: Array.from(fullBody), isVisitCredit, newAdventureVisits, metrics, inScope, completeSimpleInScope, grantAchievements };
 }));

@@ -77,6 +77,7 @@ html[data-scheme="dark"] {
   --done-line: #4fae80;
   --done-ink: #c4f2d6;
   --mint-soft: #173f2d;
+  --sun-soft: #3b2a1c;
   --leaf-ink: var(--mint);
 
   --cta-bg: var(--mint);
@@ -140,25 +141,6 @@ h1, h2, h3,
 
 .icon-button {
   border-radius: 50%;
-}
-
-/* Mode switch */
-.experience-bar .quick-button,
-.app .experience-bar .quick-button {
-  justify-content: flex-start;
-  padding-inline: .875rem;
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--ink);
-  box-shadow: none;
-  font-weight: 700;
-}
-
-.mode-quick.enabled,
-.app .experience-bar .mode-quick.enabled {
-  background: var(--mint-soft);
-  color: var(--done-ink);
-  box-shadow: none;
 }
 
 /* Buddy and adventure scene */
@@ -591,41 +573,9 @@ html[data-scheme="dark"] .camera-heading {
    Everything else is quieter and further down.
    --------------------------------------------------------------- */
 
-/* Mode switch: a quiet text button. In Adventure it shares a line with "Today's visitor". */
-.app .experience-bar .quick-button,
-.app .experience-bar .mode-quick.enabled {
-  background: none;
-  padding-inline: .5rem;
-  color: var(--muted);
-  font-size: .8rem;
-  font-weight: 700;
-}
-
-.app .experience-bar .quick-button:hover {
-  background: var(--panel);
-}
-
-.app[data-mode="adventure"] .experience-bar {
-  justify-self: end;
-  margin-block: .5rem -56px;
-  position: relative;
-  z-index: 2;
-}
-
-.app[data-mode="adventure"] .visitor-label {
-  min-block-size: 48px;
-  display: flex;
-  align-items: center;
-  padding-inline-end: 11rem;
-}
-
 .app[data-mode="adventure"] .buddy-area {
   min-block-size: 0;
   gap: .375rem;
-}
-
-#app[data-mode="adventure"] .buddy-name {
-  margin-block-start: -.5rem;
 }
 
 /* A shorter scene so Start sits above the fold on a phone. */
@@ -652,25 +602,6 @@ html[data-scheme="dark"] .camera-heading {
   order: 2;
   font-size: .75rem;
   line-height: 1.4;
-}
-
-/* Journal button: a clear, labelled pill with a sticker count. */
-.app .adv-journal-open,
-.app[data-mode="adventure"] .adv-journal-open {
-  min-block-size: 48px;
-  padding: .25rem .75rem .25rem .625rem;
-  gap: .375rem;
-  border: 2px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: .9rem;
-  font-weight: 800;
-}
-
-.app .adv-journal-open:hover {
-  border-color: var(--leaf);
-  background: var(--mint-soft);
 }
 
 .journal-open-icon {

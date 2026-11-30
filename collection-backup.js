@@ -52,7 +52,14 @@
       for (const [id, n] of Object.entries(data.journal.stickers || {})) {
         if (/^[a-z0-9-]+$/.test(id) && Number.isSafeInteger(n) && n > 0) stickers[id] = Math.max(stickers[id] || 0, n);
       }
-      localStorage.setItem(journalKey(), JSON.stringify({ ...journal, stickers, sessions: Math.max(Number.isSafeInteger(journal.sessions) ? journal.sessions : 0, data.journal.sessions || 0) }));
+      const kept = journal.kept && typeof journal.kept === 'object' ? journal.kept : {};
+      for (const [buddy, items] of Object.entries(data.journal.kept || {})) {
+        if (!collection.get(buddy) || !items || typeof items !== 'object') continue;
+        for (const [id, n] of Object.entries(items)) {
+          if (/^[a-z0-9-]+$/.test(id) && Number.isSafeInteger(n) && n > 0) (kept[buddy] ||= {})[id] = Math.max(kept[buddy]?.[id] || 0, n);
+        }
+      }
+      localStorage.setItem(journalKey(), JSON.stringify({ ...journal, stickers, kept, sessions: Math.max(Number.isSafeInteger(journal.sessions) ? journal.sessions : 0, data.journal.sessions || 0) }));
       collection.save(current);
       document.dispatchEvent(new Event('bb:progress-loaded'));
       status.textContent = 'Collection restored. Open the journal to see your buddies.';

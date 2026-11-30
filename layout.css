@@ -1,0 +1,211 @@
+/* Layout fixes that load last: one compact top bar, no surprise zooming,
+   and [hidden] that always hides. */
+
+[hidden] { display: none !important; }
+
+/* Double-tap no longer zooms the page; pinch zoom still works. */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* iOS zooms into any field with text under 16px, so fields stay at 16px. */
+input, select, textarea, .select-control { font-size: max(16px, 1rem); }
+
+/* ---- Top bar: logo, mode switch, journal, settings on one line ---- */
+#app .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-block-size: 56px;
+  padding-block: .25rem .5rem;
+  border-block-end: 1px solid var(--line);
+}
+#app .brand { flex: 0 1 auto; min-inline-size: 0; gap: .5rem; }
+#app .brand-name { font-size: 1.25rem; }
+#app .top-actions {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  inline-size: auto;
+  flex: 0 0 auto;
+}
+#app .top-actions .icon-button {
+  inline-size: 44px;
+  min-inline-size: 44px;
+  block-size: 44px;
+  min-block-size: 44px;
+  font-size: 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+#app .top-actions .icon-button:hover { background: var(--panel); }
+
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.mode-option {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-block-size: 38px;
+  padding: 0 .625rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mode-option[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 0 0 1px var(--line-strong);
+}
+.mode-option:not([aria-pressed="true"]):hover { color: var(--ink); }
+
+.journal-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-block-size: 44px;
+  padding: 0 .625rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.journal-pill:hover { border-color: var(--leaf); background: var(--mint-soft); }
+.journal-pill .journal-open-icon { font-size: 1.1rem; }
+
+/* Narrow phones: the logo mark and icons carry the meaning. */
+@media (max-width: 430px) {
+  #app .brand-name { display: none; }
+}
+@media (max-width: 360px) {
+  .journal-pill-label { display: none; }
+  .journal-pill { padding: 0 .5rem; }
+  .mode-option { padding: 0 .5rem; }
+}
+
+/* Status line for new buddies sits under the bar, only when it has text. */
+#unlock-status:empty { display: none; }
+
+/* ---- Buddy area: the label and name sit together above the scene ---- */
+.app[data-mode="adventure"] .visitor-label {
+  min-block-size: 0;
+  padding: 0;
+  margin: 0;
+}
+.app[data-mode="adventure"] .adv-bar:has(.adv-place:empty) { display: none; }
+
+/* Full-body buddies stand on their feet, so the drawn cheeks are not needed. */
+.buddy-cheeks { display: none; }
+.app[data-mode="simple"] .buddy-emoji { font-size: 96px; transform-origin: 50% 100%; }
+.app[data-mode="simple"] .buddy { width: 120px; height: 110px; }
+
+/* ---- Journal buddy cards ---- */
+.journal-buddies .buddy-card.visitor {
+  border-color: var(--hl-line);
+  border-style: dashed;
+  background: var(--surface);
+}
+.journal-buddies .buddy-card.visitor small { color: var(--ink); }
+.buddy-card .buddy-card-how { color: var(--ink); font-weight: 700; }
+.buddy-card .buddy-card-status { color: var(--done-ink); font-weight: 800; }
+
+/* ---- Dialogs scroll once, not inside a second scroller ---- */
+.settings-dialog { overflow-y: auto; overscroll-behavior: contain; }
+.settings-dialog .settings-shell { max-block-size: none; overflow: visible; }
+
+/* ---- Collectible rarity ---- */
+:root {
+  --r-common: #6f8f7f;    --r-common-soft: #eef4f0;
+  --r-uncommon: #2f86b8;  --r-uncommon-soft: #e3f1fa;
+  --r-rare: #8a4fc4;      --r-rare-soft: #f1e8fb;
+  --r-legendary: #d99a00; --r-legendary-soft: #fff4d1;
+}
+html[data-scheme="dark"] {
+  --r-common: #8fb3a1;    --r-common-soft: #1d382c;
+  --r-uncommon: #6cc0ee;  --r-uncommon-soft: #15344a;
+  --r-rare: #c39af0;      --r-rare-soft: #33224a;
+  --r-legendary: #ffd060; --r-legendary-soft: #45360f;
+}
+.rarity-common { --r: var(--r-common); --r-soft: var(--r-common-soft); }
+.rarity-uncommon { --r: var(--r-uncommon); --r-soft: var(--r-uncommon-soft); }
+.rarity-rare { --r: var(--r-rare); --r-soft: var(--r-rare-soft); }
+.rarity-legendary { --r: var(--r-legendary); --r-soft: var(--r-legendary-soft); }
+
+.rarity-chip, .new-chip {
+  display: inline-block;
+  padding: .125rem .5rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--r, var(--line-strong));
+  background: var(--r-soft, var(--panel));
+  color: var(--ink);
+  font-size: .6875rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.new-chip { --r: var(--sun); --r-soft: var(--hl-bg); }
+.rarity-legend { display: flex; flex-wrap: wrap; gap: .375rem; margin: 0 0 .5rem; }
+
+/* Sticker slots carry their tier on the border, found or not. */
+#app ~ dialog .sticker[class*="rarity-"], .journal-list .sticker[class*="rarity-"] { border-color: var(--r); }
+.journal-list .sticker.found[class*="rarity-"] { background: var(--r-soft); box-shadow: 0 2px 0 var(--r); }
+.journal-list .sticker.rarity-rare, .journal-list .sticker.rarity-legendary { border-width: 3px; }
+
+/* Pick one of three treasures */
+.pick-options { display: grid; gap: .5rem; margin-block: .75rem .25rem; }
+.pick-option {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto;
+  grid-template-areas: "emoji name tier" "emoji name fresh";
+  align-items: center;
+  column-gap: .75rem;
+  min-block-size: 72px;
+  padding: .5rem .875rem;
+  border: 2px solid var(--r);
+  border-radius: var(--radius-m, 14px);
+  background: var(--r-soft);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.pick-option:hover, .pick-option:focus-visible { box-shadow: 0 0 0 3px var(--r); }
+.pick-option .pick-emoji { grid-area: emoji; font-size: 2.5rem; line-height: 1; text-align: center; }
+.pick-option strong { grid-area: name; font-size: 1rem; }
+.pick-option .rarity-chip { grid-area: tier; justify-self: end; }
+.pick-option .new-chip { grid-area: fresh; justify-self: end; }
+.pick-option.rarity-legendary .pick-emoji { filter: drop-shadow(0 0 8px var(--r-legendary)); }
+#pick-dialog.animate .pick-option { animation: treasurePop .5s cubic-bezier(.3,.8,.3,1) 1 both; }
+#pick-dialog.animate .pick-option:nth-child(2) { animation-delay: .08s; }
+#pick-dialog.animate .pick-option:nth-child(3) { animation-delay: .16s; }
+
+/* What each buddy has kept */
+.buddy-keepsakes { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-block-start: .125rem; }
+.buddy-keepsakes i {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 8px;
+  border: 1.5px solid var(--r);
+  background: var(--r-soft);
+  font-style: normal;
+  font-size: .95rem;
+  line-height: 1;
+}
+.buddy-keepsakes small { align-self: center; font-weight: 800; }

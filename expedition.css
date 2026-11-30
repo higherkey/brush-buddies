@@ -58,7 +58,6 @@
 .settings-dialog::backdrop { backdrop-filter: none; }
 html[data-scheme="dark"] .app[data-mode="adventure"] { --accent-text: oklch(88% .06 160); --accent-strong: oklch(37% .08 165); }
 /* One mobile layout at every viewport width. */
-.top-actions { grid-template-columns: repeat(3,minmax(0,1fr)) 48px 48px; }
 .app[data-mode="adventure"] { padding: .5rem; gap: .5rem; }
 .app[data-mode="adventure"] .eyebrow { margin-block: .25rem; }
 .app[data-mode="adventure"] .intro h1 { margin-block: .25rem; }
@@ -66,7 +65,6 @@ html[data-scheme="dark"] .app[data-mode="adventure"] { --accent-text: oklch(88% 
 .app[data-mode="adventure"] .speech { font-size: .8rem; }
 .settings-dialog { margin-block-start: auto; margin-block-end: 0; max-block-size: 88dvh; inline-size: min(100%, var(--app-max-width)); overscroll-behavior: contain; }
 
-.experience-bar #simple-journal-open { margin-inline-start: .5rem; }
 #unlock-status:empty { display: none; }
 #unlock-status {
   grid-column: 1 / -1;
