@@ -232,7 +232,7 @@
     const total = COLLECTION.metrics(collection, loadStore()).brushes;
     const next = ACHIEVEMENTS.milestones.find(rule => !COLLECTION.unlocked(rule.id, collection));
     $("buddy-status").textContent = next
-      ? total + '/' + next.goal + ' brushes for ' + COLLECTION.get(next.id).name
+      ? 'Next buddy: ' + COLLECTION.get(next.id).name + ' · ' + total + '/' + next.goal + (next.goal === 1 ? ' brush' : ' brushes')
       : total + (total === 1 ? ' brush finished' : ' brushes finished');
   }
 

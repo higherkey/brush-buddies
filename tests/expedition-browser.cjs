@@ -38,7 +38,7 @@ test('daily visitor, creek travel and three-session home progression', async () 
     await page.reload();
     assert.equal(await page.getAttribute('#app','data-mode'),'adventure');
     for(const mode of ['simple','adventure']){
-      if(await page.getAttribute('#app','data-mode')!==mode)await page.click('#mode-toggle');
+      if(await page.getAttribute('#app','data-mode')!==mode)await page.click('.mode-option[aria-pressed="false"]');
       let mobile;
       for(const width of [430,768,1200,1920]){
         await page.setViewportSize({width,height:844});
@@ -95,10 +95,10 @@ test('daily visitor, creek travel and three-session home progression', async () 
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
     await page.evaluate(()=>document.dispatchEvent(new CustomEvent('bb:render',{detail:BrushBuddies.snapshot()})));
-    await page.click('#mode-toggle');
+    await page.click('.mode-option[aria-pressed="false"]');
     assert.ok(await page.evaluate(()=>BB_BUDDIES.unlocked(BrushBuddies.snapshot().buddy)));
     await page.click('#settings-open');assert.equal(await page.locator('#theme-select option:disabled').count(),73);await page.click('#settings-close');
-    await page.click('#mode-toggle');assert.equal(await page.evaluate(()=>BrushBuddies.snapshot().buddy),guest);
+    await page.click('.mode-option[aria-pressed="false"]');assert.equal(await page.evaluate(()=>BrushBuddies.snapshot().buddy),guest);
     for(let visit=1;visit<=3;visit++){
       await page.click('#start-button');
       if(visit===1){const before=await page.getAttribute('.creek-avatar','transform');await page.waitForTimeout(2100);assert.notEqual(await page.getAttribute('.creek-avatar','transform'),before);await page.screenshot({path:(process.env.TEMP||require('os').tmpdir())+'/bbwork/shots/expedition-mobile.png',fullPage:true});}

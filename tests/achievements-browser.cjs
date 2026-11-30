@@ -48,7 +48,7 @@ test('timer milestones, hidden actions, trail taps, and collectible stories work
       await page.waitForFunction(() => BrushBuddies.snapshot().phase === 'done');
     };
 
-    await page.click('#simple-journal-open');
+    await page.click('#journal-open');
     assert.match(await page.locator('.buddy-card', { hasText: 'Scout the Puppy' }).innerText(), /0\/1/);
     await page.click('#journal-close');
     await page.click('#start-button');
@@ -75,8 +75,8 @@ test('timer milestones, hidden actions, trail taps, and collectible stories work
     await page.click('#studio-link');
     await waitUnlocked('eagle');
 
-    await page.click('#mode-toggle');
-    assert.match(await page.textContent('#buddy-status'), /^5\/15 brushes for /);
+    await page.click('.mode-option[aria-pressed="false"]');
+    assert.match(await page.textContent('#buddy-status'), /· 5\/15 brushes$/);
     await page.click('#start-button');
     assert.ok(await page.locator('#trail-encounter').isHidden());
     await page.clock.runFor(1200);
@@ -86,7 +86,7 @@ test('timer milestones, hidden actions, trail taps, and collectible stories work
     await waitUnlocked('ladybug');
     await page.clock.runFor(5000);
     await page.click('#treasure-close');
-    assert.match(await page.textContent('#buddy-status'), /^6\/15 brushes for /);
+    assert.match(await page.textContent('#buddy-status'), /· 6\/15 brushes$/);
     for (let trip = 2; trip <= 4; trip++) {
       await finish();
       await page.clock.runFor(800);
