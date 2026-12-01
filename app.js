@@ -349,11 +349,6 @@
     };
   }
 
-  function renderModeButton() {
-    document.querySelectorAll(".mode-option").forEach(button =>
-      button.setAttribute("aria-pressed", String(button.dataset.mode === settings.experience)));
-  }
-
   function setExperience(mode) {
     settings.experience = mode === "adventure" ? "adventure" : "simple";
     if (COLLECTION) {
@@ -362,8 +357,7 @@
     }
     save();
     $("app").dataset.mode = settings.experience;
-    $("experience-select").value = settings.experience;
-    renderModeButton();
+    $("experience-simple").checked = settings.experience === "simple";
     render();
   }
 
@@ -690,7 +684,6 @@
     $("buddy-name").textContent = a[1];
     $("app").dataset.theme = selected;
     $("app").dataset.mode = settings.experience;
-    renderModeButton();
     $("buddy").setAttribute("aria-label", a[1]);
     $("app").classList.toggle("animations-on", settings.animations);
     $("app").classList.toggle("reduced-motion", settings.reducedMotion);
@@ -1042,7 +1035,7 @@
     $("ui-sounds").checked = settings.uiSounds;
     $("animations").checked = settings.animations;
     $("reduced-motion").checked = settings.reducedMotion;
-    $("experience-select").value = settings.experience;
+    $("experience-simple").checked = settings.experience === "simple";
     $("story-text").checked = settings.storyText;
     $("motion-sensitivity").value = settings.motionSensitivity;
     $("motion-region").value = settings.motionRegion;
@@ -1085,7 +1078,7 @@
     settings.uiSounds = $("ui-sounds").checked;
     settings.animations = $("animations").checked;
     settings.reducedMotion = $("reduced-motion").checked;
-    settings.experience = $("experience-select").value === "adventure" ? "adventure" : "simple";
+    settings.experience = $("experience-simple").checked ? "simple" : "adventure";
     settings.storyText = $("story-text").checked;
     settings.motionSensitivity = $("motion-sensitivity").value;
     settings.motionRegion = $("motion-region").value;
@@ -1477,10 +1470,7 @@
 
   $("settings-open").addEventListener("click", () => openSettings());
   $("settings-close").addEventListener("click", () => $("settings-dialog").close());
-  $("settings-save").addEventListener("click", () => {
-    $("settings-dialog").close();
-    saveUI();
-  });
+  $("settings-dialog").addEventListener("close", saveUI);
   document.querySelectorAll(".settings-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.panel)));
 
   $("settings-reset").addEventListener("click", () => {
@@ -1516,18 +1506,13 @@
   if (darkQuery) darkQuery.addEventListener("change", applyAppearance);
 
   // Mode and story text apply at once, without resetting the timer.
-  $("experience-select").addEventListener("change", () => setExperience($("experience-select").value));
+  $("experience-simple").addEventListener("change", () => setExperience($("experience-simple").checked ? "simple" : "adventure"));
   $("story-text").addEventListener("change", () => {
     settings.storyText = $("story-text").checked;
     if (settings.storyText) discoverAction("story-text");
     save();
     render();
   });
-  document.querySelectorAll(".mode-option").forEach(button => button.addEventListener("click", () => {
-    if (button.dataset.mode === settings.experience) return;
-    setExperience(button.dataset.mode);
-    say(settings.experience === "adventure" ? "Adventure mode! Let's explore while we brush." : "Simple timer mode.");
-  }));
 
   $("add-stage").addEventListener("click", () => {
     settings.stages.push({
@@ -1669,3 +1654,4 @@
   save();
   say("Ready for the trail? Grab your toothbrush!");
 })();
+
