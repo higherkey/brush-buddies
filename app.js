@@ -30,109 +30,9 @@
     { id: "tongue", name: "Tongue", icon: "👅", tip: "Give your tongue a gentle brush.", seconds: 30 }
   ];
 
-  /* Chiptune Song Library with Multiple Themes */
-  const SONGS = {
-    sparkle: {
-      name: "Sparkle March",
-      tempo: 175,
-      bassRoot: [131, 147, 165, 196], // C3, D3, E3, G3
-      // 32-step melody base
-      melody: [
-        659, 784, 988, 784, 523, 659, 784, 659,
-        587, 740, 880, 740, 494, 587, 740, 587,
-        523, 659, 784, 1047, 988, 784, 659, 523,
-        587, 740, 880, 1175, 1047, 880, 740, 587
-      ]
-    },
-    adventure: {
-      name: "Adventure Stomp",
-      tempo: 160,
-      bassRoot: [110, 131, 147, 165], // A2, C3, D3, E3
-      melody: [
-        440, 523, 659, 523, 440, 659, 587, 523,
-        494, 587, 740, 587, 494, 740, 659, 587,
-        523, 659, 784, 880, 784, 659, 587, 523,
-        659, 587, 523, 494, 440, 523, 659, 880
-      ]
-    },
-    bubble: {
-      name: "Bubble Pop",
-      tempo: 190,
-      bassRoot: [147, 165, 175, 196], // D3, E3, F3, G3
-      melody: [
-        587, 880, 784, 659, 698, 880, 988, 880,
-        784, 1047, 988, 880, 698, 784, 880, 698,
-        587, 740, 880, 740, 587, 880, 1047, 880,
-        784, 698, 659, 587, 659, 784, 880, 1047
-      ]
-    },
-    moonlight: {
-      name: "Moonlight Mellow",
-      tempo: 210,
-      bassRoot: [110, 87, 131, 98], // A2, F2, C3, G2
-      melody: [
-        659, 0, 784, 659, 523, 0, 659, 523,
-        698, 0, 880, 698, 587, 0, 698, 587,
-        784, 0, 988, 784, 659, 0, 784, 659,
-        587, 659, 698, 659, 587, 523, 494, 523
-      ]
-    },
-    robot: {
-      name: "Robo Groove",
-      tempo: 145,
-      bassRoot: [82, 82, 98, 110], // E2, E2, G2, A2
-      melody: [
-        330, 330, 659, 330, 494, 330, 659, 494,
-        330, 330, 659, 330, 587, 330, 659, 587,
-        392, 392, 784, 392, 587, 392, 784, 587,
-        440, 440, 880, 440, 659, 494, 440, 330
-      ]
-    }
-  };
-
-  /* Custom melody: note names like "C5 E5 G5 - E5" (`-` is a rest). A4 = 440 Hz. */
-  const CUSTOM_TEMPOS = { slow: 220, normal: 175, fast: 140 };
-  const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-
-  function parseMelody(text) {
-    const tokens = String(text || "").trim().split(/[\s,]+/).filter(Boolean);
-    if (tokens.length < 4) return { error: "Add at least 4 notes, like C5 E5 G5 E5." };
-    if (tokens.length > 64) return { error: "Use 64 notes or fewer." };
-    const melody = [];
-    for (const t of tokens) {
-      if (t === "-" || t === "_") {
-        melody.push(0);
-        continue;
-      }
-      const m = /^([A-Ga-g])([#b]?)([1-7])$/.exec(t);
-      if (!m) return { error: "'" + t.slice(0, 8) + "' isn't a note. Try C5, F#4, Bb3 or - for a rest." };
-      const midi = 12 * (Number(m[3]) + 1) + SEMITONES[m[1].toUpperCase()] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
-      melody.push(Math.round(440 * Math.pow(2, (midi - 69) / 12) * 100) / 100);
-    }
-    if (!melody.some(Boolean)) return { error: "Add at least one note, not only rests." };
-    return { melody };
-  }
-
-  function customSong() {
-    const parsed = parseMelody(settings.customMelody);
-    if (parsed.error) return null;
-    const roots = [];
-    for (let i = 0; i < parsed.melody.length; i += 8) {
-      const f = parsed.melody.slice(i, i + 8).find(Boolean);
-      if (f) roots.push(Math.max(40, f / 4));
-    }
-    return {
-      name: "My Melody",
-      tempo: CUSTOM_TEMPOS[settings.customTempo] || CUSTOM_TEMPOS.normal,
-      bassRoot: roots.length ? roots : [131],
-      melody: parsed.melody
-    };
-  }
-
-  function getSong(key) {
-    if (key === "custom") return customSong() || SONGS.sparkle;
-    return SONGS[key] || SONGS.sparkle;
-  }
+  const AUDIO = window.BB_AUDIO;
+  const parseMelody = AUDIO ? AUDIO.parseMelody : () => ({ error: "Audio unavailable." });
+  const songOptions = AUDIO ? AUDIO.songOptions : () => [["", "Use default music"], ["silent", "🔇 No music this stage"]];
 
   /* A stage may override the default music: "" = default, "silent" = none, or a song key. */
   function stageSongKey() {
@@ -144,18 +44,12 @@
     return settings.stages[stageIndex]?.sound === "silent";
   }
 
-  function songOptions() {
-    const list = [["", "Use default music"], ["silent", "🔇 No music this stage"]];
-    Object.keys(SONGS).forEach(k => list.push([k, SONGS[k].name]));
-    list.push(["custom", "🎹 My Melody"]);
-    return list;
-  }
-
   const DEFAULTS = {
     theme: "random",
     song: "sparkle",
     customMelody: "C5 E5 G5 E5 C5 E5 G5 C6",
     customTempo: "normal",
+    volume: 0.85,
     breakSeconds: 3,
     animalSounds: true,
     uiSounds: true,
@@ -177,8 +71,16 @@
   };
 
   const KEY = "brushBuddiesSettingsV2";
+  const ACTIVE_KEY = "brushBuddiesActiveSessionV1";
+  const RECOVERY_KEY = "brushBuddiesStoppedBrushV1";
   const CIRC = 2 * Math.PI * 99;
-  const GRACE = 2500;
+  const GRACE = 3500;
+  const CAMERA_WARN_MS = 2000;
+  const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+  function scopedKey(base) {
+    return base + (window.BB_PROFILE_SCOPE ? ":" + window.BB_PROFILE_SCOPE : "");
+  }
 
   function cloneStages(a) {
     return a.map((s, i) => ({
@@ -218,8 +120,11 @@
   let audio = null;
   let sessionElapsed = 0;
   const stageProgress = {}; // seconds left per stage id, so switching stages never loses progress
-  let musicTimer = null;
-  let musicStep = 0;
+  const skippedStages = {}; // stage id -> true when intentionally skipped or passed partway
+  let lastStoppedBrush = null;
+  let wakeLock = null;
+  let cameraWarned = false;
+  let pokeCount = 0;
 
   let stream = null;
   let cameraStarting = false;
@@ -232,6 +137,10 @@
   let replayURL = null;
   let cameraStatus = "";
   let cameraCalibrating = false;
+  let cameraAreaPreview = false;
+  let pendingAreaPreview = false;
+  let lastFaceAt = 0;
+  let sawMovement = false;
   const video = $("motion-preview");
   const overlay = $("motion-overlay");
 
@@ -248,6 +157,46 @@
       audio.resume().catch(() => {});
     }
     return audio;
+  }
+
+  function currentHabitat() {
+    const sceneHabitat = $("adv-scene")?.dataset.habitat;
+    if (sceneHabitat) return sceneHabitat;
+    return COLLECTION?.get(selected)?.habitat || "";
+  }
+
+  const soundEngine = AUDIO ? AUDIO.createEngine(getAudioContext, () => ({
+    volume: settings.volume,
+    musicOn: settings.musicOn,
+    uiSounds: settings.uiSounds,
+    animalSounds: settings.animalSounds,
+    stageSilent: stageIsSilent(),
+    phase,
+    pausedFrom,
+    stageIndex,
+    stageLeft,
+    songKey: stageSongKey(),
+    customMelody: settings.customMelody,
+    customTempo: settings.customTempo,
+    motionActive,
+    habitat: currentHabitat()
+  })) : null;
+
+  /* Screen Wake Lock keeps mobile devices awake while brushing so the timer isn't lost to screen sleep. */
+  async function syncWakeLock() {
+    if (!navigator.wakeLock?.request) return;
+    const active = (phase === "running" || phase === "break") && !document.hidden;
+    if (active) {
+      if (!wakeLock) {
+        try {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", () => { wakeLock = null; }, { once: true });
+        } catch {}
+      }
+    } else if (wakeLock) {
+      try { await wakeLock.release(); } catch {}
+      wakeLock = null;
+    }
   }
 
   /* Appearance: "auto" follows the device, otherwise force light or dark. */
@@ -288,12 +237,116 @@
     stageProgress[s.id] = stageLeft;
   }
 
+  function hasProgress() {
+    return sessionElapsed > 0 ||
+      Object.keys(skippedStages).length > 0 ||
+      settings.stages.some((s, i) => leftOf(i) < s.seconds);
+  }
+
+  function captureBrushSnapshot() {
+    return {
+      v: 1,
+      sessionId,
+      buddy: selected,
+      stageIndex,
+      stageLeft,
+      breakLeft,
+      pausedFrom: phase === "break" ? "break" : pausedFrom,
+      sessionElapsed,
+      stageProgress: { ...stageProgress },
+      skippedStages: { ...skippedStages },
+      stages: settings.stages.map(s => ({ id: s.id, seconds: s.seconds })),
+      savedAt: Date.now()
+    };
+  }
+
+  function persistActiveBrush() {
+    try {
+      const key = scopedKey(ACTIVE_KEY);
+      if (phase === "done" || !hasProgress()) {
+        localStorage.removeItem(key);
+        return;
+      }
+      localStorage.setItem(key, JSON.stringify(captureBrushSnapshot()));
+    } catch {}
+  }
+
+  function clearStoppedBrush() {
+    lastStoppedBrush = null;
+    try { localStorage.removeItem(scopedKey(RECOVERY_KEY)); } catch {}
+  }
+
+  function saveStoppedBrush(snap) {
+    if (!snap) return;
+    lastStoppedBrush = snap;
+    try { localStorage.setItem(scopedKey(RECOVERY_KEY), JSON.stringify(snap)); } catch {}
+  }
+
+  function loadStoredSnapshot(baseKey) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(scopedKey(baseKey)) || "null");
+      if (!raw || raw.v !== 1 || !Number.isFinite(raw.savedAt)) return null;
+      if (Date.now() - raw.savedAt > SESSION_MAX_AGE_MS) return null;
+      return raw;
+    } catch {
+      return null;
+    }
+  }
+
+  function restoreBrushSnapshot(snap, { announce } = {}) {
+    if (!snap || !settings.stages.length) return false;
+    stopClock();
+    sessionId = typeof snap.sessionId === "string" && snap.sessionId ? snap.sessionId : crypto.randomUUID();
+    if (snap.buddy && ANIMALS[snap.buddy]) {
+      const allowed = !COLLECTION || COLLECTION.unlocked(snap.buddy) || (settings.experience === "adventure" && COLLECTION.daily() === snap.buddy);
+      if (allowed) selected = snap.buddy;
+    }
+    Object.keys(stageProgress).forEach(k => delete stageProgress[k]);
+    Object.keys(skippedStages).forEach(k => delete skippedStages[k]);
+    const validIds = new Set(settings.stages.map(s => s.id));
+    if (snap.stageProgress && typeof snap.stageProgress === "object") {
+      for (const s of settings.stages) {
+        const val = Number(snap.stageProgress[s.id]);
+        if (Number.isFinite(val) && val >= 0) stageProgress[s.id] = Math.min(s.seconds, Math.round(val));
+      }
+    }
+    if (snap.skippedStages && typeof snap.skippedStages === "object") {
+      for (const [id, flag] of Object.entries(snap.skippedStages)) {
+        if (flag && validIds.has(id)) skippedStages[id] = true;
+      }
+    }
+    stageIndex = Math.max(0, Math.min(settings.stages.length - 1, Number(snap.stageIndex) || 0));
+    const curStage = settings.stages[stageIndex];
+    const restoredLeft = Number(snap.stageLeft);
+    stageLeft = Number.isFinite(restoredLeft)
+      ? Math.max(0, Math.min(curStage.seconds, Math.round(restoredLeft)))
+      : leftOf(stageIndex);
+    if (stageLeft === 0 && nextPending() >= 0) {
+      stageIndex = nextPending();
+      stageLeft = leftOf(stageIndex);
+    }
+    breakLeft = Math.max(0, Math.min(10, Number(snap.breakLeft) || 0));
+    pausedFrom = snap.pausedFrom === "break" && breakLeft > 0 ? "break" : "running";
+    sessionElapsed = Math.max(0, Number(snap.sessionElapsed) || 0);
+    phase = motionOn && cameraPauses() ? "motion-wait" : "paused";
+    motionArmed = false;
+    dance(false);
+    $("buddy-area").classList.remove("celebrate");
+    clearStoppedBrush();
+    applyTheme();
+    renderStages();
+    render();
+    persistActiveBrush();
+    if (announce) say(announce);
+    return true;
+  }
+
   /* Next stage, in order and wrapping around, that still has time left (-1 if none). */
   function nextPending() {
     const n = settings.stages.length;
     for (let k = 1; k < n; k++) {
       const i = (stageIndex + k) % n;
-      if (leftOf(i) > 0) return i;
+      if (leftOf(i) > 0 && !skippedStages[settings.stages[i].id]) return i;
     }
     return -1;
   }
@@ -345,16 +398,13 @@
       progress: duration ? Math.max(0, Math.min(1, (duration - remaining()) / duration)) : 0,
       experience: settings.experience,
       storyText: settings.storyText,
-      calm: !settings.animations || settings.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      calm: !settings.animations || settings.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      brushing: motionActive
     };
   }
 
   function renderModeButton() {
-    const on = settings.experience === "adventure";
-    $("mode-toggle").setAttribute("aria-pressed", String(on));
-    $("mode-toggle").classList.toggle("enabled", on);
-    $("mode-toggle").textContent = on ? '⏱️ Switch to timer' : '🗺️ Switch to adventure';
-    $("mode-toggle").setAttribute('aria-label', on ? 'Switch to simple timer' : 'Switch to adventure');
+    $("mode-toggle").textContent = settings.experience === "adventure" ? "Switch to Timer" : "Switch to Adventure";
   }
 
   function setExperience(mode) {
@@ -370,59 +420,12 @@
     render();
   }
 
-  function tone(f, d = 0.13, type = "sine", v = 0.04) {
-    if (!settings.uiSounds) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    try {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      const t = ctx.currentTime;
-      o.type = type;
-      o.frequency.value = f;
-      g.gain.setValueAtTime(v, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + d);
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start(t);
-      o.stop(t + d);
-    } catch {}
+  function tone(f, d = 0.14, type = "sine", v = 0.14) {
+    soundEngine?.tone(f, d, type, v);
   }
 
   function victorySound() {
-    if (!settings.uiSounds) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093];
-      notes.forEach((f, i) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        const t = now + i * 0.105;
-        o.type = i < 4 ? "triangle" : "square";
-        o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(i < 4 ? 0.075 : 0.045, t + 0.025);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(t);
-        o.stop(t + 0.36);
-      });
-      const sparkle = ctx.createOscillator();
-      const sg = ctx.createGain();
-      sparkle.type = "sine";
-      sparkle.frequency.setValueAtTime(1760, now + 0.48);
-      sparkle.frequency.exponentialRampToValueAtTime(2640, now + 0.82);
-      sg.gain.setValueAtTime(0.0001, now + 0.48);
-      sg.gain.exponentialRampToValueAtTime(0.055, now + 0.53);
-      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
-      sparkle.connect(sg);
-      sg.connect(ctx.destination);
-      sparkle.start(now + 0.48);
-      sparkle.stop(now + 0.92);
-    } catch {}
+    soundEngine?.victorySound();
   }
 
   function renderMusicButton() {
@@ -433,129 +436,8 @@
     b.classList.toggle("enabled", settings.musicOn);
   }
 
-  /* Dynamic Chiptune Engine with Stage Awareness */
-  const MUSIC_CEILING = 880;
-  let musicBus = null;
-
-  /* One shared low-pass filter keeps the square-wave highs from getting piercing. */
-  function getMusicBus(ctx) {
-    if (!musicBus || musicBus.context !== ctx) {
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 2000;
-      filter.Q.value = 0.4;
-      filter.connect(ctx.destination);
-      musicBus = filter;
-    }
-    return musicBus;
-  }
-
-  function shouldPlayMusic() {
-    return settings.musicOn && !stageIsSilent() && (phase === "running" || phase === "break");
-  }
-
-  function stopMusic() {
-    if (musicTimer !== null) clearTimeout(musicTimer);
-    musicTimer = null;
-  }
-
-  /* Music follows the timer: plays while brushing or on a break, silent otherwise. */
   function syncMusic() {
-    if (shouldPlayMusic()) {
-      if (musicTimer === null) {
-        musicStep = 0;
-        musicTick();
-      }
-    } else {
-      stopMusic();
-    }
-  }
-
-  function musicTick() {
-    if (!shouldPlayMusic()) {
-      musicTimer = null;
-      return;
-    }
-    const ctx = getAudioContext();
-    if (!ctx) return;
-
-    // Declared outside try so the tempo calculation at the end of the function can use it.
-    const isBreak = phase === "break" || (phase === "paused" && pausedFrom === "break");
-
-    try {
-      const activeSong = getSong(stageSongKey());
-      const step = musicStep % activeSong.melody.length;
-      const now = ctx.currentTime;
-
-      // Everything (melody, bass, harmony, percussion) shares one key shift so the
-      // parts stay in tune with each other. Stages move the key up a little; breaks drop it.
-      const semitoneShift = isBreak ? -2 : [0, 0, 2, 4][stageIndex % 4];
-      const keyRatio = Math.pow(2, semitoneShift / 12);
-
-      // Loop number and variation: the arrangement changes each pass so it never gets stale.
-      const loop = Math.floor(musicStep / activeSong.melody.length);
-      const variation = loop % 4;
-
-      const baseMelody = activeSong.melody[step];
-      const rest = !baseMelody;
-      // Fold high notes down an octave so the lead never gets piercing.
-      const fold = f => {
-        let x = f;
-        while (x > MUSIC_CEILING) x /= 2;
-        return x;
-      };
-      const melodyFreq = fold(baseMelody * keyRatio * (isBreak ? 0.5 : 1));
-      const bassRoots = activeSong.bassRoot;
-      const bassBase = bassRoots[Math.floor(step / 8) % bassRoots.length] * keyRatio;
-      const bassFreq = variation % 2 === 1 ? bassBase * 2 : bassBase;
-
-      const bus = getMusicBus(ctx);
-      const note = (freq, duration, wave, volume, delay = 0) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        const at = now + delay;
-        o.type = wave;
-        o.frequency.setValueAtTime(freq, at);
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(volume, at + 0.012);
-        g.gain.setValueAtTime(volume * 0.72, at + duration * 0.55);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-        o.connect(g);
-        g.connect(bus);
-        o.start(at);
-        o.stop(at + duration + 0.01);
-      };
-
-      // Lead voice: softer timbres on alternate passes.
-      const leadWave = isBreak ? "sine" : variation === 1 ? "triangle" : "square";
-      const leadVol = isBreak ? 0.016 : variation === 1 ? 0.034 : variation === 3 ? 0.02 : 0.022;
-      if (!rest) note(melodyFreq, 0.145, leadWave, leadVol);
-
-      // Variation 3 doubles the lead with a warm triangle an octave below.
-      if (variation === 3 && !rest && !isBreak) note(melodyFreq / 2, 0.145, "triangle", 0.02);
-
-      // Harmony on even beats: a fifth or an octave, both consonant with any note.
-      if (step % 2 === 0 && !isBreak && !rest && variation !== 2) {
-        const harmonyMult = loop % 2 === 0 ? 2 : 1.5;
-        note(fold(melodyFreq * harmonyMult), 0.075, "triangle", 0.011, 0.018);
-      }
-
-      // Bass on chord changes, busier on variation 2.
-      const bassEvery = variation === 2 ? 2 : 4;
-      if (step % bassEvery === 0) {
-        note(bassFreq, isBreak ? 0.35 : 0.25, "triangle", isBreak ? 0.024 : 0.032);
-      }
-
-      // Soft, low percussion tick on backbeats (skipped on variations 1 and 2 for breathing room).
-      if (step % 8 === 4 && !isBreak && (variation === 0 || variation === 3)) {
-        note(bassBase * 4, 0.05, "triangle", 0.012, 0.025);
-      }
-    } catch {}
-
-    musicStep++;
-    const baseTempo = getSong(stageSongKey()).tempo || 175;
-    const currentTempo = isBreak ? baseTempo + 50 : baseTempo;
-    musicTimer = setTimeout(musicTick, currentTempo);
+    soundEngine?.syncMusic();
   }
 
   function toggleMusic() {
@@ -566,120 +448,9 @@
     say(settings.musicOn ? "♪ Music will play while you brush!" : "Music off. Nice and quiet!");
   }
 
-  function animalSound() {
-    if (!settings.animalSounds) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-
-    try {
-      const now = ctx.currentTime;
-      const kind = animal()[2];
-
-      const voice = (start, duration, from, to, wave = "triangle", volume = 0.055, filter = 2400) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const toneFilter = ctx.createBiquadFilter();
-        osc.type = wave;
-        osc.frequency.setValueAtTime(Math.max(35, from), start);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(35, to), start + duration);
-        toneFilter.type = "lowpass";
-        toneFilter.frequency.setValueAtTime(filter, start);
-        toneFilter.frequency.exponentialRampToValueAtTime(Math.max(180, filter * 0.55), start + duration);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-        osc.connect(toneFilter);
-        toneFilter.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(start);
-        osc.stop(start + duration + 0.02);
-      };
-
-      const chirp = (f1, f2, d = 0.12, delay = 0, wave = "triangle", v = 0.045) =>
-        voice(now + delay, d, f1, f2, wave, v);
-
-      const noise = (delay, duration, volume = 0.025, cutoff = 1100) => {
-        const length = Math.ceil(ctx.sampleRate * duration);
-        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-        const src = ctx.createBufferSource();
-        const filter = ctx.createBiquadFilter();
-        const gain = ctx.createGain();
-        const start = now + delay;
-        filter.type = "bandpass";
-        filter.frequency.value = cutoff;
-        filter.Q.value = 0.7;
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-        src.buffer = buffer;
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        src.start(start);
-        src.stop(start + duration);
-      };
-
-      switch (kind) {
-        case "meow":
-          voice(now, 0.34, 780, 360, "sawtooth", 0.035, 1500);
-          voice(now + 0.12, 0.22, 1050, 520, "triangle", 0.018, 2100);
-          break;
-        case "squeak":
-          chirp(1150, 1750, 0.09, 0);
-          chirp(1450, 980, 0.12, 0.1);
-          chirp(1050, 1500, 0.08, 0.24);
-          break;
-        case "koala":
-          voice(now, 0.42, 210, 145, "sawtooth", 0.035, 650);
-          voice(now + 0.22, 0.25, 165, 230, "triangle", 0.025, 850);
-          break;
-        case "woof":
-          noise(0, 0.12, 0.035, 520);
-          chirp(185, 105, 0.14, 0.01, "sawtooth", 0.04);
-          noise(0.17, 0.1, 0.025, 420);
-          break;
-        case "yip":
-          chirp(520, 980, 0.1);
-          chirp(760, 1180, 0.09, 0.13);
-          chirp(620, 850, 0.13, 0.26);
-          break;
-        case "growl":
-          voice(now, 0.34, 145, 72, "sawtooth", 0.045, 420);
-          voice(now + 0.18, 0.28, 105, 68, "square", 0.018, 300);
-          break;
-        case "chirp":
-          chirp(900, 1450, 0.08);
-          chirp(1250, 1750, 0.07, 0.1);
-          chirp(1000, 1550, 0.1, 0.2);
-          break;
-        case "hoot":
-          voice(now, 0.3, 430, 300, "sine", 0.055, 900);
-          voice(now + 0.24, 0.32, 350, 245, "sine", 0.05, 800);
-          break;
-        case "roar":
-          noise(0, 0.34, 0.045, 360);
-          voice(now, 0.4, 155, 75, "sawtooth", 0.045, 500);
-          noise(0.3, 0.22, 0.03, 520);
-          break;
-        case "ribbit":
-          voice(now, 0.12, 190, 310, "square", 0.035, 900);
-          voice(now + 0.14, 0.1, 260, 170, "square", 0.03, 850);
-          voice(now + 0.29, 0.13, 190, 285, "square", 0.035, 900);
-          break;
-        case "trumpet":
-          voice(now, 0.2, 260, 520, "sawtooth", 0.04, 1200);
-          voice(now + 0.16, 0.24, 410, 680, "sawtooth", 0.035, 1500);
-          noise(0.02, 0.28, 0.012, 1700);
-          break;
-        case "magic":
-          chirp(660, 990, 0.18);
-          chirp(990, 1320, 0.18, 0.13);
-          chirp(1320, 1760, 0.22, 0.26, "sine", 0.035);
-          break;
-      }
-    } catch {}
+  function animalSound(id = selected, opts = {}) {
+    const entry = ANIMALS[id] || animal();
+    soundEngine?.animalSound(id, entry[2], opts);
   }
 
   function applyTheme() {
@@ -709,19 +480,46 @@
   }
 
   function dance(on) {
-    motionActive = on;
-    $("buddy").classList.toggle("is-dancing", on && settings.animations && !settings.reducedMotion);
+    const next = Boolean(on);
+    const visual = next && settings.animations && !settings.reducedMotion;
+    const changed = motionActive !== next;
+    motionActive = next;
+    $("buddy").classList.toggle("is-dancing", visual);
+    if (changed) emit("render", snapshot());
   }
 
-  /* Touching the buddy makes it bounce and make its sound. */
+  function buddyQuip() {
+    const nick = COLLECTION?.nickname(selected) || animal()[1].split(" ")[0];
+    const lines = phase === "done"
+      ? [nick + " does a victory spin! Sparkling smile!", "High paw from " + nick + "!"]
+      : phase === "break"
+      ? [nick + " stretches its paws! Ready in a moment.", "Deep breath with " + nick + "!"]
+      : phase === "paused" || phase === "motion-paused"
+      ? [nick + " is waiting right here! Tap Resume when ready.", "High paw! Ready to keep going with " + nick + "?"]
+      : phase === "running"
+      ? [nick + " cheers you on! Keep brushing!", "Go, go, go! " + nick + " loves those circles!", "Sparkle power! " + nick + " is cheering!"]
+      : ["Hi! " + nick + " is ready to brush with you!", nick + " wags happily! Press Start when ready."];
+    return lines[pokeCount++ % lines.length];
+  }
+
+  /* Touching or pressing the buddy makes it react visually and vocally in both modes. */
   function pokeBuddy() {
     const buddy = $("buddy");
-    if (settings.animations) {
+    if (settings.animations && buddy) {
       buddy.classList.remove("poked");
       void buddy.offsetWidth; // restart the animation on rapid taps
       buddy.classList.add("poked");
     }
-    animalSound();
+    if (settings.experience === "adventure" && settings.animations && !settings.reducedMotion) {
+      window.BB_SCENE?.cheer?.();
+    }
+    animalSound(selected, { excited: true });
+    if (settings.uiSounds && (!settings.animalSounds || pokeCount % 2 === 0)) {
+      soundEngine?.tapSparkle?.();
+    }
+    if (!settings.storyText || phase !== "running") {
+      say(buddyQuip());
+    }
   }
 
   function renderStages() {
@@ -732,8 +530,9 @@
       b.type = "button";
       b.className = "zone" + (i === stageIndex ? " active" : "") + (i < stageIndex ? " done" : "");
       b.dataset.index = i;
-      b.innerHTML = '<span class="zone-icon"></span>';
+      b.innerHTML = '<span class="zone-icon"></span><span class="zone-meta"></span><progress class="zone-progress" max="100" value="0"></progress>';
       b.querySelector(".zone-icon").textContent = s.icon;
+      b.querySelector(".zone-meta").textContent = fmt(s.seconds);
       b.setAttribute("aria-label", "Stage " + (i + 1) + ": " + s.name + ", " + fmt(s.seconds) + ". Drag to reorder.");
       b.title = s.name;
       host.appendChild(b);
@@ -770,8 +569,26 @@
       (s?.name || "Brushing time");
 
     document.querySelectorAll(".zone").forEach((b, i) => {
-      b.classList.toggle("active", i === stageIndex && phase !== "done");
-      b.classList.toggle("done", phase === "done" || (i !== stageIndex && stageProgress[settings.stages[i].id] === 0));
+      const st = settings.stages[i];
+      if (!st) return;
+      const isActive = i === stageIndex && phase !== "done";
+      const curLeft = isActive ? stageLeft : leftOf(i);
+      const skipped = !!skippedStages[st.id];
+      const isDone = phase === "done" || (!isActive && !skipped && stageProgress[st.id] === 0);
+      const isPartial = !isActive && !isDone && !skipped && curLeft < st.seconds;
+      b.classList.toggle("active", isActive);
+      b.classList.toggle("done", isDone);
+      b.classList.toggle("skipped", skipped && phase !== "done");
+      b.classList.toggle("partial", isPartial);
+      const meta = b.querySelector(".zone-meta");
+      if (meta) {
+        meta.textContent = phase === "done" || isDone ? "✓" : skipped ? "⏭" : curLeft + "s";
+      }
+      const prog = b.querySelector(".zone-progress");
+      if (prog) {
+        const pct = phase === "done" || isDone || skipped ? 100 : st.seconds ? Math.round(((st.seconds - curLeft) / st.seconds) * 100) : 0;
+        prog.value = Math.max(0, Math.min(100, pct));
+      }
     });
 
     const done = phase === "done";
@@ -782,6 +599,24 @@
     // Once finished, Brush again is the one way forward; Start over would be a second button for the same thing.
     $("reset-button").hidden = done;
     $("pause-button").hidden = !["running", "break", "paused", "motion-wait", "motion-paused"].includes(phase);
+    const skipBtn = $("skip-button");
+    if (skipBtn) skipBtn.hidden = done || settings.stages.length < 2;
+
+    const scrubber = $("progress-scrubber");
+    const scrubberRow = $("scrubber-row");
+    const scrubberReadout = $("scrubber-readout");
+    if (scrubber && scrubberRow) {
+      scrubberRow.hidden = done || all <= 0;
+      const elapsedTarget = Math.max(0, all - left);
+      scrubber.max = String(Math.max(1, all));
+      scrubber.value = String(Math.min(all, elapsedTarget));
+      if (scrubberReadout) scrubberReadout.textContent = fmt(elapsedTarget) + " / " + fmt(all);
+    }
+
+    const recoverBanner = $("recover-banner");
+    if (recoverBanner) {
+      recoverBanner.hidden = !lastStoppedBrush || done || sessionElapsed >= 5;
+    }
 
     const waitingForStart = phase === "motion-wait" && !motionArmed;
     const canPause = ["running", "break"].includes(phase) || (phase === "motion-wait" && motionArmed);
@@ -797,6 +632,8 @@
     $("camera-view").hidden = !motionOn;
     $("camera-view").dataset.region = settings.motionRegion;
     syncMusic();
+    void syncWakeLock();
+    persistActiveBrush();
     emit("render", snapshot());
   }
 
@@ -805,16 +642,23 @@
     clock = null;
   }
 
-  function reset() {
+  function reset({ recordRecovery = true } = {}) {
+    if (recordRecovery && phase !== "done" && hasProgress()) {
+      saveStoppedBrush(captureBrushSnapshot());
+    } else if (!recordRecovery) {
+      clearStoppedBrush();
+    }
     sessionId = crypto.randomUUID();
     stopClock();
     sessionElapsed = 0;
     Object.keys(stageProgress).forEach(k => delete stageProgress[k]);
+    Object.keys(skippedStages).forEach(k => delete skippedStages[k]);
     stageIndex = 0;
     stageLeft = settings.stages[0].seconds;
     breakLeft = 0;
     phase = motionOn && cameraPauses() ? "motion-wait" : "ready";
     motionArmed = false;
+    cameraWarned = false;
     dance(false);
     $("buddy-area").classList.remove("celebrate");
     emit("reset", null);
@@ -826,18 +670,19 @@
     const s = settings.stages[stageIndex];
     say(s.tip);
     animalSound();
-    tone(600);
+    soundEngine?.stageStart();
   }
 
   function finish() {
     stopClock();
     phase = "done";
     stageLeft = 0;
+    clearStoppedBrush();
     dance(false);
     render();
     say("Hooray! You finished brushing. High paw, " + (COLLECTION?.nickname(selected) || animal()[1].split(" ")[0]) + "!");
     $("buddy-area").classList.add("celebrate");
-    animalSound();
+    animalSound(selected, { excited: true });
     victorySound();
     emit("finish", snapshot());
   }
@@ -850,6 +695,7 @@
     if (settings.breakSeconds) {
       phase = "break";
       breakLeft = settings.breakSeconds;
+      soundEngine?.breakStart();
       say("Tiny break! Wiggle your fingers, then let's go again.");
       render();
     } else {
@@ -873,11 +719,13 @@
   function tick() {
     if (phase === "running" || phase === "break") {
       sessionElapsed++;
+      if (sessionElapsed >= 5 && lastStoppedBrush) clearStoppedBrush();
     }
     if (phase === "running") {
       stageLeft--;
       if (stageLeft <= 0) stageLeft = 0;
       saveStageLeft();
+      if (stageLeft >= 1 && stageLeft <= 3) soundEngine?.countdownPip(stageLeft);
       if (stageLeft === 0) {
         advance();
       } else {
@@ -895,7 +743,7 @@
   }
 
   function start() {
-    if (phase === "done") reset();
+    if (phase === "done") reset({ recordRecovery: false });
     refreshDailyVisitor();
     if (motionOn && phase === "motion-wait" && motionArmed) {
       motionArmed = false;
@@ -908,6 +756,9 @@
       return;
     }
     if (["ready", "paused", "motion-paused", "motion-wait"].includes(phase)) {
+      if (cameraAreaPreview) setAreaPreview(false);
+      lastMove = performance.now();
+      sawMovement = false;
       if (motionOn) motionArmed = true;
       if (motionOn && cameraPauses()) {
         motionArmed = true;
@@ -938,20 +789,99 @@
 
   function jump(i) {
     if (i < 0 || i >= settings.stages.length) return;
-    const was = phase === "running";
+    const wasRunning = phase === "running";
+    const wasPaused = phase === "paused" || phase === "motion-paused";
     stopClock();
     saveStageLeft();
+    const targetStage = settings.stages[i];
+    if (skippedStages[targetStage.id]) {
+      delete skippedStages[targetStage.id];
+      delete stageProgress[targetStage.id];
+    }
     stageIndex = i;
-    stageLeft = leftOf(i) > 0 ? leftOf(i) : settings.stages[i].seconds;
+    stageLeft = leftOf(i) > 0 ? leftOf(i) : targetStage.seconds;
     breakLeft = 0;
-    phase = motionOn && cameraPauses() ? "motion-wait" : was ? "running" : "ready";
-    if (was && !(motionOn && cameraPauses())) {
+    phase = motionOn && cameraPauses() ? "motion-wait" : wasRunning ? "running" : wasPaused ? "paused" : "ready";
+    if (wasRunning && !(motionOn && cameraPauses())) {
       speakStage();
       clock = setInterval(tick, 1000);
     } else {
-      const partial = stageLeft < settings.stages[i].seconds;
-      say("Jumped to " + settings.stages[i].name + (partial ? ". " + fmt(stageLeft) + " left to go." : "."));
+      const partial = stageLeft < targetStage.seconds;
+      say("Jumped to " + targetStage.name + (partial ? ". " + fmt(stageLeft) + " left to go." : "."));
     }
+    render();
+  }
+
+  /* Intentionally skip the current stage (or break) and move forward along the trail. */
+  function skipStage() {
+    if (phase === "done") return;
+    if (phase === "break") {
+      breakLeft = 0;
+      soundEngine?.skipSound();
+      nextStage();
+      return;
+    }
+    const cur = settings.stages[stageIndex];
+    if (!cur) return;
+    const prevLeft = stageLeft;
+    stageLeft = 0;
+    stageProgress[cur.id] = 0;
+    skippedStages[cur.id] = true;
+    const next = nextPending();
+    if (next < 0) {
+      if (sessionElapsed > 0) {
+        finish();
+        return;
+      }
+      // Guard against finishing with zero brushing time if all stages were skipped before starting.
+      delete skippedStages[cur.id];
+      delete stageProgress[cur.id];
+      stageLeft = prevLeft > 0 ? prevLeft : cur.seconds;
+      say("Almost there! Press Start to brush this last stop, or Start over.");
+      render();
+      return;
+    }
+    const wasRunning = phase === "running";
+    stageIndex = next;
+    stageLeft = leftOf(next);
+    breakLeft = 0;
+    soundEngine?.skipSound();
+    if (wasRunning) {
+      speakStage();
+    } else {
+      say("Skipped " + cur.name + ". Next up: " + settings.stages[next].name + ".");
+    }
+    render();
+  }
+
+  /* Start or scrub partway through the session, updating stages and the trail animation together. */
+  function seekToElapsed(targetSeconds) {
+    if (phase === "done" || !settings.stages.length) return;
+    const all = total();
+    const maxSeek = all > 5 ? all - 5 : Math.max(0, all - 1);
+    const clamped = Math.max(0, Math.min(maxSeek, Math.round(targetSeconds)));
+    Object.keys(stageProgress).forEach(k => delete stageProgress[k]);
+    Object.keys(skippedStages).forEach(k => delete skippedStages[k]);
+    let acc = 0;
+    for (let i = 0; i < settings.stages.length; i++) {
+      const st = settings.stages[i];
+      if (clamped >= acc + st.seconds) {
+        stageProgress[st.id] = 0;
+        skippedStages[st.id] = true;
+        acc += st.seconds;
+      } else {
+        stageIndex = i;
+        stageLeft = st.seconds - (clamped - acc);
+        stageProgress[st.id] = stageLeft;
+        break;
+      }
+    }
+    breakLeft = 0;
+    if (phase === "break") phase = "running";
+    const cur = settings.stages[stageIndex];
+    say(clamped > 0
+      ? "Starting partway through at " + cur.name + " (" + fmt(stageLeft) + " left)."
+      : "Back to the start of the trail!");
     render();
   }
 
@@ -1042,6 +972,9 @@
     $("song-select").value = settings.song || "sparkle";
     $("custom-melody").value = settings.customMelody;
     $("custom-tempo").value = settings.customTempo;
+    const vol = Math.round((Number.isFinite(Number(settings.volume)) ? Number(settings.volume) : 0.85) * 100);
+    if ($("volume-slider")) $("volume-slider").value = String(vol);
+    if ($("volume-readout")) $("volume-readout").textContent = vol + "%";
     checkCustomMelody();
     $("appearance-select").value = settings.appearance;
     $("break-select").value = String(settings.breakSeconds);
@@ -1072,11 +1005,10 @@
     return !r.error;
   }
 
-  let settingsBeforeDialog = "";
+  let stagesBeforeDialog = "";
 
-  function sessionSettings() {
-    const { experience, storyText, ...rest } = settings;
-    return JSON.stringify(rest);
+  function stageSignature(list) {
+    return JSON.stringify((list || []).map(s => [s.id, s.seconds]));
   }
 
   function saveUI() {
@@ -1086,6 +1018,8 @@
     settings.song = $("song-select").value;
     if (checkCustomMelody()) settings.customMelody = $("custom-melody").value.trim();
     settings.customTempo = $("custom-tempo").value;
+    if ($("volume-slider")) settings.volume = Math.max(0.1, Math.min(1.2, Number($("volume-slider").value) / 100));
+    soundEngine?.setVolume(settings.volume);
     settings.appearance = $("appearance-select").value;
     settings.breakSeconds = Number($("break-select").value);
     settings.animalSounds = $("animal-sounds").checked;
@@ -1103,8 +1037,18 @@
     if (old !== settings.theme) selected = settings.experience === 'adventure' && COLLECTION ? COLLECTION.daily() : settings.theme === "random" ? randomTheme() : COLLECTION && !COLLECTION.unlocked(settings.theme) ? "cat" : settings.theme;
     applyTheme();
     renderStages();
-    if (sessionSettings() !== settingsBeforeDialog) reset();
-    else render();
+    if (stageSignature(settings.stages) !== stagesBeforeDialog) {
+      if (hasProgress() && phase !== "done") {
+        // Reconcile matching stages cleanly instead of wiping an active brush.
+        stageIndex = Math.min(stageIndex, settings.stages.length - 1);
+        stageLeft = leftOf(stageIndex);
+        render();
+      } else {
+        reset({ recordRecovery: false });
+      }
+    } else {
+      render();
+    }
     if (!previous.reducedMotion && settings.reducedMotion) discoverAction("gentle");
     if (previous.breakSeconds !== 10 && settings.breakSeconds === 10) discoverAction("long-break");
     if (settings.song === "custom" && settings.customMelody !== DEFAULTS.customMelody &&
@@ -1118,7 +1062,7 @@
   }
 
   function openSettings(tab = "buddy-panel") {
-    settingsBeforeDialog = sessionSettings();
+    stagesBeforeDialog = stageSignature(settings.stages);
     populate();
     switchTab(tab);
     $("settings-dialog").showModal();
@@ -1166,6 +1110,36 @@
     cameraHelper = null;
   }
 
+  const CAMERA_INDICATORS = {
+    off: ["Camera off", "●"],
+    loading: ["Starting camera…", "…"],
+    watching: ["Camera on — watching", "●"],
+    brushing: ["Brushing detected!", "✦"],
+    stopped: ["Stopped moving", "⏸"],
+    "no-face": ["Move into view", "👀"],
+    calibrating: ["Calibrating…", "◎"],
+    electric: ["Camera on — electric mode", "⚡"],
+    error: ["Camera unavailable", "!"]
+  };
+
+  function setCameraState(state) {
+    const next = CAMERA_INDICATORS[state] ? state : "watching";
+    $("camera-view").dataset.cameraState = next;
+    $("motion-toggle").dataset.cameraState = next;
+    const [title, glyph] = CAMERA_INDICATORS[next];
+    $("motion-indicator-title").textContent = title;
+    $("motion-indicator-light").textContent = glyph;
+  }
+
+  function setAreaPreview(on) {
+    cameraAreaPreview = Boolean(on);
+    if (cameraAreaPreview) $("camera-view").setAttribute("data-area-preview", "true");
+    else $("camera-view").removeAttribute("data-area-preview");
+    $("motion-preview-hide").hidden = !cameraAreaPreview;
+    $("motion-preview-open").textContent = cameraAreaPreview ? "Hide camera preview" : "Preview camera to adjust area";
+    if (!cameraAreaPreview) overlay.getContext("2d").clearRect(0, 0, overlay.width, overlay.height);
+  }
+
   function cameraMessage(key, message) {
     if (key !== cameraStatus) {
       cameraStatus = key;
@@ -1179,6 +1153,10 @@
     const wasMotionPaused = phase === "motion-paused";
     stopLoop();
     dance(false);
+    pendingAreaPreview = false;
+    setAreaPreview(false);
+    lastFaceAt = 0;
+    sawMovement = false;
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
     video.pause();
@@ -1196,6 +1174,7 @@
     $("motion-calibrate").disabled = true;
     $("motion-replay").value = "";
     overlay.getContext("2d").clearRect(0, 0, overlay.width, overlay.height);
+    setCameraState("off");
     cameraMessage("off", "Camera is off. Nothing is being watched.");
     if (resumeTimer === true && (wasWaiting || wasMotionPaused)) {
       phase = wasMotionPaused ? "running" : "ready";
@@ -1214,13 +1193,15 @@
       phase = "motion-paused";
       dance(false);
       say("I can't see brushing movement. Your timer is paused—let's get brushing again!");
-      $("motion-status").textContent = "No movement detected — timer paused.";
+      setCameraState("stopped");
+      cameraMessage("stopped", "No movement detected — timer paused.");
       render();
     }
   }
 
   function resumeMotion() {
     if (motionArmed && ["motion-wait", "motion-paused"].includes(phase)) {
+      if (cameraAreaPreview) setAreaPreview(false);
       phase = breakLeft > 0 ? "break" : "running";
       say("There you go! Keep those brushing moves going!");
       if (clock === null) clock = setInterval(tick, 1000);
@@ -1230,64 +1211,95 @@
 
   function cameraResult(result) {
     if (!motionOn || document.hidden) return;
-    const context = overlay.getContext("2d");
-    if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) {
-      overlay.width = video.videoWidth || 640;
-      overlay.height = video.videoHeight || 480;
+    if (cameraAreaPreview) {
+      const context = overlay.getContext("2d");
+      if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) {
+        overlay.width = video.videoWidth || 640;
+        overlay.height = video.videoHeight || 480;
+      }
+      context.clearRect(0, 0, overlay.width, overlay.height);
+      if (result.region) {
+        const r = result.region;
+        context.strokeStyle = result.active ? "#9df1b5" : "#ffe16b";
+        context.lineWidth = Math.max(2, overlay.width / 160);
+        if (result.corners) {
+          context.beginPath();
+          result.corners.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
+          context.closePath();
+          context.stroke();
+        } else context.strokeRect(r.x, r.y, r.width, r.height);
+      }
     }
-    context.clearRect(0, 0, overlay.width, overlay.height);
-    if (result.region) {
-      const r = result.region;
-      context.strokeStyle = result.active ? "#9df1b5" : "#ffe16b";
-      context.lineWidth = Math.max(2, overlay.width / 160);
-      if (result.corners) {
-        context.beginPath();
-        result.corners.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
-        context.closePath();
-        context.stroke();
-      } else context.strokeRect(r.x, r.y, r.width, r.height);
-    }
-    $("motion-strength").value = Math.round((result.score || 0) * 100);
+    const threshold = result.threshold || 0.01;
+    $("motion-strength").value = Math.min(100, Math.round(((result.score || 0) / (threshold * 2.5)) * 100));
     $("motion-diagnostics").textContent =
       (result.faceFound ? "Face tracked" : settings.motionTarget === "manual" ? "Adjustable target" : "Face not found") +
       " · Motion " + Math.round((result.score || 0) * 100) + "% · " +
       (result.state || "uncertain") + " · " + (result.latency || 0) + " ms processing · Up to 10 samples/sec" +
       (replayURL ? " · Local test video" : "");
+    const now = performance.now();
+    if (result.faceFound) lastFaceAt = now;
     const calibrationFinished = ["complete", "failed"].includes(result.calibration);
     const calibrating = cameraCalibrating || result.state === "calibrating" || ["quiet", "brushing"].includes(result.calibration);
     if (calibrating) {
       if (cameraPauses() && phase === "running") pauseNoMotion();
       dance(false);
-      lastMove = performance.now();
+      lastMove = now;
       if (calibrationFinished) {
         cameraCalibrating = false;
+        setCameraState(result.calibration === "complete" ? "watching" : "error");
         cameraMessage("calibration-" + result.calibration, result.calibration === "complete"
           ? "Calibration complete. Brush normally to move your buddy."
           : "Calibration could not separate brushing from stillness. Try again with better lighting or a smaller target.");
         return;
       }
+      setCameraState("calibrating");
       cameraMessage("calibration-" + result.calibration, result.calibration === "brushing"
         ? "Now brush normally for three seconds. Keep your face in view."
         : "Learning the camera noise. Hold still for two seconds and keep your face in view.");
       return;
     }
     if (result.active) {
-      lastMove = Number.isFinite(result.now) ? result.now : performance.now();
+      sawMovement = true;
+      lastMove = Number.isFinite(result.now) ? result.now : now;
+      cameraWarned = false;
       if (cameraPauses()) resumeMotion();
       dance(phase === "running");
+      setCameraState("brushing");
       cameraMessage("brushing", "Brushing movement detected. Keep going!");
     } else {
       dance(false);
-      if (cameraPauses() && phase === "running" && performance.now() - lastMove > GRACE) pauseNoMotion();
+      const elapsedIdle = now - lastMove;
+      const isStopped = elapsedIdle > GRACE && (phase === "running" || phase === "motion-paused" || sawMovement);
+      if (cameraPauses() && phase === "running" && elapsedIdle > CAMERA_WARN_MS && !cameraWarned) {
+        cameraWarned = true;
+        soundEngine?.cameraWarning();
+        setCameraState("stopped");
+        cameraMessage("warning", "Keep brushing in view — pausing soon if movement stops!");
+      }
+      if (cameraPauses() && phase === "running" && elapsedIdle > GRACE) pauseNoMotion();
       if (result.calibration === "failed") {
+        setCameraState("error");
         cameraMessage("calibration-failed", "Calibration could not separate brushing from stillness. Try again with better lighting or a smaller target.");
-      } else if (result.state === "uncertain") {
-        cameraMessage("uncertain", result.reason === "no-face"
-          ? "Bring your face into view, or choose an adjustable target in Camera settings."
-          : "Tracking is uncertain. Check the video and keep the mouth area visible.");
+      } else if (result.state === "uncertain" && result.reason === "no-face") {
+        if (lastFaceAt > 0 && now - lastFaceAt <= 800) return;
+        setCameraState("no-face");
+        cameraMessage("uncertain", "Bring your face into view, or choose an adjustable target in Camera settings.");
       } else if (settings.motionBrushType === "electric") {
+        setCameraState("electric");
         cameraMessage("electric", "Electric brush: the timer keeps running. Tiny vibrations may not be visible to the camera.");
+      } else if (cameraWarned && cameraPauses() && phase === "running") {
+        setCameraState("stopped");
+      } else if (isStopped) {
+        setCameraState("stopped");
+        cameraMessage("stopped", phase === "motion-paused"
+          ? "No movement detected — timer paused."
+          : "Stopped moving — keep brushing!");
+      } else if (result.state === "uncertain" && (result.reason === "stale-frame" || (result.score || 0) === 0)) {
+        setCameraState("watching");
+        cameraMessage("uncertain", "Camera is warming up — keep brushing!");
       } else {
+        setCameraState("watching");
         cameraMessage("idle-" + result.calibration, result.calibration === "complete"
           ? "Calibration saved for this camera session. Brush normally to move your buddy."
           : cameraPauses() ? "Waiting for brushing movement. Keep the brush near your mouth inside the target."
@@ -1308,6 +1320,8 @@
     cameraStarting = true;
     $("motion-toggle").disabled = true;
     $("camera-view").hidden = false;
+    setAreaPreview(false);
+    setCameraState("loading");
     cameraMessage("loading", file ? "Opening your local test video…" : "Opening your camera and loading face tracking…");
     try {
       if (file) {
@@ -1338,9 +1352,17 @@
       motionOn = true;
       motionArmed = phase === "running" || phase === "break";
       lastMove = performance.now();
+      lastFaceAt = lastMove;
+      sawMovement = false;
       if (cameraPauses() && (phase === "ready" || phase === "paused")) phase = "motion-wait";
       render();
-      cameraMessage("ready", "Face tracking is ready. Press Start to brush, or Calibrate to learn your movement.");
+      setCameraState("watching");
+      cameraMessage("ready", "Camera is on and watching. Press Start to brush, or Calibrate to learn your movement.");
+      if (pendingAreaPreview) {
+        pendingAreaPreview = false;
+        setAreaPreview(true);
+        $("motion-preview-hide").focus();
+      }
     } catch (error) {
       if (generation !== cameraGeneration) return;
       cameraFailure(error);
@@ -1358,6 +1380,7 @@
       render();
     }
     $("camera-view").hidden = false;
+    setCameraState("error");
     cameraMessage("error", error?.name === "NotAllowedError"
       ? "Camera permission was denied. The regular timer still works."
       : "Camera tracking could not start or stopped. Reload and try again; the regular timer still works.");
@@ -1500,7 +1523,15 @@
     applyAppearance();
     applyTheme();
     renderStages();
-    reset();
+    reset({ recordRecovery: false });
+  });
+
+  $("volume-slider")?.addEventListener("input", e => {
+    const pct = Math.max(10, Math.min(120, Number(e.target.value) || 85));
+    settings.volume = pct / 100;
+    if ($("volume-readout")) $("volume-readout").textContent = pct + "%";
+    soundEngine?.setVolume(settings.volume);
+    save();
   });
 
   $("custom-melody").addEventListener("input", () => {
@@ -1581,9 +1612,25 @@
       start();
     }
   });
-  $("reset-button").addEventListener("click", reset);
+  $("reset-button").addEventListener("click", () => reset());
+  $("skip-button")?.addEventListener("click", skipStage);
+  $("progress-scrubber")?.addEventListener("input", e => seekToElapsed(Number(e.target.value)));
+  $("recover-button")?.addEventListener("click", () => {
+    if (lastStoppedBrush) restoreBrushSnapshot(lastStoppedBrush, { announce: "Brush restored! Press Resume to keep going." });
+  });
+  $("recover-dismiss")?.addEventListener("click", () => {
+    clearStoppedBrush();
+    render();
+  });
   $("music-toggle").addEventListener("click", toggleMusic);
   $("buddy").addEventListener("pointerdown", pokeBuddy);
+  $("buddy").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      pokeBuddy();
+    }
+  });
+  $("adv-buddy-tap")?.addEventListener("click", pokeBuddy);
   $("buddy").addEventListener("animationend", e => {
     if (e.target === e.currentTarget) e.currentTarget.classList.remove("poked");
   });
@@ -1620,6 +1667,37 @@
       render();
     });
   }
+  async function toggleAreaPreview(force) {
+    const next = typeof force === "boolean" ? force : !cameraAreaPreview;
+    if (!next) {
+      pendingAreaPreview = false;
+      setAreaPreview(false);
+      return;
+    }
+    if (cameraStarting) {
+      pendingAreaPreview = true;
+      return;
+    }
+    if (!motionOn) await startCamera();
+    if (motionOn) {
+      pendingAreaPreview = false;
+      setAreaPreview(true);
+      $("motion-preview-hide").focus();
+    } else {
+      setAreaPreview(false);
+    }
+  }
+  $("motion-preview-open").addEventListener("click", () => toggleAreaPreview());
+  $("motion-preview-hide").addEventListener("click", () => {
+    setAreaPreview(false);
+    const details = $("motion-preview-open").closest("details");
+    if (details && !details.open) details.querySelector("summary")?.focus();
+    else $("motion-preview-open").focus();
+  });
+  $("motion-settings-preview").addEventListener("click", () => {
+    $("settings-dialog").close();
+    toggleAreaPreview(true);
+  });
   $("motion-replay").addEventListener("change", () => {
     const file = $("motion-replay").files[0];
     if (!file) return;
@@ -1643,9 +1721,16 @@
       render();
       say("Paused while you were away. Ready when you are!");
     }
+    persistActiveBrush();
+    void syncWakeLock();
   });
 
-  window.addEventListener("pagehide", () => stopCamera());
+  window.addEventListener("pagehide", () => {
+    persistActiveBrush();
+    stopCamera();
+    void syncWakeLock();
+  });
+  window.addEventListener("beforeunload", persistActiveBrush);
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -1661,7 +1746,7 @@
     selected = settings.experience === 'adventure' ? COLLECTION.daily() : COLLECTION.unlocked(settings.theme) ? settings.theme : 'cat';
     visitorDate = COLLECTION.load().daily.date;
     applyTheme();
-    reset();
+    reset({ recordRecovery: false });
   }
   function refreshDailyVisitor() {
     if (!COLLECTION || settings.experience !== 'adventure' || sessionElapsed > 0 || !['ready', 'motion-wait'].includes(phase)) return;
@@ -1674,15 +1759,33 @@
     render();
   }
   window.addEventListener('focus', refreshDailyVisitor);
-  window.BrushBuddies = Object.freeze({ snapshot, say, tone, refreshCollection });
+  window.BrushBuddies = Object.freeze({
+    snapshot,
+    say,
+    tone,
+    refreshCollection,
+    playAnimal: id => animalSound(id, { excited: true }),
+    playMilestone: () => {
+      soundEngine?.cheerChime?.();
+      animalSound(selected);
+    },
+    skipStage,
+    seekToElapsed
+  });
   settings.totalSeconds = total();
   applyAppearance();
   applyTheme();
   renderStages();
   stageLeft = settings.stages[0].seconds;
   populate();
-  render();
   renderMusicButton();
   save();
-  say("Ready for the trail? Grab your toothbrush!");
+  lastStoppedBrush = loadStoredSnapshot(RECOVERY_KEY);
+  const savedActive = loadStoredSnapshot(ACTIVE_KEY);
+  if (savedActive && restoreBrushSnapshot(savedActive, { announce: "Saved your brush! Press Resume to pick up where you left off." })) {
+    // Restored interrupted brush cleanly.
+  } else {
+    render();
+    say("Ready for the trail? Grab your toothbrush!");
+  }
 })();

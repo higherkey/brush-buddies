@@ -16,8 +16,11 @@ try {
 
 const WIDTH = 128;
 const HEIGHT = 96;
+const DETECT_MAX_SIDE = 320;
 let canvas;
 let context;
+let detectCanvas;
+let detectContext;
 let tracked = null;
 let lastVideoTime = -1;
 let lastFrameTime = -1;
@@ -38,6 +41,9 @@ async function initialize() {
         baseOptions: { modelAssetPath: new URL('./vendor/mediapipe/face_landmarker.task', self.location.href).href, delegate: 'CPU' },
         runningMode: 'VIDEO',
         numFaces: 1,
+        minFaceDetectionConfidence: 0.35,
+        minFacePresenceConfidence: 0.35,
+        minTrackingConfidence: 0.35,
         outputFaceBlendshapes: false,
         outputFacialTransformationMatrixes: false
       });
@@ -59,6 +65,12 @@ async function initialize() {
   return initialization;
 }
 
+function clearDetectorHistory() {
+  if (!detector) return;
+  if (calibrationInProgress) detector.calibrate();
+  else detector.clearHistory();
+}
+
 function resetDetector() {
   if (!detector) return;
   detector.reset();
@@ -71,6 +83,27 @@ function resetTracking() {
   previousOptions = '';
   resetDetector();
   // MediaPipe VIDEO timestamps must remain increasing even after a detector reset.
+}
+
+function detectionInput(bitmap) {
+  const maxSide = Math.max(bitmap.width, bitmap.height);
+  if (maxSide <= DETECT_MAX_SIDE || typeof OffscreenCanvas !== 'function') return bitmap;
+  const scale = DETECT_MAX_SIDE / maxSide;
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  if (!detectCanvas) {
+    detectCanvas = new OffscreenCanvas(width, height);
+    detectContext = detectCanvas.getContext('2d');
+  }
+  if (!detectContext) return bitmap;
+  if (detectCanvas.width !== width || detectCanvas.height !== height) {
+    detectCanvas.width = width;
+    detectCanvas.height = height;
+  }
+  detectContext.setTransform(1, 0, 0, 1, 0, 0);
+  detectContext.clearRect(0, 0, width, height);
+  detectContext.drawImage(bitmap, 0, 0, width, height);
+  return detectCanvas;
 }
 
 function readOptions(input = {}) {
@@ -94,45 +127,52 @@ function readOptions(input = {}) {
 }
 
 function facePose(points, width, height) {
-  const indices = [33, 263, 168, 13, 14];
-  if (!points || !indices.every(i => points[i] && Number.isFinite(points[i].x) && Number.isFinite(points[i].y))) return null;
+  const upper = [33, 263, 168];
+  if (!points || !upper.every(i => points[i] && Number.isFinite(points[i].x) && Number.isFinite(points[i].y))) return null;
   const point = i => ({ x: points[i].x * width, y: points[i].y * height });
   const left = point(33), right = point(263), nose = point(168);
   const dx = right.x - left.x, dy = right.y - left.y;
   const scale = Math.hypot(dx, dy);
   if (scale < 12) return null;
+  const x = (left.x + right.x) * 0.4 + nose.x * 0.2;
+  const y = (left.y + right.y) * 0.4 + nose.y * 0.2;
+  const angle = Math.atan2(dy, dx);
+  const hasLips = [13, 14].every(i => points[i] && Number.isFinite(points[i].x) && Number.isFinite(points[i].y));
+  const mouthX = hasLips ? (points[13].x + points[14].x) * width / 2 : x - Math.sin(angle) * scale * 0.75;
+  const mouthY = hasLips ? (points[13].y + points[14].y) * height / 2 : y + Math.cos(angle) * scale * 0.75;
   return {
-    x: (left.x + right.x) * 0.4 + nose.x * 0.2,
-    y: (left.y + right.y) * 0.4 + nose.y * 0.2,
+    x,
+    y,
     scale,
-    angle: Math.atan2(dy, dx),
-    mouthX: (points[13].x + points[14].x) * width / 2,
-    mouthY: (points[13].y + points[14].y) * height / 2,
+    angle,
+    mouthX,
+    mouthY,
     sourceWidth: width,
     sourceHeight: height
   };
 }
 
 function autoCrop(pose, options, now) {
+  const maxGap = calibrationInProgress ? 500 : 1000;
   const discontinuity = !tracked || tracked.sourceWidth !== pose.sourceWidth || tracked.sourceHeight !== pose.sourceHeight ||
-    now - lastFrameTime > 500 || Math.hypot(pose.x - tracked.x, pose.y - tracked.y) > tracked.scale * 0.25 ||
-    Math.abs(Math.log(pose.scale / tracked.scale)) > 0.2 || Math.abs(angleDifference(pose.angle, tracked.angle)) > 0.3;
+    now - lastFrameTime > maxGap || Math.hypot(pose.x - tracked.x, pose.y - tracked.y) > tracked.scale * 0.45 ||
+    Math.abs(Math.log(pose.scale / tracked.scale)) > 0.4 || Math.abs(angleDifference(pose.angle, tracked.angle)) > 0.55;
   if (discontinuity) {
-    resetDetector();
+    clearDetectorHistory();
     const cos = Math.cos(pose.angle), sin = Math.sin(pose.angle);
     const dx = pose.mouthX - pose.x, dy = pose.mouthY - pose.y;
     tracked = { ...pose, mouthOffsetX: (dx * cos + dy * sin) / pose.scale, mouthOffsetY: (-dx * sin + dy * cos) / pose.scale };
   } else {
     // Follow upper-face pose while suppressing small landmark jitter. Lip landmarks
-    // are never used again during this track, so opening the mouth cannot drag the ROI.
-    const alpha = 0.65;
+    // are never used again during this track, so opening the mouth or toothbrush occlusion cannot drag or break the ROI.
+    const alpha = 0.28;
     tracked.x += alpha * (pose.x - tracked.x);
     tracked.y += alpha * (pose.y - tracked.y);
     tracked.scale += alpha * (pose.scale - tracked.scale);
     tracked.angle += alpha * angleDifference(pose.angle, tracked.angle);
   }
   const cos = Math.cos(tracked.angle), sin = Math.sin(tracked.angle);
-  const width = tracked.scale * (options.region === 'wide' ? 2.35 : 1.8);
+  const width = tracked.scale * (options.region === 'wide' ? 2.6 : 2.15);
   return {
     x: tracked.x + tracked.scale * (tracked.mouthOffsetX * cos - tracked.mouthOffsetY * sin),
     y: tracked.y + tracked.scale * (tracked.mouthOffsetX * sin + tracked.mouthOffsetY * cos),
@@ -172,19 +212,20 @@ function frame(message) {
   if (previousOptions && previousOptions !== key) resetTracking();
   previousOptions = key;
   const videoTime = Math.max(now, lastVideoTime + 0.001);
-  const faces = landmarker.detectForVideo(bitmap, videoTime);
+  const faces = landmarker.detectForVideo(detectionInput(bitmap), videoTime);
   lastVideoTime = videoTime;
-  const pose = facePose(faces.faceLandmarks[0], bitmap.width, bitmap.height);
+  const pose = options.target === 'manual' ? null : facePose(faces.faceLandmarks[0], bitmap.width, bitmap.height);
   let crop;
   if (options.target === 'manual') {
     const width = Math.max(8, options.targetSize * Math.min(bitmap.width, bitmap.height));
     crop = { x: options.targetX * bitmap.width, y: options.targetY * bitmap.height, width, height: width * HEIGHT / WIDTH, angle: 0 };
     tracked = null;
-    if (lastFrameTime >= 0 && now - lastFrameTime > 500) resetDetector();
+    if (lastFrameTime >= 0 && now - lastFrameTime > 1000) clearDetectorHistory();
   } else if (pose) {
     crop = autoCrop(pose, options, now);
   } else {
-    resetTracking();
+    tracked = null;
+    clearDetectorHistory();
     lastFrameTime = now;
     const result = detector.update(null, WIDTH, HEIGHT, now, { valid: false });
     return { type: 'result', now, ...result, active: false, state: 'uncertain', faceFound: false, region: null, corners: [], reason: 'no-face' };
@@ -208,7 +249,7 @@ function frame(message) {
   if (result.calibration === 'complete' || result.calibration === 'failed') calibrationInProgress = false;
   lastFrameTime = now;
   return {
-    type: 'result', now, active: result.active, score: result.score,
+    type: 'result', now, active: result.active, score: result.score, threshold: result.threshold,
     state: result.state, calibration: result.calibration, noise: result.noise,
     faceFound: Boolean(pose), region, corners: cropCorners(crop), reason: options.target === 'manual' ? 'manual-target' : 'face-tracked'
   };

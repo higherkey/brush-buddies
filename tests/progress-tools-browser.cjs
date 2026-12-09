@@ -30,7 +30,8 @@ test('mobile tools edit and undo guest progress without losing newer rewards',as
     assert.equal(await page.getAttribute('.creek-buddy','width'),'64');
     assert.equal(await page.textContent('#visitor-label'),"Today's visitor");
     assert.match(await page.textContent('#buddy-status'),/^0\/1 brushes for /);
-    assert.equal(await page.locator('.topbar button').count(),1,'only settings in header');
+    const headerButtons=await page.locator('.topbar button').evaluateAll(buttons=>buttons.map(button=>button.id));
+    assert.deepEqual(headerButtons,['mode-toggle','settings-open']);
     assert.equal(await page.locator('.collection-save #backup-export').count(),0);
     assert.ok((await page.locator('#start-button').boundingBox()).height<=49,'compact primary button');
     async function openTools(code='brush-admin'){

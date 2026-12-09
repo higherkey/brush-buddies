@@ -7,15 +7,17 @@
   Detector.prototype.reset = function () {
     this.frames = [];
     this.motionSince = null;
+    this.activeUntil = 0;
     this.noise = 0;
     this.threshold = null;
     this.calibration = 'none';
     this.phaseElapsed = 0;
     this.samples = [];
   };
-  Detector.prototype.result = function (state, score, active) {
+  Detector.prototype.result = function (state, score, active, threshold) {
     return { active: !!active, score: Math.max(0, Math.min(1, score || 0)), state: state,
-      calibration: this.calibration, noise: this.noise };
+      calibration: this.calibration, noise: this.noise,
+      threshold: Number.isFinite(threshold) ? threshold : (this.threshold || 0.01) };
   };
   Detector.prototype.calibrate = function () {
     this.reset();
@@ -25,6 +27,7 @@
   Detector.prototype.clearHistory = function () {
     this.frames = [];
     this.motionSince = null;
+    this.activeUntil = 0;
     // A disconnected calibration phase must be observed again in full.
     this.phaseElapsed = 0;
     this.samples = [];
@@ -110,15 +113,18 @@
     }
     if (!shortFrame && !longFrame) {
       this.motionSince = null;
+      this.activeUntil = 0;
       return this.result('uncertain', 0, false);
     }
     const factor = options.sensitivity === 'high' ? 0.55 : options.sensitivity === 'low' ? 1.7 : 1;
-    const threshold = Math.max(this.threshold || 0.012, this.noise * 2.5) * factor;
+    const threshold = Math.max(this.threshold || 0.01, this.noise * 2.5) * factor;
     if (score >= threshold) {
       if (this.motionSince === null) this.motionSince = now;
     } else this.motionSince = null;
-    const active = this.motionSince !== null && now - this.motionSince >= 300;
-    return this.result(active ? 'brushing' : score >= threshold * 0.7 ? 'uncertain' : 'idle', score, active);
+    const sustained = this.motionSince !== null && now - this.motionSince >= 300;
+    if (sustained) this.activeUntil = now + 450;
+    const active = sustained || (this.activeUntil > 0 && now <= this.activeUntil);
+    return this.result(active ? 'brushing' : score >= threshold * 0.7 ? 'uncertain' : 'idle', score, active, threshold);
   };
   return { Detector: Detector };
 }));

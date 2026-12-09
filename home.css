@@ -1,14 +1,15 @@
 /* A single mobile canvas: the visitor, journey and timer lead. */
-.app, .app[data-mode="adventure"] { grid-template-areas: "top" "intro" "buddy" "timer" "tools" "camera" "save" "footer"; }
+.app { grid-template-areas: "top" "intro" "buddy" "timer" "tools" "camera" "save" "footer"; }
+.app[data-mode="adventure"] { grid-template-areas: "top" "buddy" "timer" "tools" "camera" "save" "footer"; }
 .session-tools { grid-area: tools; }
 .collection-save { grid-area: save; }
 .app .topbar { display: flex; gap: .5rem; padding-block-end: .5rem; border-block-end: 1px solid var(--line); }
-.app .top-actions { display: flex; inline-size: auto; }
+.app .top-actions { display: flex; inline-size: auto; gap: .5rem; }
 .app .top-actions .icon-button { inline-size: 48px; border: 0; }
 .brand { font-size: .75rem; letter-spacing: .08em; }
 .brand-mark { border: 0; }
-.experience-bar { grid-area: intro; }
-.experience-bar .quick-button { min-block-size: 48px; padding: .5rem 0; background: none; border: 0; color: var(--muted); font-size: .8rem; font-weight: 600; }
+#simple-journal-open { grid-area: intro; justify-self: start; }
+#simple-journal-open[hidden] { display: none; }
 .visitor-label { order: -3; margin: 0; font-size: .75rem; font-weight: 600; color: var(--muted); }
 .app[data-mode="simple"] .visitor-label { display: none; }
 #app[data-mode="adventure"] .buddy-name { font-size: 1.25rem; font-weight: 700; }

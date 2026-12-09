@@ -103,7 +103,9 @@
   function renderScene(s) {
     const scene = $("adv-scene");
     scene.dataset.scene = trip.dest.scene;
+    scene.dataset.habitat = trip.dest.habitat || "";
     scene.classList.toggle("resting", s.phase === "break" || (s.phase === "paused" && s.pausedFrom === "break"));
+    scene.classList.toggle("is-brushing", Boolean(s.brushing && !s.calm && s.phase === "running"));
 
     const backdrop = $("adv-backdrop");
     if (window.BB_SCENE) window.BB_SCENE.render(s, trip.dest);
@@ -165,6 +167,8 @@
         const visiting = s.buddy === COLLECTION.daily();
         $('visitor-label').textContent = visiting ? "Today's visitor" : 'Your adventure buddy';
       }
+      const tapTarget = $("adv-buddy-tap");
+      if (tapTarget) tapTarget.setAttribute("aria-label", "Say hi to " + s.buddyName);
       document.querySelectorAll(".zone").forEach((button, i) => {
         if (!button.dataset.baseLabel) button.dataset.baseLabel = button.getAttribute("aria-label");
         button.setAttribute("aria-label", button.dataset.baseLabel + (s.storyText ? " Stop: " + stopFor(i).name + "." : ""));
@@ -561,9 +565,14 @@
     discover(ACHIEVEMENTS?.forAction(event.detail), window.BB_PROFILE_SCOPE || "");
   });
   window.addEventListener("load", reconcileProgress);
+  document.addEventListener("bb:milestone", () => {
+    api()?.playMilestone?.();
+  });
   $("trail-encounter").addEventListener("click", () => {
     if (!activeEncounter) return;
     const { rule, scope } = activeEncounter;
+    api()?.playAnimal?.(rule.id);
+    window.BB_SCENE?.cheer?.();
     discover(rule, scope);
   });
 

@@ -47,6 +47,8 @@
 .app[data-mode="adventure"] .zone-title { text-align: start; margin: 0; }
 .app[data-mode="adventure"] .stage-hint { text-align: start; }
 .app[data-mode="adventure"] .timer-controls,
+.app[data-mode="adventure"] .scrubber-row,
+.app[data-mode="adventure"] .recover-banner,
 .app[data-mode="adventure"] .total-row { grid-column: 1 / -1; }
 .app[data-mode="adventure"] .zone-track { margin: 0; }
 .app[data-mode="adventure"] .camera-view { max-inline-size: 32rem; }
@@ -66,7 +68,6 @@ html[data-scheme="dark"] .app[data-mode="adventure"] { --accent-text: oklch(88% 
 .app[data-mode="adventure"] .speech { font-size: .8rem; }
 .settings-dialog { margin-block-start: auto; margin-block-end: 0; max-block-size: 88dvh; inline-size: min(100%, var(--app-max-width)); overscroll-behavior: contain; }
 
-.experience-bar #simple-journal-open { margin-inline-start: .5rem; }
 #unlock-status:empty { display: none; }
 #unlock-status {
   grid-column: 1 / -1;
@@ -97,3 +98,27 @@ html[data-scheme="dark"] .app[data-mode="adventure"] { --accent-text: oklch(88% 
 #trail-encounter[data-perch="2"] { inset-inline-end: 22%; inset-block-end: 42%; }
 #trail-encounter:hover, #trail-encounter:focus-visible { background: var(--accent-soft); }
 #trail-encounter img { display: block; filter: drop-shadow(0 2px 1px rgb(0 0 0 / .35)); }
+.adv-buddy-tap {
+  position: absolute;
+  z-index: 1;
+  left: var(--adv-buddy-x, 28%);
+  top: var(--adv-buddy-y, 58%);
+  transform: translate(-50%, -50%);
+  inline-size: 72px;
+  block-size: 72px;
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.adv-buddy-tap:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+  background: rgb(255 255 255 / 14%);
+}

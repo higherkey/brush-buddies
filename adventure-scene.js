@@ -12,12 +12,13 @@
   const NS = "http://www.w3.org/2000/svg";
   const DEFAULT_POINTS = [[92, 322], [194, 306], [296, 285], [398, 294], [500, 320], [602, 336], [704, 320], [806, 290], [908, 278]];
   const GROUND = { polar: "h-water", wetland: "h-water", jungle: "h-gorge", rainbow: "h-cloudsea" };
-  let svg, avatar, body, emoji, flags, backdrop, destinationId, layers, track, rig;
+  let svg, avatar, body, emoji, flags, reactions, backdrop, destinationId, layers, track, rig;
   let worldKey = "";
   let avatarId = "";
   let markers = [];
   let reached = 0;
   let cheerTimer = null;
+  let reactionTimer = null;
   let frame = null;
   let position = 0;
   let target = 0;
@@ -54,6 +55,13 @@
     const span = track.width - width;
     const drift = span > 0 ? cameraX - cameraX * Math.max(0, 1000 - width) / span : cameraX;
     layers.far.setAttribute("transform", `translate(${drift.toFixed(1)} 0)`);
+    if (typeof document !== "undefined" && document.documentElement?.style) {
+      const hover = rig?.hover || 0;
+      const pctX = Math.max(8, Math.min(92, ((x - cameraX) / width) * 100));
+      const pctY = Math.max(12, Math.min(88, ((y - 30 - hover - cameraY) / height) * 100));
+      document.documentElement.style.setProperty("--adv-buddy-x", pctX.toFixed(2) + "%");
+      document.documentElement.style.setProperty("--adv-buddy-y", pctY.toFixed(2) + "%");
+    }
   }
 
   function create(host) {
@@ -81,6 +89,7 @@
     element("ellipse", { cx: 0, cy: 2, rx: 26, ry: 6, class: "creek-avatar-shadow" }, avatar);
     body = element("g", { class: "creek-avatar-body" }, avatar);
     emoji = element("image", { x: -32, y: -60, width: 64, height: 64, class: "creek-buddy" }, body);
+    reactions = element("g", { class: "creek-reactions", "aria-hidden": "true" }, avatar);
     worldKey = "";
     avatarId = "";
     rig = null;
@@ -143,6 +152,32 @@
     return true;
   }
 
+  function triggerCheer(withParticles = false) {
+    if (!svg || typeof setTimeout !== "function") return;
+    svg.dataset.cheer = "false";
+    // Restart cheer animation cleanly if tapped rapidly.
+    if (typeof svg.getBoundingClientRect === "function") void svg.getBoundingClientRect();
+    svg.dataset.cheer = "true";
+    clearTimeout(cheerTimer);
+    cheerTimer = setTimeout(() => { if (svg) svg.dataset.cheer = "false"; }, 800);
+    if (withParticles && reactions) {
+      reactions.replaceChildren();
+      const glyphs = ["♥", "✦", "♫"];
+      const baseY = -72 - (rig?.hover || 0);
+      glyphs.forEach((glyph, i) => {
+        const node = element("text", {
+          x: String((i - 1) * 22),
+          y: String(baseY - (i % 2) * 10),
+          class: "creek-reaction-glyph reaction-" + i,
+          "text-anchor": "middle"
+        }, reactions, glyph);
+        void node;
+      });
+      clearTimeout(reactionTimer);
+      reactionTimer = setTimeout(() => { reactions?.replaceChildren(); }, 900);
+    }
+  }
+
   function updateMarkers(x, moving) {
     let count = 0;
     markers.forEach((marker, index) => {
@@ -156,9 +191,10 @@
     });
     // Arriving at a goal is a moment: the animal cheers.
     if (reached >= 0 && count > reached && moving && svg && typeof setTimeout === "function") {
-      svg.dataset.cheer = "true";
-      clearTimeout(cheerTimer);
-      cheerTimer = setTimeout(() => { if (svg) svg.dataset.cheer = "false"; }, 900);
+      triggerCheer(true);
+      if (typeof CustomEvent === "function" && typeof document !== "undefined" && typeof document.dispatchEvent === "function") {
+        document.dispatchEvent(new CustomEvent("bb:milestone", { detail: { reached: count } }));
+      }
     }
     reached = count;
   }
@@ -207,7 +243,7 @@
     const running = snapshot.phase === "running";
     const calm = snapshot.calm || snapshot.animations === false || snapshot.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const paused = snapshot.phase === "paused" || snapshot.phase === "motion-paused";
-    if (!changed && paused) {
+    if (!changed && paused && Math.abs(progress - position) < 0.0001) {
       cancelAnimationFrame(frame);
       frame = null;
       place(position, false);
@@ -224,10 +260,12 @@
     cancelAnimationFrame(frame);
     target = progress;
     const from = position;
+    const delta = Math.abs(target - from);
+    const walkMs = delta > 0.06 ? Math.min(1300, Math.max(550, delta * 2400)) : 980;
     const start = performance.now();
     // Progress arrives about once a second; walk steadily until the next update.
     function advance(now) {
-      const fraction = Math.max(0, Math.min(1, (now - start) / 1000));
+      const fraction = Math.max(0, Math.min(1, (now - start) / walkMs));
       place(from + (target - from) * fraction, true);
       frame = fraction < 1 ? requestAnimationFrame(advance) : null;
       if (frame === null) place(target, false);
@@ -235,5 +273,9 @@
     frame = requestAnimationFrame(advance);
   }
 
-  window.BB_SCENE = { render };
+  function cheer() {
+    triggerCheer(true);
+  }
+
+  window.BB_SCENE = { render, cheer };
 })();

@@ -120,6 +120,35 @@ test('calibration rejects brushing indistinguishable from quiet noise', () => {
   assert.ok(results.every(result => !result.active));
 });
 
+test('post-activation hysteresis holds brushing across brief stroke reversals and exposes threshold', () => {
+  const detector = new Detector();
+  const warm = run(detector, 8, {}, 0, 500);
+  assert.equal(warm.at(-1).active, true);
+  assert.ok(Number.isFinite(warm.at(-1).threshold) && warm.at(-1).threshold > 0);
+  // Brief reversal stillness (< 450ms) keeps active true, then drops to idle after timeout.
+  const reversal = detector.update(crop(5, 8), 32, 24, 600);
+  assert.equal(reversal.active, true);
+  const stillShort = detector.update(crop(5, 8), 32, 24, 900);
+  assert.equal(stillShort.active, true);
+  const stillLong = detector.update(crop(5, 8), 32, 24, 1050);
+  assert.equal(stillLong.active, false);
+  assert.equal(stillLong.state, 'idle');
+});
+
+test('clearHistory preserves completed calibration while reset clears it', () => {
+  const detector = new Detector();
+  detector.calibrate(0);
+  for (let now = 0; now <= 5200; now += 100) detector.update(crop(now / 100, now > 2000 ? 8 : 0), 32, 24, now);
+  assert.equal(detector.calibration, 'complete');
+  const savedThreshold = detector.threshold;
+  detector.clearHistory();
+  assert.equal(detector.calibration, 'complete');
+  assert.equal(detector.threshold, savedThreshold);
+  detector.reset();
+  assert.equal(detector.calibration, 'none');
+  assert.equal(detector.threshold, null);
+});
+
 test('browser UMD build exposes BrushMotion without dependencies', () => {
   const vm = require('node:vm');
   const fs = require('node:fs');

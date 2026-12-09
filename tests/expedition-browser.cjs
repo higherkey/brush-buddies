@@ -37,8 +37,23 @@ test('daily visitor, creek travel and three-session home progression', async () 
     await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('brushBuddiesSettingsV2'));delete s.experience;localStorage.setItem('brushBuddiesSettingsV2',JSON.stringify(s));});
     await page.reload();
     assert.equal(await page.getAttribute('#app','data-mode'),'adventure');
+    const modeSwitch = page.locator('.topbar #mode-toggle');
     for(const mode of ['simple','adventure']){
-      if(await page.getAttribute('#app','data-mode')!==mode)await page.click('#mode-toggle');
+      if(await page.getAttribute('#app','data-mode')!==mode)await modeSwitch.press('Space');
+      const adventure = mode === 'adventure';
+      assert.equal(await modeSwitch.textContent(), adventure ? 'Switch to Timer' : 'Switch to Adventure');
+      assert.equal(await page.locator('#simple-journal-open').isVisible(), !adventure);
+      assert.equal(await page.locator('#journal-open').isVisible(), adventure);
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        const brand = await page.locator('.topbar .brand').boundingBox();
+        const toggle = await modeSwitch.boundingBox();
+        const settings = await page.locator('#settings-open').boundingBox();
+        assert.ok(brand.x + brand.width <= toggle.x, 'mode switch clears the brand');
+        assert.ok(toggle.x + toggle.width <= settings.x, 'mode switch clears Settings');
+        assert.ok(settings.x + settings.width <= width, 'header actions fit on screen');
+        assert.ok(toggle.width >= 48 && toggle.height >= 48, 'mode switch has a touch target');
+      }
       let mobile;
       for(const width of [430,768,1200,1920]){
         await page.setViewportSize({width,height:844});

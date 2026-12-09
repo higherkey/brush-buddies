@@ -142,23 +142,18 @@ h1, h2, h3,
   border-radius: 50%;
 }
 
-/* Mode switch */
-.experience-bar .quick-button,
-.app .experience-bar .quick-button {
-  justify-content: flex-start;
-  padding-inline: .875rem;
-  border-radius: 999px;
+/* Header mode switch */
+.top-actions .mode-quick {
   background: var(--panel);
-  color: var(--ink);
-  box-shadow: none;
+  border: 0;
+  border-radius: 8px;
+  padding-inline: .5rem;
+  font-size: .8rem;
   font-weight: 700;
 }
 
-.mode-quick.enabled,
-.app .experience-bar .mode-quick.enabled {
-  background: var(--mint-soft);
-  color: var(--done-ink);
-  box-shadow: none;
+.top-actions .mode-quick:hover {
+  background: var(--accent-soft);
 }
 
 /* Buddy and adventure scene */
@@ -571,6 +566,95 @@ html[data-scheme="dark"] .camera-heading {
   color: var(--ink);
 }
 
+.camera-view[data-camera-state="watching"] .motion-indicator,
+.camera-view[data-camera-state="loading"] .motion-indicator,
+.camera-view[data-camera-state="calibrating"] .motion-indicator,
+.camera-view[data-camera-state="electric"] .motion-indicator {
+  border-color: var(--line-strong);
+  background: var(--panel);
+}
+
+.preview-hide-button {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line-strong);
+}
+
+.camera-view[data-camera-state="watching"] .motion-indicator-light,
+.camera-view[data-camera-state="calibrating"] .motion-indicator-light,
+.camera-view[data-camera-state="electric"] .motion-indicator-light,
+.camera-view[data-camera-state="brushing"] .motion-indicator-light {
+  background: var(--pine);
+  color: #fffaf0;
+}
+
+html[data-scheme="dark"] .camera-view[data-camera-state="watching"] .motion-indicator-light,
+html[data-scheme="dark"] .camera-view[data-camera-state="calibrating"] .motion-indicator-light,
+html[data-scheme="dark"] .camera-view[data-camera-state="electric"] .motion-indicator-light,
+html[data-scheme="dark"] .camera-view[data-camera-state="brushing"] .motion-indicator-light {
+  background: var(--mint);
+  color: var(--pine-deep);
+}
+
+.camera-view[data-camera-state="brushing"] .motion-indicator {
+  border-color: var(--done-line);
+  background: var(--done-bg);
+}
+
+.camera-view[data-camera-state="brushing"] .motion-indicator-title,
+.camera-view[data-camera-state="brushing"] .motion-status {
+  color: var(--done-ink);
+}
+
+.camera-view:is([data-camera-state="stopped"], [data-camera-state="no-face"], [data-camera-state="error"]) .motion-indicator {
+  border-color: var(--hl-line);
+  background: var(--hl-bg);
+}
+
+.camera-view:is([data-camera-state="stopped"], [data-camera-state="no-face"], [data-camera-state="error"]) .motion-indicator-title,
+.camera-view:is([data-camera-state="stopped"], [data-camera-state="no-face"], [data-camera-state="error"]) .motion-status {
+  color: var(--hl-ink);
+}
+
+.camera-view:is([data-camera-state="stopped"], [data-camera-state="no-face"], [data-camera-state="error"]) .motion-indicator-light {
+  background: var(--sun);
+  color: #1b3a2f;
+}
+
+.motion-quick.enabled[data-camera-state="brushing"] .motion-dot {
+  background: #2f8a5f;
+  box-shadow: 0 0 0 4px #42b87944;
+}
+
+.motion-quick.enabled:is([data-camera-state="stopped"], [data-camera-state="no-face"], [data-camera-state="error"]) .motion-dot {
+  background: var(--sun);
+  box-shadow: 0 0 0 4px #ff8a4c33;
+}
+
+#app.animations-on:not(.reduced-motion) .camera-view[data-camera-state="brushing"] .motion-indicator-light {
+  animation: motionPulse 0.7s ease-in-out infinite alternate;
+}
+
+#app.animations-on:not(.reduced-motion) .adv-scene.is-brushing {
+  box-shadow: 0 0 0 3px var(--done-line);
+}
+
+#app.animations-on:not(.reduced-motion) .adv-scene.is-brushing .avatar-breathe {
+  animation: avatar-cheer 0.65s ease-in-out infinite;
+}
+
+@keyframes motionPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app.animations-on:not(.reduced-motion) .camera-view[data-camera-state="brushing"] .motion-indicator-light,
+  #app.animations-on:not(.reduced-motion) .adv-scene.is-brushing .avatar-breathe {
+    animation: none;
+  }
+}
+
 /* Account and progress forms */
 #account-status:empty,
 #progress-status:empty {
@@ -591,41 +675,22 @@ html[data-scheme="dark"] .camera-heading {
    Everything else is quieter and further down.
    --------------------------------------------------------------- */
 
-/* Mode switch: a quiet text button. In Adventure it shares a line with "Today's visitor". */
-.app .experience-bar .quick-button,
-.app .experience-bar .mode-quick.enabled {
+#simple-journal-open {
   background: none;
+  border: 0;
   padding-inline: .5rem;
   color: var(--muted);
   font-size: .8rem;
   font-weight: 700;
 }
 
-.app .experience-bar .quick-button:hover {
+#simple-journal-open:hover {
   background: var(--panel);
-}
-
-.app[data-mode="adventure"] .experience-bar {
-  justify-self: end;
-  margin-block: .5rem -56px;
-  position: relative;
-  z-index: 2;
-}
-
-.app[data-mode="adventure"] .visitor-label {
-  min-block-size: 48px;
-  display: flex;
-  align-items: center;
-  padding-inline-end: 11rem;
 }
 
 .app[data-mode="adventure"] .buddy-area {
   min-block-size: 0;
   gap: .375rem;
-}
-
-#app[data-mode="adventure"] .buddy-name {
-  margin-block-start: -.5rem;
 }
 
 /* A shorter scene so Start sits above the fold on a phone. */
@@ -901,4 +966,182 @@ html[data-scheme="dark"] .camera-heading {
 .journal-buddies[hidden],
 #journal-summary[hidden] {
   display: none;
+}
+
+/* Stage chips with live progress, skip state, and remaining time */
+.app .zone {
+  flex-direction: column;
+  gap: 2px;
+  padding: .35rem .25rem .3rem;
+}
+
+.zone-meta {
+  font-size: .68rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.zone.active .zone-meta {
+  color: var(--accent-text);
+}
+
+.zone.done .zone-meta {
+  color: var(--done-ink);
+}
+
+.zone.skipped,
+.app .zone.skipped {
+  border-style: dashed;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.zone.partial,
+.app .zone.partial {
+  border-color: var(--hl-line);
+  background: var(--hl-bg);
+}
+
+.zone-progress {
+  inline-size: 86%;
+  block-size: 4px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--line);
+}
+
+.zone-progress::-webkit-progress-bar {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+.zone-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.zone-progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.zone.done .zone-progress::-webkit-progress-value {
+  background: var(--leaf);
+}
+
+.zone.done .zone-progress::-moz-progress-bar {
+  background: var(--leaf);
+}
+
+.zone.skipped .zone-progress::-webkit-progress-value {
+  background: var(--muted);
+}
+
+.zone.skipped .zone-progress::-moz-progress-bar {
+  background: var(--muted);
+}
+
+/* Start partway through scrubber */
+.scrubber-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-block: .25rem 0;
+}
+
+.scrubber-row[hidden] {
+  display: none;
+}
+
+.scrubber-label {
+  flex: 0 0 auto;
+  font-size: .72rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.progress-scrubber {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  accent-color: var(--leaf);
+  cursor: pointer;
+}
+
+.scrubber-readout {
+  flex: 0 0 auto;
+  font-size: .72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Stopped-brush recovery banner */
+.recover-banner {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-block: .35rem .15rem;
+  padding: .25rem .4rem .25rem .75rem;
+  border: 1px solid var(--hl-line);
+  border-radius: var(--radius-m);
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+.recover-banner[hidden] {
+  display: none;
+}
+
+.recover-text {
+  flex: 1 1 auto;
+}
+
+.recover-button {
+  flex: 0 0 auto;
+  border-color: var(--hl-line);
+  background: var(--surface);
+  color: var(--ink);
+  padding-inline: .65rem;
+}
+
+.recover-dismiss {
+  flex: 0 0 auto;
+  border: 0;
+  color: var(--hl-ink);
+}
+
+/* Timer control wrapping so Start stays compact and Skip fits cleanly */
+.app .timer-controls {
+  flex-wrap: wrap;
+}
+
+.app .timer-controls .start-button,
+.app .timer-controls .pause-button {
+  flex: 1 1 150px;
+  white-space: nowrap;
+}
+
+.app .timer-controls .secondary-button {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+.volume-slider {
+  inline-size: 100%;
+  min-block-size: 44px;
+  accent-color: var(--leaf);
+}
+
+#buddy:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 4px;
+  border-radius: var(--radius-l);
 }

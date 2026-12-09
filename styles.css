@@ -361,6 +361,21 @@ button, select, input:not([type="hidden"]), textarea {
   text-align: right;
 }
 
+.camera-view:not([data-area-preview="true"]) .camera-frame,
+.camera-view:not([data-area-preview="true"]) .camera-frame .motion-preview {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  min-height: 0;
+  max-width: 1px;
+  margin: 0;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 .camera-frame {
   position: relative;
   width: 100%;
@@ -372,13 +387,65 @@ button, select, input:not([type="hidden"]), textarea {
   line-height: 0;
 }
 
+.preview-hide-button {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  min-block-size: 48px;
+  padding-inline: 12px;
+  line-height: 1.2;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--line-strong);
+}
+
+.preview-hide-button[hidden] {
+  display: none;
+}
+
+.motion-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.motion-indicator-light {
+  flex: 0 0 34px;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  font-weight: 900;
+  background: var(--line-strong);
+  color: var(--ink);
+}
+
+.motion-indicator-copy {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.motion-indicator-title {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
 .camera-frame .motion-preview {
   width: 100%;
   height: auto;
   min-height: 150px;
   max-height: 320px;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   transform: scaleX(-1);
   background: #172321;
@@ -1495,20 +1562,6 @@ html[data-scheme="dark"] #app {
 }
 
 /* Adventure Mode */
-.mode-quick {
-  min-width: 44px;
-  padding: 5px;
-  background: var(--accent-soft);
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.mode-quick.enabled {
-  background: var(--done-bg);
-  border-color: var(--done-line);
-  box-shadow: inset 0 -3px 0 var(--done-line);
-}
-
 .adv-scene {
   --adv-sky: #cfe8f6;
   --adv-ground: #bfdcae;
@@ -1813,5 +1866,7 @@ html[data-scheme="dark"] .adv-scene {
 .camera-diagnostics summary { display: flex; align-items: center; cursor: pointer; }
 .camera-diagnostics summary:focus-visible { outline: 2px solid var(--accent-text); }
 .camera-diagnostics p { line-height: 1.5; margin-block: 0 0.5rem; }
+.camera-diagnostics .quick-button { min-block-size: 48px; margin-block-end: 0.35rem; }
 #manual-target-controls input { display: block; inline-size: 100%; accent-color: var(--accent-text); }
+#manual-target-controls .quick-button { margin-block-start: 0.5rem; min-block-size: 48px; }
 #motion-replay { max-inline-size: 100%; font: inherit; color: var(--ink); }

@@ -302,3 +302,24 @@
 .piece-hive-line { fill: none; stroke: oklch(62% 0.12 70); stroke-width: 3; }
 .piece-wing { fill: none; stroke: var(--light); stroke-width: 2; }
 .piece-pool-rim { fill: oklch(96% 0.02 220); }
+
+/* Interactive trail reactions */
+.creek-reaction-glyph {
+  fill: var(--petal);
+  font: 800 22px "Nunito", system-ui, sans-serif;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.creek-reaction-glyph.reaction-1 { fill: var(--gold); }
+.creek-reaction-glyph.reaction-2 { fill: var(--light); }
+#app.animations-on:not(.reduced-motion) .creek-reaction-glyph {
+  animation: reaction-float 0.85s ease-out forwards;
+}
+#app.animations-on:not(.reduced-motion) .creek-reaction-glyph.reaction-1 { animation-delay: 0.07s; }
+#app.animations-on:not(.reduced-motion) .creek-reaction-glyph.reaction-2 { animation-delay: 0.14s; }
+@keyframes reaction-float {
+  0% { opacity: 0; transform: translateY(8px) scale(0.5); }
+  25% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+}

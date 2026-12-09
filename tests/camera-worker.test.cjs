@@ -175,6 +175,42 @@ for (const interrupt of ['gap','invalid','missing-face','jump']) {
   });
 }
 
+test('completed calibration survives head jump and no-face dropout and tolerates occluded lips', async () => {
+  const h = harness();
+  await h.send({ type: 'calibrate', now: 0 });
+  let r;
+  for (let now = 0; now <= 5300; now += 100) {
+    h.noisy = now > 2100;
+    r = await h.frame(now);
+  }
+  assert.equal(r.calibration, 'complete');
+  // Occlude lip landmarks after initial lock: upper-face landmarks keep tracking.
+  h.points[13] = null; h.points[14] = null;
+  const occluded = await h.frame(5400);
+  assert.equal(occluded.faceFound, true);
+  assert.equal(occluded.calibration, 'complete');
+  // Head jump and temporary missing-face must clear frame history without erasing calibration.
+  for (const p of h.points) if (p) p.x += 0.15;
+  const jumped = await h.frame(5500);
+  assert.equal(jumped.calibration, 'complete');
+  const saved = h.points;
+  h.points = null;
+  const missing = await h.frame(5600);
+  assert.equal(missing.faceFound, false);
+  assert.equal(missing.calibration, 'complete');
+  h.points = saved;
+  const resumed = await h.frame(5700);
+  assert.equal(resumed.faceFound, true);
+  assert.equal(resumed.calibration, 'complete');
+});
+
+test('oversized bitmaps are downscaled safely for MediaPipe and closed once', async () => {
+  const h = harness();
+  const r = await h.frame(0, {}, { width: 1280, height: 960 });
+  assert.equal(r.faceFound, true);
+  assert.equal(r.corners.length, 4);
+});
+
 test('initialization and inference errors close all frame bitmaps and allow recovery', async () => {
   for (const options of [{importError:true},{initError:true},{canvasError:true}]) {
     const h = harness(options);

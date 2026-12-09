@@ -1,9 +1,9 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v20";
+const CACHE_NAME = "brush-buddies-shell-v23";
 const APP_SHELL = [
-  "./home.css?v=0.8.3",
-  "./brand.css?v=0.9.0",
+  "./home.css?v=0.8.4",
+  "./brand.css?v=0.9.2",
   "./move-home.js?v=0.9.1",
   "./fonts/fredoka-latin-wght.woff2",
   "./fonts/nunito-latin-wght.woff2",
@@ -98,11 +98,11 @@ const APP_SHELL = [
   "./adventure-sections.js?v=0.11.0",
   "./adventure-scene.js?v=0.11.0",
   "./adventure-scene.css?v=0.11.0",
-  "./expedition.css?v=0.13.0",
+  "./expedition.css?v=0.13.1",
   "./collection-backup.js?v=0.13.0",
-  "./styles.css?v=0.8.2",
+  "./styles.css?v=0.8.4",
   "./adventure-data.js?v=0.12.0",
-  "./adventure.js?v=0.13.1",
+  "./adventure.js?v=0.13.2",
   "./stories/characters.js?v=1",
   "./stories/story-library.js?v=0.12.0",
   "./stories/storybook.css?v=1",
@@ -111,9 +111,10 @@ const APP_SHELL = [
   "./stories/03-scout-backyard-park.md",
   "./stories/04-finn-maple-den.md",
   "./stories/05-pebble-ice-caves.md",
-  "./app.js?v=0.13.0",
-  "./camera-helper.js?v=0.8.0",
-  "./camera-worker.js?v=0.8.0",
+  "./app.js?v=0.14.1",
+  "./audio-engine.js?v=0.14.0",
+  "./camera-helper.js?v=0.8.1",
+  "./camera-worker.js?v=0.8.1",
   "./camera-motion.js",
   "./vendor/mediapipe/vision_bundle.js",
   "./manifest.webmanifest",
