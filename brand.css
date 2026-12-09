@@ -284,7 +284,12 @@ html[data-scheme="dark"] .visitor-label {
 
 .app .timer-ring:focus-visible,
 .timer-ring:focus-visible {
-  outline-color: var(--sun);
+  outline-color: var(--pine-deep);
+}
+
+html[data-scheme="dark"] .app .timer-ring:focus-visible,
+html[data-scheme="dark"] .timer-ring:focus-visible {
+  outline-color: var(--mint);
 }
 
 /* Dialogs */
@@ -422,7 +427,11 @@ html[data-scheme="dark"] .toggle-row input:checked + .toggle {
 }
 
 .toggle-row input:focus-visible + .toggle {
-  outline-color: var(--sun);
+  outline-color: var(--pine-deep);
+}
+
+html[data-scheme="dark"] .toggle-row input:focus-visible + .toggle {
+  outline-color: var(--mint);
 }
 
 /* Stage editor */
@@ -496,8 +505,8 @@ input[type="file"]::file-selector-button {
 
 .sticker {
   border-radius: var(--radius-s);
-  border: 2px dashed var(--line-strong);
-  color: var(--line-strong);
+  border: 2px dashed var(--muted);
+  color: var(--muted);
   font-family: var(--font-display);
   font-weight: 600;
 }
@@ -1021,12 +1030,12 @@ html[data-scheme="dark"] .camera-view[data-camera-state="brushing"] .motion-indi
 }
 
 .zone-progress::-webkit-progress-value {
-  background: var(--accent);
+  background: var(--cta-bg);
   border-radius: 999px;
 }
 
 .zone-progress::-moz-progress-bar {
-  background: var(--accent);
+  background: var(--cta-bg);
   border-radius: 999px;
 }
 
@@ -1036,6 +1045,14 @@ html[data-scheme="dark"] .camera-view[data-camera-state="brushing"] .motion-indi
 
 .zone.done .zone-progress::-moz-progress-bar {
   background: var(--leaf);
+}
+
+html[data-scheme="dark"] .zone.done .zone-progress::-webkit-progress-value {
+  background: var(--mint);
+}
+
+html[data-scheme="dark"] .zone.done .zone-progress::-moz-progress-bar {
+  background: var(--mint);
 }
 
 .zone.skipped .zone-progress::-webkit-progress-value {
@@ -1141,7 +1158,11 @@ html[data-scheme="dark"] .camera-view[data-camera-state="brushing"] .motion-indi
 }
 
 #buddy:focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--pine-deep);
   outline-offset: 4px;
   border-radius: var(--radius-l);
+}
+
+html[data-scheme="dark"] #buddy:focus-visible {
+  outline-color: var(--mint);
 }

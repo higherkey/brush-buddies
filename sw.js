@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v23";
+const CACHE_NAME = "brush-buddies-shell-v24";
 const APP_SHELL = [
   "./home.css?v=0.8.4",
   "./brand.css?v=0.9.2",

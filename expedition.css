@@ -118,7 +118,11 @@ html[data-scheme="dark"] .app[data-mode="adventure"] { --accent-text: oklch(88% 
   -webkit-tap-highlight-color: transparent;
 }
 .adv-buddy-tap:focus-visible {
-  outline: 3px solid var(--accent-strong);
+  outline: 3px solid var(--pine-deep, #123328);
   outline-offset: 2px;
-  background: rgb(255 255 255 / 14%);
+  box-shadow: 0 0 0 6px rgb(255 250 240 / 88%);
+}
+html[data-scheme="dark"] .adv-buddy-tap:focus-visible {
+  outline-color: var(--mint, #a8ebcf);
+  box-shadow: 0 0 0 6px rgb(12 31 24 / 88%);
 }

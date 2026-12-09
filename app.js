@@ -123,6 +123,7 @@
   const skippedStages = {}; // stage id -> true when intentionally skipped or passed partway
   let lastStoppedBrush = null;
   let wakeLock = null;
+  let wakeLockPending = null;
   let cameraWarned = false;
   let pokeCount = 0;
 
@@ -187,15 +188,27 @@
     if (!navigator.wakeLock?.request) return;
     const active = (phase === "running" || phase === "break") && !document.hidden;
     if (active) {
-      if (!wakeLock) {
-        try {
-          wakeLock = await navigator.wakeLock.request("screen");
-          wakeLock.addEventListener("release", () => { wakeLock = null; }, { once: true });
-        } catch {}
+      if (!wakeLock && !wakeLockPending) {
+        wakeLockPending = navigator.wakeLock.request("screen").then(sentinel => {
+          wakeLockPending = null;
+          const stillActive = (phase === "running" || phase === "break") && !document.hidden;
+          if (!stillActive) {
+            sentinel.release().catch(() => {});
+            return;
+          }
+          wakeLock = sentinel;
+          sentinel.addEventListener("release", () => {
+            if (wakeLock === sentinel) wakeLock = null;
+          }, { once: true });
+        }).catch(() => {
+          wakeLockPending = null;
+        });
+        await wakeLockPending;
       }
     } else if (wakeLock) {
-      try { await wakeLock.release(); } catch {}
+      const sentinel = wakeLock;
       wakeLock = null;
+      try { await sentinel.release(); } catch {}
     }
   }
 
@@ -801,6 +814,7 @@
     stageIndex = i;
     stageLeft = leftOf(i) > 0 ? leftOf(i) : targetStage.seconds;
     breakLeft = 0;
+    pausedFrom = "running";
     phase = motionOn && cameraPauses() ? "motion-wait" : wasRunning ? "running" : wasPaused ? "paused" : "ready";
     if (wasRunning && !(motionOn && cameraPauses())) {
       speakStage();
@@ -815,10 +829,24 @@
   /* Intentionally skip the current stage (or break) and move forward along the trail. */
   function skipStage() {
     if (phase === "done") return;
-    if (phase === "break") {
+    if (phase === "break" || (phase === "paused" && pausedFrom === "break")) {
+      const wasPausedInBreak = phase === "paused";
       breakLeft = 0;
+      pausedFrom = "running";
       soundEngine?.skipSound();
-      nextStage();
+      if (wasPausedInBreak) {
+        const next = nextPending();
+        if (next < 0) {
+          finish();
+          return;
+        }
+        stageIndex = next;
+        stageLeft = leftOf(next);
+        say("Skipped break. Next up: " + settings.stages[next].name + ".");
+        render();
+      } else {
+        nextStage();
+      }
       return;
     }
     const cur = settings.stages[stageIndex];
@@ -877,6 +905,7 @@
       }
     }
     breakLeft = 0;
+    pausedFrom = "running";
     if (phase === "break") phase = "running";
     const cur = settings.stages[stageIndex];
     say(clamped > 0
@@ -904,7 +933,7 @@
       card.className = "stage-edit-card";
       card.dataset.index = i;
       card.innerHTML =
-        '<div class="stage-edit-heading"><span class="stage-drag-handle" role="button" tabindex="0" aria-label="Hold and drag to reorder stage">⠿</span><span class="stage-edit-number"></span><button class="text-button remove-stage" type="button">Remove</button></div>' +
+        '<div class="stage-edit-heading"><span class="stage-drag-handle" role="button" tabindex="0" aria-label="Drag or press up and down arrows to reorder stage">⠿</span><span class="stage-edit-number"></span><button class="text-button remove-stage" type="button">Remove</button></div>' +
         '<div class="stage-fields"><label>Picture<input class="stage-icon-input" maxlength="4"></label><label>Stage name<input class="stage-name-input" maxlength="28"></label><label>Seconds<input class="stage-seconds-input" type="number" min="5" max="180" step="5"></label></div>' +
         '<label class="tip-field">Reminder<textarea class="stage-tip-input" rows="2" maxlength="140"></textarea></label>' +
         '<label class="tip-field">Music for this stage<select class="select-control stage-sound-input"></select></label>';
@@ -1490,6 +1519,24 @@
       if (!handle) return;
       const card = handle.closest(".stage-edit-card");
       if (card) begin(e, $("stage-editor"), card);
+    });
+
+    $("stage-editor").addEventListener("keydown", e => {
+      const handle = e.target.closest(".stage-drag-handle");
+      if (!handle) return;
+      const card = handle.closest(".stage-edit-card");
+      if (!card) return;
+      const idx = Number(card.dataset.index);
+      const delta = (e.key === "ArrowUp" || e.key === "ArrowLeft") ? -1
+        : (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : 0;
+      if (!delta) return;
+      e.preventDefault();
+      const next = idx + delta;
+      if (next < 0 || next >= settings.stages.length) return;
+      const movedName = settings.stages[idx]?.name || "Stage";
+      moveStage(idx, next);
+      $("stage-editor").querySelector('.stage-edit-card[data-index="' + next + '"] .stage-drag-handle')?.focus();
+      say("Moved " + movedName + " to stage " + (next + 1) + ".");
     });
 
     document.addEventListener("pointermove", reorderAt);
