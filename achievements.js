@@ -37,13 +37,34 @@
     ['chicken', 'bubble-song', 'A peep follows the sound of popping bubbles.', 'Played Bubble Pop'],
     ['orangutan', 'electric', 'Which brush makes its own buzz?', 'Picked an electric brush'],
     ['octopus', 'quiet', 'This friend prefers both sound effects turned off.', 'Turned off sound effects']
-  ].map(([id, action, hint, done]) => ({ id, action, hint, done }));
+  ].map(([id, action, hint, done]) => ({ id, action, hint, done, secret: ['lizard', 'seal', 'turkey', 'octopus'].includes(id) }));
+
+  // Chance per trip with the host, whether the clue is hidden, and where the buddy came from.
+  const ENCOUNTER = {
+    frog: [0.45, 0, 'Freddie hopped out of the reeds to say hello while Bubbles walked by.'],
+    otter: [0.2, 0, 'Olive swam alongside Freddie’s trail and splashed a hello.'],
+    beaver: [0.2, 0, 'Brook was patching a dam by the water when Benny wandered past.'],
+    hedgehog: [0.3, 0, 'Hugo rolled out of the low brush and curled up beside Scout.'],
+    raccoon: [0.25, 0, 'Rory peeked out late on Tobee’s trail, hoping for a snack.'],
+    skunk: [0.35, 0, 'Clover tiptoed out of the undergrowth, very politely, near Finn.'],
+    badger: [0.25, 0, 'Bramble poked out a snout near the end of Finn’s walk.'],
+    sloth: [0.35, 0, 'Sunny was hanging above Koko’s trail, taking the very slow way home.'],
+    bat: [0.1, 1, 'Echo only flies after dark, so Ollie introduced the two of you.'],
+    snail: [0.08, 1, 'Sandy crept out when Benny stopped to rest. Slow friends notice quiet moments.'],
+    butterfly: [0.5, 0, 'Flutter drifted over from the flowers near the start of Bubbles’ walk.'],
+    ladybug: [0.5, 0, 'Ruby was waiting low on the trail, right at the start of Tobee’s walk.'],
+    snake: [0.2, 0, 'Sage slid through the grass beside Ellie and stopped to say hi.'],
+    squid: [0.15, 0, 'Squiggle left an ink cloud on Ocho’s trail, then waved a tentacle.'],
+    dolphin: [0.15, 0, 'Delphi leapt out of the water on Pebble’s trail.'],
+    crocodile: [0.08, 1, 'That log on Olive’s trail blinked. Crispin had been there the whole time.'],
+    jellyfish: [0.06, 1, 'Jules drifted in late on Delphi’s swim, glowing softly.']
+  };
 
   const encounters = [
     ['frog', 'bunny', .25, 'Bubbles heard a croak partway down the trail.'],
     ['otter', 'frog', .60, 'Watch for another swimmer on Freddie’s trail.'],
-    ['beaver', 'bunny', .65, 'Bubbles spotted someone carrying a twig near the end.'],
-    ['hedgehog', 'bunny', .45, 'Keep an eye on the low brush when you walk with Bubbles.'],
+    ['beaver', 'bear', .35, 'Benny heard gnawing somewhere near the water.'],
+    ['hedgehog', 'dog', .45, 'Keep an eye on the low brush when you walk with Scout.'],
     ['raccoon', 'cat', .60, 'Two bright eyes peek out late on Tobee’s trail.'],
     ['skunk', 'fox', .25, 'Finn noticed a stripe vanish into the undergrowth.'],
     ['badger', 'fox', .65, 'A little snout peeks out near the end of Finn’s walk.'],
@@ -57,7 +78,9 @@
     ['dolphin', 'penguin', .50, 'The water on Pebble’s trail holds a playful surprise.'],
     ['crocodile', 'otter', .55, 'What looks like a log halfway down Olive’s trail?'],
     ['jellyfish', 'dolphin', .75, 'A floating glow appears late in Delphi’s swim.']
-  ].map(([id, host, at, hint, condition]) => ({ id, host, at, hint, condition }));
+  ].map(([id, host, at, hint, condition]) => ({ id, host, at, hint, condition,
+    odds: ENCOUNTER[id][0], secret: !!ENCOUNTER[id][1], origin: ENCOUNTER[id][2],
+    done: 'Met on ' + host + '’s trail' }));
 
   const collectibles = [
     ['mouse', 'home-cat-yarn', 'Ball of Yarn', 'Tobee’s Yarn Cottage', 'A Blanket for Milo', 'Tobee looped the blue yarn into a tiny blanket. When she carried it into the garden, Milo the Mouse wrapped it around his shoulders and asked if they could watch the stars together.'],
@@ -88,9 +111,29 @@
   function earned(metric, stickers) {
     return rules.filter(rule => rule.metric ? metric[rule.metric] >= rule.goal : rule.sticker && stickers[rule.sticker] > 0);
   }
-  function encounter(host, progress, unlocked, conditions) {
-    return encounters.find(rule => rule.host === host && progress >= rule.at &&
-      (!rule.condition || conditions[rule.condition]) && !unlocked(rule.id));
+  // Stable 0..1 number for a trip, so a trip always rolls the same way.
+  function seeded(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+    return (h >>> 0) / 4294967296;
+  }
+  // With a trip seed, a trip hides at most one friend. Early on, friends turn up a little more often.
+  function encounter(host, progress, unlocked, conditions, seed) {
+    const open = encounters.filter(rule => rule.host === host && !unlocked(rule.id));
+    const ready = rule => progress >= rule.at && (!rule.condition || conditions[rule.condition]);
+    if (seed === undefined) return open.find(ready);
+    const boost = encounters.filter(rule => unlocked(rule.id)).length < 3 ? 1.6 : 1;
+    // Odds add up to a single chance of meeting someone, never more than 70%.
+    const total = open.reduce((sum, rule) => sum + rule.odds * boost, 0);
+    const scale = total > .7 ? .7 / total : 1;
+    let roll = seeded(seed + ':' + host);
+    for (const rule of open) {
+      const odds = rule.odds * boost * scale;
+      if (roll < odds) return ready(rule) ? rule : undefined;
+      roll -= odds;
+    }
+    return undefined;
   }
   return { rules, milestones, get: id => byId.get(id), earned, encounter,
     forAction: action => actions.find(rule => rule.action === action) };

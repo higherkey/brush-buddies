@@ -43,5 +43,24 @@ test('trail encounters require the right host, distance, and special conditions'
   assert.equal(achievements.encounter('cat', .60, unlocked, {}).id, 'raccoon');
   assert.equal(achievements.encounter('owl', .55, unlocked, { dark: false }), undefined);
   assert.equal(achievements.encounter('owl', .55, unlocked, { dark: true }).id, 'bat');
-  assert.equal(achievements.encounter('bear', .80, unlocked, { rest: true }).id, 'snail');
+  assert.equal(achievements.encounter('bear', .80, id => id === 'beaver', { rest: true }).id, 'snail');
+});
+
+test('a trip hides at most one friend, and no host has more than two', () => {
+  const hosts = {};
+  for (const rule of achievements.rules.filter(rule => rule.host)) hosts[rule.host] = (hosts[rule.host] || 0) + 1;
+  assert.ok(Object.values(hosts).every(count => count <= 2));
+  let found = 0;
+  for (let i = 0; i < 400; i++) {
+    const seen = new Set();
+    for (const at of [.1, .3, .5, .7, .9]) {
+      const rule = achievements.encounter('bunny', at, () => false, {}, 'trip' + i);
+      if (rule) seen.add(rule.id);
+    }
+    assert.ok(seen.size <= 1);
+    found += seen.size;
+  }
+  assert.ok(found > 0 && found < 400);
+  assert.ok(achievements.rules.some(rule => rule.secret) && achievements.rules.some(rule => !rule.secret));
+  assert.ok(achievements.get('crocodile').origin);
 });

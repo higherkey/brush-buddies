@@ -242,7 +242,7 @@
       s.buddy, s.progress, COLLECTION.unlocked, {
         dark: document.documentElement.dataset.scheme === "dark",
         rest: s.phase === "paused" || s.phase === "break"
-      }
+      }, s.sessionId
     );
     button.hidden = !rule;
     if (!rule) { activeEncounter = null; return; }
@@ -643,9 +643,14 @@
       extra.textContent = status;
       text.append(extra);
     }
+    if (unlocked && rule?.origin) {
+      const origin = document.createElement("small");
+      origin.textContent = rule.origin;
+      text.append(origin);
+    }
     if (!unlocked && rule) {
       const hint = document.createElement("small");
-      hint.textContent = rule.hint + (rule.metric ? " " + Math.min(metrics[rule.metric], rule.goal) + "/" + rule.goal : "");
+      hint.textContent = rule.secret ? "A secret. Keep exploring." : rule.hint + (rule.metric ? " " + Math.min(metrics[rule.metric], rule.goal) + "/" + rule.goal : "");
       text.append(hint);
     }
     const kept = Object.entries(store.kept[a.id] || {}).filter(([id]) => stickerInfo.has(id))
