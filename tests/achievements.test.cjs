@@ -28,7 +28,7 @@ test('every non-starter has one distinct discovery and all treasure rules point 
 });
 
 test('milestones and collectibles require their own evidence', () => {
-  for (const [brushes, count] of [[0, 0], [1, 1], [4, 1], [5, 2], [14, 2], [15, 3], [30, 4]]) {
+  for (const [brushes, count] of [[0, 0], [1, 0], [2, 1], [7, 1], [8, 2], [19, 2], [20, 3], [40, 4]]) {
     const result = achievements.earned({ brushes }, { 'home-cat-yarn': 1 });
     assert.equal(result.filter(rule => rule.metric === 'brushes').length, count);
     assert.ok(result.some(rule => rule.id === 'mouse'));

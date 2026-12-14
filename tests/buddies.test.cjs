@@ -213,7 +213,7 @@ test('each unlocked buddy says how it joined', () => {
   assert.equal(api.howUnlocked('cat'), 'Starter buddy');
   assert.equal(api.howUnlocked('dog'), '');
   api.grantAchievements(['dog', 'raccoon', 'owl', 'mouse', 'bear'], '');
-  assert.equal(api.howUnlocked('dog'), 'Finished 1 brush');
+  assert.equal(api.howUnlocked('dog'), 'Finished 2 brushes');
   assert.equal(api.howUnlocked('raccoon'), 'Met on Tobee’s trail');
   assert.equal(api.howUnlocked('owl'), 'Tried Camera Assist');
   assert.equal(api.howUnlocked('mouse'), 'Found the Ball of Yarn on Tobee’s Yarn Cottage');
