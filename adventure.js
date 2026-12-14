@@ -73,7 +73,7 @@
   let lastDiscovery = null;
   let readerTicket = 0;
   const rewardedSessions = new Set();
-  let activeEncounter, displayedScope;
+  let activeEncounter, tripEncounter, displayedScope;
   let pendingPick = null; // the three treasures waiting for a choice
 
   function loadFind(scope = window.BB_PROFILE_SCOPE || "") {
@@ -223,6 +223,7 @@
     lastAwardStory = null;
     lastDiscovery = null;
     trip = null;
+    tripEncounter = null;
     activeEncounter = null;
   }
 
@@ -238,12 +239,23 @@
 
   function renderEncounter(s) {
     const button = $("trail-encounter");
-    const rule = s.sessionElapsed > 0 && s.phase !== "done" && ACHIEVEMENTS?.encounter(
-      s.buddy, s.progress, COLLECTION.unlocked, {
-        dark: document.documentElement.dataset.scheme === "dark",
-        rest: s.phase === "paused" || s.phase === "break"
-      }, s.sessionId
-    );
+    let rule;
+    if (s.sessionElapsed > 0 && s.phase !== "done" && ACHIEVEMENTS && COLLECTION) {
+      if (tripEncounter?.sessionId !== s.sessionId || tripEncounter?.scope !== s.profileScope) {
+        tripEncounter = {
+          sessionId: s.sessionId,
+          scope: s.profileScope,
+          buddy: s.buddy,
+          visible: ACHIEVEMENTS.createTripEncounter(s.buddy, COLLECTION.unlocked, s.sessionId)
+        };
+      }
+      if (tripEncounter.buddy === s.buddy) {
+        rule = tripEncounter.visible(s.progress, {
+          dark: document.documentElement.dataset.scheme === "dark",
+          rest: s.phase === "paused" || s.phase === "break"
+        });
+      }
+    }
     button.hidden = !rule;
     if (!rule) { activeEncounter = null; return; }
     if (activeEncounter?.rule !== rule) {

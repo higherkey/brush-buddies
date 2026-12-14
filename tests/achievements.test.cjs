@@ -64,3 +64,28 @@ test('a trip hides at most one friend, and no host has more than two', () => {
   assert.ok(achievements.rules.some(rule => rule.secret) && achievements.rules.some(rule => !rule.secret));
   assert.ok(achievements.get('crocodile').origin);
 });
+
+
+test('collecting Freddie cannot reveal Flutter until a new trip', () => {
+  const found = new Set();
+  const unlocked = id => found.has(id);
+  const encounter = achievements.createTripEncounter('bunny', unlocked, 'trip1');
+  assert.equal(encounter(.15, {}), undefined);
+  assert.equal(encounter(.25, {}).id, 'frog');
+  found.add('frog');
+  assert.equal(encounter(.25, {}), undefined);
+  assert.equal(encounter(.9, {}), undefined);
+  // A later trip can choose from the updated collection.
+  const nextEncounter = achievements.createTripEncounter('bunny', unlocked, 'trip2');
+  assert.equal(nextEncounter(.25, {}).id, 'butterfly');
+});
+
+test('a gated friend stays selected while the trip waits for its condition', () => {
+  const found = new Set();
+  const unlocked = id => found.has(id);
+  const encounter = achievements.createTripEncounter('owl', unlocked, 'trip3');
+  assert.equal(encounter(.8, { dark: false }), undefined);
+  assert.equal(encounter(.8, { dark: true }).id, 'bat');
+  assert.equal(encounter(.8, { dark: false }), undefined);
+  assert.equal(encounter(.8, { dark: true }).id, 'bat');
+});

@@ -118,11 +118,11 @@
     h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
     return (h >>> 0) / 4294967296;
   }
-  // With a trip seed, a trip hides at most one friend. Early on, friends turn up a little more often.
-  function encounter(host, progress, unlocked, conditions, seed) {
+  function encounterReady(rule, progress, conditions) {
+    return progress >= rule.at && (!rule.condition || conditions[rule.condition]);
+  }
+  function rollEncounter(host, unlocked, seed) {
     const open = encounters.filter(rule => rule.host === host && !unlocked(rule.id));
-    const ready = rule => progress >= rule.at && (!rule.condition || conditions[rule.condition]);
-    if (seed === undefined) return open.find(ready);
     const boost = encounters.filter(rule => unlocked(rule.id)).length < 3 ? 1.6 : 1;
     // Odds add up to a single chance of meeting someone, never more than 50%.
     const total = open.reduce((sum, rule) => sum + rule.odds * boost, 0);
@@ -130,11 +130,22 @@
     let roll = seeded(seed + ':' + host);
     for (const rule of open) {
       const odds = rule.odds * boost * scale;
-      if (roll < odds) return ready(rule) ? rule : undefined;
+      if (roll < odds) return rule;
       roll -= odds;
     }
     return undefined;
   }
-  return { rules, milestones, get: id => byId.get(id), earned, encounter,
+  // Freeze the roll (including no friend) before distance or conditions can reveal it.
+  function createTripEncounter(host, unlocked, seed) {
+    const selected = rollEncounter(host, unlocked, seed);
+    return (progress, conditions) => selected && !unlocked(selected.id) &&
+      encounterReady(selected, progress, conditions) ? selected : undefined;
+  }
+  function encounter(host, progress, unlocked, conditions, seed) {
+    if (seed !== undefined) return createTripEncounter(host, unlocked, seed)(progress, conditions);
+    return encounters.find(rule => rule.host === host && !unlocked(rule.id) &&
+      encounterReady(rule, progress, conditions));
+  }
+  return { rules, milestones, get: id => byId.get(id), earned, encounter, createTripEncounter,
     forAction: action => actions.find(rule => rule.action === action) };
 }));
