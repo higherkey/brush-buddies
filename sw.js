@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v21";
+const CACHE_NAME = "brush-buddies-shell-v22";
 const APP_SHELL = [
   "./home.css?v=0.14.0",
   "./brand.css?v=0.14.0",
@@ -93,7 +93,7 @@ const APP_SHELL = [
   "./neon-api.js?v=0.8.3",
   "./accounts.js?v=0.14.0",
   "./buddies.js?v=0.14.0",
-  "./achievements.js?v=0.14.0",
+  "./achievements.js?v=0.14.1",
   "./adventure-avatar.js?v=0.13.1",
   "./adventure-sections.js?v=0.11.0",
   "./adventure-scene.js?v=0.11.0",
@@ -102,7 +102,7 @@ const APP_SHELL = [
   "./collection-backup.js?v=0.14.0",
   "./styles.css?v=0.8.2",
   "./adventure-data.js?v=0.12.0",
-  "./adventure.js?v=0.14.0",
+  "./adventure.js?v=0.14.1",
   "./stories/characters.js?v=1",
   "./stories/story-library.js?v=0.12.0",
   "./stories/storybook.css?v=1",
