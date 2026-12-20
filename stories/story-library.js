@@ -27,7 +27,11 @@
     elephant: "Ellie's Big Steps",
     lion: 'Leo Leads from the Back',
     giraffe: 'What Gemma Saw',
-    horse: 'Honey and the Ribbon Wagon'
+    horse: 'Honey and the Ribbon Wagon',
+    tiger: 'Tilly and the Careful Crossing',
+    deer: 'Daisy and the First Step',
+    zebra: "Ziggy's Striped Signs",
+    hippopotamus: "Holly's Raft"
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
