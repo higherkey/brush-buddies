@@ -83,10 +83,10 @@
     done: 'Met on ' + host + '’s trail' }));
 
   const collectibles = [
-    ['mouse', 'home-cat-yarn', 'Ball of Yarn', 'Tobee’s Yarn Cottage', 'A Blanket for Milo', 'Tobee looped the blue yarn into a tiny blanket. When she carried it into the garden, Milo the Mouse wrapped it around his shoulders and asked if they could watch the stars together.'],
+    ['mouse', 'home-cat-yarn', 'Ball of Yarn', 'Tobee’s Yarn Cottage', 'A Blanket for Milo', 'Tobee knitted the blue yarn into a tiny blanket for the mouse who had been shivering under her rosebush since the storm. Milo the Mouse wrapped it around his shoulders, and they watched the stars together from the Sunny Windowsill.'],
     ['duck', 'home-bunny-clover', 'Lucky Clover', 'Bubbles’ Clover Burrow', 'A Clover on the Water', 'Bubbles floated a lucky clover down a trickle of rainwater. Ducky the Duck paddled it back, and they raced clover boats until the hill dried.'],
     ['squirrel', 'home-dog-ball', 'Bouncy Ball', 'Scout’s Backyard Park', 'The Ball in the Branches', 'Scout’s bouncy ball took one enormous hop and stuck in a fork of the oak. Pip the Squirrel nudged it free, then hurried down for a game of catch.'],
-    ['boar', 'home-fox-acorn', 'Little Acorn', 'Finn’s Maple Den', 'An Acorn for Tomorrow', 'Finn found a little acorn under a maple leaf. Boris the Boar showed him a patch of soft earth where they could plant it together.'],
+    ['boar', 'home-fox-acorn', 'Little Acorn', 'Finn’s Maple Den', 'An Acorn for Tomorrow', 'Finn brought home a little acorn from the old oak the storm had hurt. Boris the Boar showed him a patch of soft earth beside the tree, and they planted it together.'],
     ['lobster', 'home-penguin-ice', 'Sparkly Ice', 'Pebble’s Ice Caves', 'A Lighthouse of Ice', 'A piece of sparkly ice lit up the shallows as Pebble set it in the sun. Lenny the Lobster followed its flicker to the shore and taught Pebble how to wave with both claws.'],
     ['fox', 'whispering-woods-leaf', 'Golden Leaf', 'the woodland sticker page', 'The Leaf with Two Shadows', 'Scout watched a golden leaf make two shadows on the path. One was his, and the other belonged to Finn the Fox, who had followed the leaf from the next hill.'],
     ['panda', 'home-koala-leaf', 'Minty Leaf', 'Koko’s Eucalyptus Grove', 'A Leaf for the Picnic', 'Koko tucked a minty leaf into the picnic basket. Pippa the Panda brought bamboo and taught him how to fold big leaves into bowls.'],

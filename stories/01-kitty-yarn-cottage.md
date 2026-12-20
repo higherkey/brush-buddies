@@ -1,76 +1,60 @@
-# Tobee and the Runaway Ball of Yarn
+# Tobee and the Runaway Yarn
 
-**Buddy:** Tobee the Cat
-
-**Destination:** Tobee's Yarn Cottage
-
+**Buddy:** Tobee the Cat  
+**Destination:** Tobee's Yarn Cottage  
 **Stops:** Yarn Basket → Sunny Windowsill → Cushion Nook  
 **Goal item:** Ball of Yarn  
 **Read-aloud time:** About 5 minutes
 
-Tobee the Cat had a very important job to do.
+The ribbon had gone on up the river with friends, and Tobee's cottage felt very quiet without it.
 
-Today was the day she would make the softest, warmest blanket in the whole cottage. It would be just the right size for a little mouse who had been shivering outside her window every evening.
+Tobee missed the adventure. But she had a new job now, and it was an important one.
 
-Tobee had already chosen her favorite yarn: a ball of blue wool as round as a blueberry and as fluffy as a cloud.
+Ever since the Tumble Storm, a little brown mouse had been sitting under her rosebush every evening. The storm had flooded his nest by the brook, and now he had nowhere warm to sleep. Each night he rubbed his paws together and shivered.
 
-There was only one problem.
+“He needs a blanket,” Tobee decided. “A small one. A soft one. A blue one.”
 
-The ball of yarn was missing.
+She knew exactly which yarn to use: her best ball of blue wool, round as a blueberry and fluffy as a cloud.
+
+There was only one problem. The ball of yarn was missing.
 
 “Meow?” Tobee asked the empty room.
 
-She checked under her paws. She checked behind her ears. She even checked inside the teapot, although she was quite sure she hadn't put it there.
+She checked under the table. She checked behind the curtains. She even checked inside the teapot, though she was quite sure she hadn't put it there.
 
-“Perhaps,” she said, “I should begin where yarn belongs.”
+“Begin where yarn belongs,” she told herself, and went to the **Yarn Basket**.
 
-Her first stop was the **Yarn Basket**.
+Red yarn. Yellow yarn. A knot of green yarn that looked suspiciously like broccoli. No blue.
 
-The basket sat beside a rocking chair, full of red, yellow, and green yarn. Tobee nosed through it carefully. Red yarn. Yellow yarn. A little knot of green yarn that looked suspiciously like broccoli.
+But hanging over the edge of the basket was a single blue thread.
 
-But no blue ball.
+“A clue!”
 
-Then she noticed a single blue thread trailing over the basket's edge.
+Tobee followed the thread across the rug. It curled around a chair leg, climbed a stack of books, and ended in a pool of light at the **Sunny Windowsill**.
 
-“A clue!” she cried.
-
-Tobee followed the thread across the rug. It curled around the table leg, climbed a stack of books, and ended at a sunbeam.
-
-Her second stop was the **Sunny Windowsill**.
-
-The windowsill was Tobee's favorite place to watch the garden. Butterflies floated over the flowers, and the little mouse sat beneath a rosebush, rubbing his paws together.
-
-“Oh dear,” Tobee whispered. “He really does need that blanket.”
+From the windowsill, Tobee could see the whole garden. And there, under the rosebush, sat the little mouse, watching her with big dark eyes.
 
 Something blue fluttered behind the curtain.
 
 Tobee pounced.
 
-Pffft!
+Pffft! It was only a blue feather that the storm had blown inside.
 
-It was only a blue feather, carried inside by the breeze.
+Tobee sighed. The afternoon shadows were getting longer, and she still had no yarn. She thought about searching all by herself until midnight. That was what she would have done before the ribbon.
 
-Tobee sat down, disappointed. She had wanted to find the yarn before the sun went down. Now the afternoon shadows were growing longer.
+Instead, she opened the window.
 
-From outside came a tiny squeak.
+“Excuse me,” she called down. “I'm looking for a ball of blue yarn. Have you seen it?”
 
-“Are you looking for something?” asked the mouse.
+The mouse jumped, surprised to be spoken to. Then he stood up tall.
 
-“My blue yarn,” said Tobee. “I was going to make you a surprise. Except now I've spoiled the surprise and lost the yarn too.”
+“I saw something round roll across your floor this morning,” he squeaked. “It bounced off your rocking chair and went into the nook.”
 
-The mouse smiled. “You haven't spoiled anything. A kind surprise is still kind, even when someone knows about it.”
+“Thank you!” said Tobee. “That's a very useful clue.”
 
-Tobee thought about that.
+The rocking chair stood right beside the **Cushion Nook**, where three pillows, one patchwork quilt and one enormous cushion lived together.
 
-“Did you see where the yarn went?” she asked.
-
-“I saw something round roll past the window,” said the mouse. “It bounced off the rocking chair.”
-
-Tobee remembered the chair. It was right beside her third stop: the **Cushion Nook**.
-
-The nook held three pillows, one patchwork quilt, and a cushion so enormous that Tobee sometimes disappeared into it completely.
-
-She looked behind the first pillow. Nothing.
+Tobee looked behind the first pillow. Nothing.
 
 She lifted the quilt. Nothing.
 
@@ -78,30 +62,32 @@ Then the enormous cushion made a tiny noise.
 
 “Brrrp.”
 
-Tobee froze.
+Tobee froze. “Cushions do not usually burp.”
 
-“Cushions,” she said slowly, “do not usually burp.”
-
-She peeked behind it.
-
-There sat the missing **Ball of Yarn**, tangled around the tail of a toy mouse. Every time the rocking chair moved, the toy had tugged the yarn farther into the nook.
+She peeked behind it. There was the missing **Ball of Yarn**, tangled around her squeaky toy fish. Every time the rocking chair rocked, the toy had squeaked and tugged the yarn deeper into the nook.
 
 Tobee laughed so hard she rolled onto her back.
 
-“I've found you!”
+She settled into the rocking chair with her needles. Loop by loop, row by row, the little blanket grew. And because it seemed silly to work in secret, she invited the mouse in to sit by the fire while she knitted.
 
-She carefully unwound the thread, gathered the yarn, and settled into her rocking chair. Loop by loop, row by row, the little blanket grew. The mouse waited by the window while Tobee worked, telling her stories about the garden.
+He told her about the brook and the storm and the nest he'd lost. She told him about the ribbon and the friends who were carrying it home.
 
-By evening, the blanket was finished.
+“Everyone's trying to get home,” said the mouse softly.
 
-Tobee carried it outside. The mouse wrapped it around his shoulders, and his whiskers lifted in a delighted smile.
+“Everyone deserves a warm place while they do,” said Tobee.
 
-“It's perfect,” he said. “I’m Milo, by the way.”
+By evening, the blanket was finished. It was blue and soft and just the right size. The mouse wrapped it around his shoulders, and his whiskers lifted in a delighted smile.
 
-Tobee looked back at her cozy cottage, where the yarn basket, sunny windowsill, and cushion nook glowed in the lamplight.
+“It's perfect,” he said. “I'm Milo, by the way.”
 
-The best part of her adventure hadn't been finding the yarn.
+“I'm Tobee,” said Tobee. “And you can stay here until your nest is dry.”
 
-It had been finding someone to share its warmth with.
+Milo looked out of the window at the first stars appearing over Garden Brook.
 
-And that night, two very contented friends watched the first stars appear.
+“Could we watch the stars together?” he asked.
+
+So they sat side by side on the Sunny Windowsill, one cat and one mouse in a blue blanket, and watched the sky until it was time to brush their teeth and go to bed.
+
+The best thing Tobee had found that day wasn't the yarn.
+
+It was a friend who had been right outside her window all along.

@@ -26,11 +26,11 @@
     koala: "Koko's Oldest Story"
   });
   const homeChapters = Object.freeze({
-    cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Ball of Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
+    cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
     bunny: [{ path: '02-bubbles-clover-burrow.md', title: 'Bubbles and the Lucky Clover', goal: 'Lucky Clover', kind: 'home', unlockAfter: 4 }],
-    dog: [{ path: '03-scout-backyard-park.md', title: 'Scout and the Bouncy Ball Mystery', goal: 'Bouncy Ball', kind: 'home', unlockAfter: 4 }],
+    dog: [{ path: '03-scout-backyard-park.md', title: "Scout's Great Big Bounce-Off", goal: 'Bouncy Ball', kind: 'home', unlockAfter: 4 }],
     fox: [{ path: '04-finn-maple-den.md', title: 'Finn and the Little Acorn', goal: 'Little Acorn', kind: 'home', unlockAfter: 4 }],
-    penguin: [{ path: '05-pebble-ice-caves.md', title: 'Pebble and the Sparkly Ice', goal: 'Sparkly Ice', kind: 'home', unlockAfter: 4 }]
+    penguin: [{ path: '05-pebble-ice-caves.md', title: "Pebble's Lantern", goal: 'Sparkly Ice', kind: 'home', unlockAfter: 4 }]
   });
   const companions = {
     cottage: 'a curious mouse', meadow: 'a young field mouse', eucalyptus: 'a shy tree frog',
