@@ -39,7 +39,13 @@
     llama: 'Lola Admits It',
     whale: "Wally's Song Up the River",
     gorilla: 'Gus After the Second Storm',
-    unicorn: 'Star and the Rainbow That Holds'
+    unicorn: 'Star and the Rainbow That Holds',
+    penguin: 'Pebble and the Crab on the Ice',
+    goat: "Gilly's Two Ways Up",
+    cow: "Maisie's Welcome Song",
+    owl: 'Ollie Charts the Sky',
+    hamster: "Hazel's Tea Party Plan",
+    fox: "Finn's Lost and Found"
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
