@@ -31,7 +31,11 @@
     tiger: 'Tilly and the Careful Crossing',
     deer: 'Daisy and the First Step',
     zebra: "Ziggy's Striped Signs",
-    hippopotamus: "Holly's Raft"
+    hippopotamus: "Holly's Raft",
+    rhinoceros: "Rocky's Gentle Horn",
+    camel: 'Coco Shares the Load',
+    kangaroo: 'Kiki and the Halfway Picnic',
+    bison: 'Beau and the Long Way Round'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
