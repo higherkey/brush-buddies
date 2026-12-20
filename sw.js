@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v22";
+const CACHE_NAME = "brush-buddies-shell-v23";
 const APP_SHELL = [
   "./home.css?v=0.14.0",
   "./brand.css?v=0.14.0",
@@ -92,7 +92,7 @@ const APP_SHELL = [
   "./neon-config.js?v=0.8.0",
   "./neon-api.js?v=0.8.3",
   "./accounts.js?v=0.14.0",
-  "./buddies.js?v=0.14.0",
+  "./buddies.js?v=0.15.0",
   "./achievements.js?v=0.14.1",
   "./adventure-avatar.js?v=0.13.1",
   "./adventure-sections.js?v=0.11.0",
@@ -104,7 +104,7 @@ const APP_SHELL = [
   "./adventure-data.js?v=0.12.0",
   "./adventure.js?v=0.14.1",
   "./stories/characters.js?v=1",
-  "./stories/story-library.js?v=0.12.0",
+  "./stories/story-library.js?v=0.15.0",
   "./stories/storybook.css?v=1",
   "./layout.css?v=0.14.0",
   "./rarity.js?v=0.14.0",
@@ -136,6 +136,11 @@ const APP_SHELL = [
   "./stories/03-scout-backyard-park.md",
   "./stories/04-finn-maple-den.md",
   "./stories/05-pebble-ice-caves.md",
+  "./stories/trail/cat.md",
+  "./stories/trail/bunny.md",
+  "./stories/trail/bear.md",
+  "./stories/trail/dog.md",
+  "./stories/trail/koala.md",
   "./app.js?v=0.14.0",
   "./camera-helper.js?v=0.8.0",
   "./camera-worker.js?v=0.8.0",

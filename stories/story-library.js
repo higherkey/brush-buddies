@@ -16,7 +16,16 @@
   // Add future chapters here with unlockAfter: 2, 3, 5, etc. A chapter becomes
   // available after that buddy's Nth completed adventure, never before.
   // 'trail' chapters must match a trail route; 'home' chapters start on visit 4+.
-  const authoredChapters = Object.freeze({
+  // Written first stories live in stories/trail/<buddy>.md and replace the generated
+  // starter story. The outline for the rest is "Toothpaws story overhaul: plan and outline".
+  const trailChapters = Object.freeze({
+    cat: 'Tobee and the Grey Ribbon',
+    bunny: 'Bubbles and the Crab Who Came Upstream',
+    bear: 'Benny Holds Something Small',
+    dog: 'Scout and the Ribbon Chase',
+    koala: "Koko's Oldest Story"
+  });
+  const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Ball of Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
     bunny: [{ path: '02-bubbles-clover-burrow.md', title: 'Bubbles and the Lucky Clover', goal: 'Lucky Clover', kind: 'home', unlockAfter: 4 }],
     dog: [{ path: '03-scout-backyard-park.md', title: 'Scout and the Bouncy Ball Mystery', goal: 'Bouncy Ball', kind: 'home', unlockAfter: 4 }],
@@ -108,7 +117,9 @@
         unlockAfter: 1, destination: trail.name, destinationId: trail.id,
         stops: trail.stops.map(s => s.name), goal: trail.stickers[0].name,
         text: trailStory(id), kind: 'trail' };
-      const authored = (authoredChapters[id] || []).map((entry, index) => {
+      const written = trailChapters[id] ? [{ path: 'trail/' + id + '.md', title: trailChapters[id],
+        goal: trail.stickers[0].name, kind: 'trail', unlockAfter: 1, number: 1 }] : [];
+      const authored = [...written, ...(homeChapters[id] || []).map((entry, index) => ({ ...entry, number: index + 1 }))].map(entry => {
         const destination = entry.kind === 'home' ? homeFor(id) : destinationFor(id, 0);
         if (!Number.isSafeInteger(entry.unlockAfter) || entry.unlockAfter < 1)
           throw new Error('Chapter milestone must be a positive visit count: ' + id);
@@ -116,7 +127,7 @@
           throw new Error('Chapter goal does not exist on route: ' + id + ' / ' + entry.title);
         if (entry.kind === 'home' && entry.unlockAfter < 4)
           throw new Error('Home story cannot unlock before first home adventure: ' + id);
-        return { id: entry.kind + '-' + id + '-' + (index + 1), buddyId: id, title: entry.title,
+        return { id: entry.kind + '-' + id + '-' + entry.number, buddyId: id, title: entry.title,
           unlockAfter: entry.unlockAfter, destination: destination.name, destinationId: destination.id,
           stops: destination.stops.map(st => st.name), goal: entry.goal,
           path: 'stories/' + entry.path, kind: entry.kind };
