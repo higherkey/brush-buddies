@@ -45,7 +45,13 @@
     cow: "Maisie's Welcome Song",
     owl: 'Ollie Charts the Sky',
     hamster: "Hazel's Tea Party Plan",
-    fox: "Finn's Lost and Found"
+    fox: "Finn's Lost and Found",
+    mouse: "Milo's Little Bridge",
+    ladybug: 'Ruby Saves the Rose Garden',
+    butterfly: 'Flutter Waits for the Flowers',
+    raccoon: 'Rory Asks First',
+    hedgehog: "Hugo's Hidden Lanterns",
+    donkey: 'Doodle Takes a Break'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
