@@ -1,4 +1,4 @@
-# Pebble and the Sparkly Ice
+# Pebble's Lantern
 
 **Buddy:** Pebble the Penguin  
 **Destination:** Pebble's Ice Caves  
@@ -6,112 +6,78 @@
 **Goal item:** Sparkly Ice  
 **Read-aloud time:** About 5 minutes
 
-Pebble the Penguin had a plan.
+Pebble the Penguin had a plan, and it was a very good one.
 
-His little sister was afraid of the dark, and tonight was the winter lantern festival. Pebble wanted to make her a special lantern that would sparkle like a star, even when the sky was cloudy.
+His little sister was afraid of the dark. Ever since the Tumble Storm had howled across the ice, she had been even more afraid. Every night she hid under her blanket and asked, “Is it over yet? Is the dark gone?”
 
-His grandfather had told him about a piece of **Sparkly Ice** that sometimes formed near the Ice Caves.
+Tonight was the Winter Lantern Festival. Pebble wanted to make her a lantern that would sparkle like a star, even on a cloudy night.
 
-“It catches the light in a hundred tiny colors,” Grandfather said. “But you must look carefully. Not every glitter is what it seems.”
+Grandfather had told him about **Sparkly Ice**.
 
-Pebble tucked a small lantern into his scarf and waddled into the snowy morning.
+“It forms near the caves after a big storm,” Grandfather said. “It catches light in a hundred tiny colors. But look carefully, Pebble. Not every glitter is what it seems.”
+
+Pebble tucked an empty lantern under his flipper and waddled out into the snowy morning.
 
 His first stop was the **Ice Slide**.
 
-The slide curved between two smooth blue hills. Pebble loved sliding, but today he needed to look for the sparkling ice.
+It was the longest, swooshiest slide in the Ice Caves, and the storm had made it even longer. At the bottom, something glittered.
 
-He climbed to the top, sat down, and pushed off.
+“Sparkly Ice!” cried Pebble.
 
-Wheeeee!
+He slid down on his tummy, whoosh, and skidded to a stop beside it. He picked it up and held it to the light.
 
-He slid so fast that his scarf streamed behind him like a flag.
+It was a candy wrapper.
 
-At the bottom, something glittered.
+“Not every glitter is what it seems,” Pebble sighed. Then he laughed. “But it does make a very fancy hat.”
 
-Pebble hurried over and picked it up.
+He put it on his head and kept going.
 
-It was a silver fish scale.
+His second stop was the **Fish Pond**. The water was dark and deep and very cold. Near the middle, a little blue light was flickering under the surface.
 
-“Very shiny,” he said, “but not quite right.”
+Pebble's tummy did a flip. He was a good swimmer. But the water was so dark, and he didn't know what was down there.
 
-A seal pup nearby clapped her flippers.
+He stood at the edge for a long time.
 
-“That was a wonderful slide! Could you show me how to do it? I'm nervous about going so fast.”
+He felt very frightened indeed. Then he remembered the little crab on the ice, and how scared he had been that day too.
 
-Pebble looked toward the caves. He had a long way to go.
+Then he thought of his sister under her blanket.
 
-Then he smiled. “We can start slowly.”
+“Brave in small steps,” he whispered. That was what Grandfather always said.
 
-He showed the pup how to sit, balance, and push off gently. They took three little slides together, each one a bit longer than the last.
+He dipped one foot in. Brrr. Then the other. Then he took a deep breath and dived.
 
-By the end, the pup was laughing.
+The water was cold, but it wasn't so scary once he was in it. Down near the bottom, wedged between two stones, was a chunk of ice that shimmered blue and pink and gold, all at once.
 
-“Thank you!” she called. “Look for the rainbow reflections near the pond!”
+The real Sparkly Ice.
 
-Pebble continued to the **Fish Pond**.
+Pebble swam back up and shook himself off, grinning.
 
-The pond was covered with clear ice except for a small opening where fish swam below. A pale rainbow danced across its surface.
+Before heading home, he set the ice on a sunny rock at the water's edge to dry. As the light hit it, it lit up the shallows like a little lighthouse. Colors danced across the water and the snow.
 
-“Sparkly Ice!” Pebble cried.
+Something moved in the shallows. Click, click.
 
-He crouched and looked closer.
+A lobster crawled out of the water, following the flicker, blinking in the brightness.
 
-The colors came from sunlight passing through a hanging icicle. It was lovely, but the icicle was too thin to carry safely.
+“Excuse me,” said the lobster. “I saw the light from all the way down by the reef. I thought it might be the sun coming up early.”
 
-Pebble sighed.
+“It's my Sparkly Ice,” said Pebble. “For a lantern.”
 
-Then he heard a splash.
+“A wonderful lantern,” said the lobster. “I'm Lenny.” He raised one claw in a wave. Then he raised the other. “You wave with both, see? Twice as friendly.”
 
-A small fish was trapped in a shallow pocket of water, separated from the deeper pond by a ridge of slush.
+Pebble tried it with both flippers. It felt silly and wonderful.
 
-“Can you help?” the fish asked.
+He waved goodbye to Lenny with both flippers and hurried to the **Igloo Door**, where his little sister was waiting.
 
-Pebble used his flippers to push the loose slush aside. Soon the fish could swim back to its family.
+Together, they placed the Sparkly Ice inside the lantern. When the sun went down, the lantern glowed blue and pink and gold, and it filled the whole igloo with tiny rainbow sparkles.
 
-“Thank you!” the fish said. “The cave entrance glitters at sunset. Perhaps that's what you're looking for.”
+His sister gasped. “Were you scared, finding it?”
 
-Pebble hurried toward the **Igloo Door**, the round entrance to the Ice Caves.
+Pebble thought about telling her no. But that wouldn't be true.
 
-By now the sun was sinking. Pink and gold light stretched across the snow.
+“Yes,” he said. “A lot. But I went anyway. Being scared and going anyway is what brave is.”
 
-Pebble searched beside the door. He looked beneath a drift, behind a stone, and inside a little hollow.
+She snuggled up next to the lantern.
 
-Nothing.
+At the festival that night, Pebble's sister carried the lantern herself, and she held it high. When the wind sang around the igloos, she didn't hide.
 
-He sat down, feeling tired.
-
-“Maybe I won't find it,” he whispered.
-
-Just then, the last sunbeam slipped through the round doorway and struck a tiny blue crystal embedded in the ice beside his foot.
-
-It flashed pink, green, gold, and violet.
-
-Pebble gasped.
-
-He had found the **Sparkly Ice**!
-
-He carefully loosened the small piece and carried it home wrapped in his scarf.
-
-That evening, he placed it in a little lantern where it could catch the warm glow of a safe, covered light.
-
-His sister watched the colors dance across the walls.
-
-“It's like having our own stars,” she whispered.
-
-Pebble sat beside her.
-
-“Would you like to hear how I found it?”
-
-He told her about the slide, the seal pup, the fish, and the sunset at the Igloo Door.
-
-His sister listened with wide eyes.
-
-“Were you ever scared?” she asked.
-
-“A little,” Pebble admitted. “But I kept going. And I had help.”
-
-She snuggled closer.
-
-Outside, the winter wind sang softly around the igloo. Inside, the little lantern shone.
-
-And when the room grew dark, Pebble's sister knew there was always a little light to be found.
+And when she said goodnight, she waved with both flippers.

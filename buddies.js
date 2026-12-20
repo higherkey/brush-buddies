@@ -199,13 +199,16 @@
       stickers: Object.values(journal.stickers || {}).filter(count => count > 0).length
     };
   }
+  // Star joins at the end of the storybook's main quest, so she never drops in early as Today's visitor.
+  const notVisitors = Object.freeze(['unicorn']);
+  function offLimitsVisitor(id) { return notVisitors.includes(id) && !unlocked(id); }
   function daily() {
     const now = new Date();
     const date = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const collection = load();
-    if (collection.daily.date !== date) {
-      const locked = catalog.filter(function (buddy) { return !unlocked(buddy.id); });
-      const candidates = locked.length ? locked : catalog;
+    if (collection.daily.date !== date || offLimitsVisitor(collection.daily.buddy)) {
+      const locked = catalog.filter(function (buddy) { return !unlocked(buddy.id) && !offLimitsVisitor(buddy.id); });
+      const candidates = locked.length ? locked : catalog.filter(function (buddy) { return !offLimitsVisitor(buddy.id); });
       const different = candidates.filter(function (buddy) { return buddy.id !== collection.daily.buddy; });
       const pool = different.length ? different : candidates;
       collection.daily = { date: date, buddy: pool[Math.floor(Math.random() * pool.length)].id };

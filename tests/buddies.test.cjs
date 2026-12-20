@@ -112,6 +112,27 @@ test('daily uses local calendar date, stays stable after unlock and reload, pref
   assert.equal(fixture.api.daily(), 'dog');
 });
 
+test('Star never comes as Today\u2019s visitor until she has joined', () => {
+  const fixture = setup();
+  const pick = () => {
+    const seen = new Set();
+    for (let r = 0; r < 1; r += 0.005) {
+      fixture.context.Math.random = () => r;
+      fixture.api.setDaily('unicorn');
+      seen.add(fixture.api.daily());
+    }
+    return seen;
+  };
+  assert.equal(pick().has('unicorn'), false);
+  const others = fixture.api.catalog.map(b => b.id).filter(id => !['cat', 'bunny', 'unicorn'].includes(id));
+  fixture.api.grantAchievements(others, '');
+  assert.equal(pick().has('unicorn'), false);
+  fixture.api.grantAchievements(['unicorn'], '');
+  fixture.context.Math.random = () => 0;
+  fixture.api.setDaily('unicorn');
+  assert.equal(fixture.api.daily(), 'unicorn');
+});
+
 test('new brushes count once in either mode and achievement unlocks stay scoped', () => {
   const { api, data, context } = setup();
   const journal = { sessions: 0, stickers: {} };
