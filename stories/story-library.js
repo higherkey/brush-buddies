@@ -72,7 +72,16 @@
     beaver: "Brook Takes a Helper's Idea",
     goose: 'Gertie Plans the Parade',
     swan: 'Sylvie and the Wobbly Glide',
-    flamingo: "Flora's Word Banners"
+    flamingo: "Flora's Word Banners",
+    dolphin: "Delphi's Welcome Song",
+    jellyfish: 'Jules Lights the Dark Reef',
+    octopus: "Ocho's Quiet Treasure Hunt",
+    squid: 'Squiggle Changes the Picture',
+    seal: 'Splash Practices the Stroke',
+    shark: 'Shelly Says Hello First',
+    crab: 'Coral Asks for Directions',
+    lobster: 'Lenny Checks One Time',
+    shrimp: 'Saffron Takes the Safe Way'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
