@@ -51,7 +51,14 @@
     butterfly: 'Flutter Waits for the Flowers',
     raccoon: 'Rory Asks First',
     hedgehog: "Hugo's Hidden Lanterns",
-    donkey: 'Doodle Takes a Break'
+    donkey: 'Doodle Takes a Break',
+    pig: "Poppy's Mud Masterpiece",
+    sheep: 'Woolly Keeps Practicing',
+    chicken: 'Chickpea Says What She Means',
+    bee: "Bumble's Busy Garden",
+    snail: "Sandy's Slow Journal",
+    duck: "Ducky's Boat Parade",
+    squirrel: 'Pip Finishes the Map'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
