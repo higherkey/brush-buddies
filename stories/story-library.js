@@ -58,7 +58,14 @@
     bee: "Bumble's Busy Garden",
     snail: "Sandy's Slow Journal",
     duck: "Ducky's Boat Parade",
-    squirrel: 'Pip Finishes the Map'
+    squirrel: 'Pip Finishes the Map',
+    badger: "Bramble's New Markers",
+    skunk: "Clover's Gentle Tune",
+    boar: 'Boris and the Time Capsule',
+    wolf: 'Willow Follows for Once',
+    moose: "Maple's Bridge of Homes",
+    dove: 'Dottie Delivers the Hard Note',
+    turkey: 'Gobbles Shares the Jobs'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
