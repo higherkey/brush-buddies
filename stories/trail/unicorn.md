@@ -38,7 +38,7 @@ Then she heard voices.
 
 Star lifted her head. Coming up through the clouds, muddy and tired and smiling, was the strangest group of travelers she had ever seen.
 
-There was a cat carrying a glowing ribbon, a bunny holding three silver tags, a bear with a snack basket, a puppy, a horse, a llama, a gorilla and a little hare.
+There was a cat carrying a glowing ribbon, a bunny holding two silver tags, a bear with a snack basket, a puppy, a horse, a llama, a gorilla and a little hare.
 
 And peeking out of the bunny's basket was a tiny **Friendly Crab**.
 

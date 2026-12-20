@@ -6,9 +6,9 @@
 **Goal item:** Ball of Yarn  
 **Read-aloud time:** About 5 minutes
 
-The ribbon had gone on up the river with friends, and Tobee's cottage felt very quiet without it.
+The grey ribbon lay safe on Tobee's bed, glowing its warm red, and soon the Ribbon Club would carry it up the river.
 
-Tobee missed the adventure. But she had a new job now, and it was an important one.
+But first, Tobee had a job to do at home, and it was an important one.
 
 Ever since the Tumble Storm, a little brown mouse had been sitting under her rosebush every evening. The storm had flooded his nest by the brook, and now he had nowhere warm to sleep. Each night he rubbed his paws together and shivered.
 
@@ -70,7 +70,7 @@ Tobee laughed so hard she rolled onto her back.
 
 She settled into the rocking chair with her needles. Loop by loop, row by row, the little blanket grew. And because it seemed silly to work in secret, she invited the mouse in to sit by the fire while she knitted.
 
-He told her about the brook and the storm and the nest he'd lost. She told him about the ribbon and the friends who were carrying it home.
+He told her about the brook and the storm and the nest he'd lost. She told him about the ribbon and the friends who were going to carry it home.
 
 “Everyone's trying to get home,” said the mouse softly.
 
