@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v24";
+const CACHE_NAME = "brush-buddies-shell-v26";
 const APP_SHELL = [
   "./home.css?v=0.14.0",
   "./brand.css?v=0.14.0",
@@ -141,6 +141,10 @@ const APP_SHELL = [
   "./stories/trail/bear.md",
   "./stories/trail/dog.md",
   "./stories/trail/koala.md",
+  "./stories/trail/elephant.md",
+  "./stories/trail/lion.md",
+  "./stories/trail/horse.md",
+  "./stories/trail/giraffe.md",
   "./app.js?v=0.14.0",
   "./camera-helper.js?v=0.8.0",
   "./camera-worker.js?v=0.8.0",

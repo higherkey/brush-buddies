@@ -23,7 +23,11 @@
     bunny: 'Bubbles and the Crab Who Came Upstream',
     bear: 'Benny Holds Something Small',
     dog: 'Scout and the Ribbon Chase',
-    koala: "Koko's Oldest Story"
+    koala: "Koko's Oldest Story",
+    elephant: "Ellie's Big Steps",
+    lion: 'Leo Leads from the Back',
+    giraffe: 'What Gemma Saw',
+    horse: 'Honey and the Ribbon Wagon'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
