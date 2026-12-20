@@ -88,7 +88,12 @@
     orangutan: 'Orla Shares Her Weaving',
     parrot: 'Polly Learns the Words',
     peacock: "Percy's Show Without Applause",
-    snake: 'Sage Stays to Talk'
+    snake: 'Sage Stays to Talk',
+    bat: 'Echo Says It Plainly',
+    lizard: 'Lizzy and the Shadow Puzzle',
+    turtle: 'Tuck Keeps Watch Slowly',
+    leopard: 'Luna Shares the Secret Spot',
+    eagle: 'Ember Draws the Map'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
