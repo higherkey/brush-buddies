@@ -65,7 +65,14 @@
     wolf: 'Willow Follows for Once',
     moose: "Maple's Bridge of Homes",
     dove: 'Dottie Delivers the Hard Note',
-    turkey: 'Gobbles Shares the Jobs'
+    turkey: 'Gobbles Shares the Jobs',
+    frog: "Freddie's First Concert",
+    otter: "Olive's Search Game",
+    crocodile: 'Crispin Keeps Watch',
+    beaver: "Brook Takes a Helper's Idea",
+    goose: 'Gertie Plans the Parade',
+    swan: 'Sylvie and the Wobbly Glide',
+    flamingo: "Flora's Word Banners"
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
