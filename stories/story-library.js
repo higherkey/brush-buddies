@@ -81,7 +81,14 @@
     shark: 'Shelly Says Hello First',
     crab: 'Coral Asks for Directions',
     lobster: 'Lenny Checks One Time',
-    shrimp: 'Saffron Takes the Safe Way'
+    shrimp: 'Saffron Takes the Safe Way',
+    panda: "Pippa's Half-Built Rest Stop",
+    monkey: "Mango's Game for Everyone",
+    sloth: 'Sunny Saves the Blossom',
+    orangutan: 'Orla Shares Her Weaving',
+    parrot: 'Polly Learns the Words',
+    peacock: "Percy's Show Without Applause",
+    snake: 'Sage Stays to Talk'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
