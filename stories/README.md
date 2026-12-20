@@ -3,8 +3,7 @@
 ## What is here
 
 - [CHARACTER_BIBLE.md](CHARACTER_BIBLE.md) defines personality, background, motivation, growth challenge, and environment for **all 75 animal buddies**, with the browser-readable profiles in [characters.js](characters.js).
-- **Written first stories** live in [trail/](trail) as `<buddy id>.md` and are listed in `trailChapters` in [story-library.js](story-library.js). They are being rewritten in chunks to carry a main quest, *The Lost Rainbow Ribbon*, through the brush-milestone buddies (Tobee and Bubbles, Benny, Scout, Koko, Ellie and on to Star). Every first story ends with the buddy finding a "storm stray", the trail treasure the Tumble Storm blew far from home.
-- [story-library.js](story-library.js) still generates a **fallback first trail story** for any buddy without a written one (roughly five minutes aloud, using each buddy's route, stops, and initial sticker). These first drafts follow a consistent framework and can be replaced by fully authored manuscripts over time.
+- **Written first stories** live in [trail/](trail) as `<buddy id>.md` and are listed in `trailChapters` in [story-library.js](story-library.js). Together they carry a main quest, *The Lost Rainbow Ribbon*, through the brush-milestone buddies (Tobee and Bubbles, Benny, Scout, Koko, Ellie and on to Star). Every first story ends with the buddy finding a "storm stray", the trail treasure the Tumble Storm blew far from home.
 - Five fully authored home stories live in `01-*.md` through `05-*.md`. They are available after that buddy's **first completed home adventure**.
 - The app reads unlocked chapters from **existing per-buddy completed visits**. There is no separate unlock database, profile migration, or special timer requirement.
 
@@ -28,7 +27,7 @@ Story rewards and collectible goals are deliberately aligned. On a chapter-unloc
 3. Write a Markdown manuscript in this folder with `# Title`, then **Buddy**, **Destination**, **Stops**, **Goal item**, **Read-aloud time**, and a story of roughly **600–750 words**. Feelings, challenges, agency, and gentle endings should suit young children.
 4. For a written first story, save it as `trail/<buddy id>.md` (its goal is the trail's first sticker) and add the title to `trailChapters`. For any other chapter, add an entry to `homeChapters` in `story-library.js`:
    `buddyId: [{ path: 'filename.md', title: 'Your title', goal: 'Exact Sticker Name', kind: 'trail', unlockAfter: 2 }]`
-   If the buddy already has an entry, append to its array instead. Use a **unique milestone number** for each chapter with that buddy. Home manuscripts must be at visit 4 or later. An authored trail manuscript with `unlockAfter: 1` **replaces** the generated starter story for that buddy.
+   If the buddy already has an entry, append to its array instead. Use a **unique milestone number** for each chapter with that buddy. Home manuscripts must be at visit 4 or later.
 5. Add the Markdown file to `APP_SHELL` in `sw.js` if it should read offline, and increment the cache version. If updating JS/CSS, also update their versioned references in `index.html` and `sw.js`.
 6. Run `npm test`, then manually check the Stories tab, reward screen, returning to an old story, and guest/account profile switching.
 

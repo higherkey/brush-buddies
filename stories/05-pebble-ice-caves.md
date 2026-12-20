@@ -38,7 +38,7 @@ Pebble's tummy did a flip. He was a good swimmer. But the water was so dark, and
 
 He stood at the edge for a long time.
 
-Pebble had always thought brave penguins never felt frightened. And right now he felt very frightened indeed. Maybe that meant he wasn't brave at all.
+He felt very frightened indeed. Then he remembered the little crab on the ice, and how scared he had been that day too.
 
 Then he thought of his sister under her blanket.
 
