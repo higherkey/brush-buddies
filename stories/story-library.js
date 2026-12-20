@@ -35,7 +35,11 @@
     rhinoceros: "Rocky's Gentle Horn",
     camel: 'Coco Shares the Load',
     kangaroo: 'Kiki and the Halfway Picnic',
-    bison: 'Beau and the Long Way Round'
+    bison: 'Beau and the Long Way Round',
+    llama: 'Lola Admits It',
+    whale: "Wally's Song Up the River",
+    gorilla: 'Gus After the Second Storm',
+    unicorn: 'Star and the Rainbow That Holds'
   });
   const homeChapters = Object.freeze({
     cat: [{ path: '01-kitty-yarn-cottage.md', title: 'Tobee and the Runaway Yarn', goal: 'Ball of Yarn', kind: 'home', unlockAfter: 4 }],
