@@ -1,10 +1,10 @@
-/* Layout fixes that load last: one compact top bar, no surprise zooming,
+/* Layout fixes that load last: one compact top bar, no zooming,
    and [hidden] that always hides. */
 
 [hidden] { display: none !important; }
 
-/* Double-tap no longer zooms the page; pinch zoom still works. */
-html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Scrolling only: no pinch or double-tap zoom. */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* iOS zooms into any field with text under 16px, so fields stay at 16px. */
 input, select, textarea, .select-control { font-size: max(16px, 1rem); }
