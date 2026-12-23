@@ -1,6 +1,9 @@
 (() => {
   "use strict";
 
+  // iOS Safari ignores user-scalable=no, so pinch gestures are cancelled here.
+  document.addEventListener("gesturestart", event => event.preventDefault());
+
   const $ = id => document.getElementById(id);
 
   const LEGACY_ANIMALS = {
