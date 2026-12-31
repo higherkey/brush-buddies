@@ -9,7 +9,7 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adju
 /* iOS zooms into any field with text under 16px, so fields stay at 16px. */
 input, select, textarea, .select-control { font-size: max(16px, 1rem); }
 
-/* ---- Top bar: logo, mode switch, journal, settings on one line ---- */
+/* ---- Top bar: logo, mode switch, buddies, journal, settings on one line ---- */
 #app .topbar {
   display: flex;
   align-items: center;
@@ -71,7 +71,7 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
 }
 .mode-option:not([aria-pressed="true"]):hover { color: var(--ink); }
 
-.journal-pill {
+.buddy-pill {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -87,8 +87,7 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
   font-weight: 800;
   cursor: pointer;
 }
-.journal-pill:hover { border-color: var(--leaf); background: var(--mint-soft); }
-.journal-pill .journal-open-icon { font-size: 1.1rem; }
+.buddy-pill:hover { border-color: var(--leaf); background: var(--mint-soft); }
 
 /* Narrow phones: the logo mark and icons carry the meaning. */
 @media (max-width: 400px) {
@@ -99,8 +98,8 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
   .mode-option { padding: 0 .625rem; }
 }
 @media (max-width: 360px) {
-  .journal-pill-label { display: none; }
-  .journal-pill { padding: 0 .5rem; }
+  .buddy-pill-label { display: none; }
+  .buddy-pill { padding: 0 .5rem; }
   .mode-option { padding: 0 .5rem; }
 }
 
