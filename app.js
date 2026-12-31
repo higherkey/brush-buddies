@@ -1664,13 +1664,17 @@
     // Today's visitor can always be picked again, even before it is unlocked.
     const visitor = settings.experience === "adventure" && COLLECTION?.daily() === event.detail;
     if (!COLLECTION?.unlocked(event.detail) && !visitor) return;
+    const changed = selected !== event.detail;
     selected = event.detail;
     // A visitor is only here for today, so it never becomes the saved buddy.
     if (COLLECTION.unlocked(selected)) settings.theme = selected;
     save();
     applyTheme();
-    render();
+    // A new buddy after a finished brush means the next brush, ready to start.
+    if (changed && phase === "done") reset();
+    else render();
   });
+  document.addEventListener("bb:greet", animalSound);
 
   $("start-button").addEventListener("click", start);
   $("pause-button").addEventListener("click", start);
