@@ -12,7 +12,7 @@ Well, someone could count them. Twenty-five, to be exact. Twenty-five trips thro
 
 That was why everyone came to Willow when they were lost. She had been guiding younger cousins home since she was a cub. She loved it. Nobody who walked with Willow ever stayed lost for long.
 
-Then the Tumble Storm came.
+And then the storm hit.
 
 The next morning, Willow set off along the **Woodland Trail** to check the paths, the way she always did. She walked a few steps and stopped.
 

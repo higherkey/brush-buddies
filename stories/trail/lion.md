@@ -66,7 +66,7 @@ So they followed Scout's nose, all together, back the way they had come. And the
 
 “I'm sorry,” she sniffed. “I saw it and I stopped, and when I looked up, everyone was gone.”
 
-In her hooves was a **Shiny Acorn**, smooth and polished.
+In her hooves was a **Shiny Acorn**, bright as a new penny.
 
 Scout burst out laughing. “Another one! I have one just like it in my Bone Burrow!”
 

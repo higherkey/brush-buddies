@@ -18,7 +18,7 @@ So Clover was extra polite and extra careful. And she hummed. Always quietly, al
 
 Clover had learned something long ago. A gentle tune could settle a frightened crowd. When she was little, a thunderstorm had scared all the young animals in her family, and Clover had started humming. One by one, they had calmed down and drifted off to sleep.
 
-After the Tumble Storm, the woods were full of frightened animals.
+The Tumble Storm had filled the woods with frightened animals.
 
 Clover saw them along the **Woodland Trail**: rabbits jumping at every rustle, mice hiding under leaves, birds flapping at the slightest breeze. Every sudden noise made them think another storm was coming.
 
@@ -28,13 +28,13 @@ Clover wanted to help. But every time she got close, the animals scurried away.
 
 She sat down by the **Hollow Tree** and felt very lonely.
 
-Inside the tree, something was glowing. Clover peeked in. It was a tiny golden star, no bigger than a cherry. A **Twinkly Star**, blown down from the sky.
+Inside the tree, something was glowing. Clover peeked in. It was a star the size of a cherry stone, warm and gold. A **Twinkly Star**, blown down from the sky.
 
 The star glowed softly in the dark of the hollow. It was gentle. It wasn't loud or bright or scary. It just glowed, and the darkness around it felt a little less dark.
 
-Clover looked at it for a long time.
+Clover held it close and thought.
 
-Then she had an idea. Maybe the animals weren't avoiding her. Maybe they were just scared of everything right now. And maybe she could be like the little star. Gentle. Calm. Just there.
+Then she knew just what to do. Maybe the animals weren't avoiding her. Maybe they were just scared of everything right now. And maybe she could be like the little star. Gentle. Calm. Just there.
 
 So she didn't chase after them. She didn't try to talk to them. She went to the **Mossy Rock**, sat down and hummed.
 

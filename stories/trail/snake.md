@@ -18,7 +18,7 @@ Sage played the reed flute. She had learned in the jungle, from the old flute pl
 
 Sage was thoughtful and musical and flexible. She could bend around any obstacle. But that was sometimes a problem. When things got difficult, when someone was upset or there was something hard to say, Sage would bend and twist and slip away. She hated hard conversations. It was easier to just disappear.
 
-After the Tumble Storm, lots of shy newcomers had arrived in the jungle. They didn't know anyone, and they were nervous.
+The Tumble Storm had brought a crowd of shy newcomers to the jungle. They didn't know anyone, and they were nervous.
 
 “A music gathering,” said Sage. “Something gentle, to help them feel at home.”
 
@@ -46,7 +46,7 @@ From up there, she could see Tamba sitting all alone by the **Rain Pool**, holdi
 
 Sage looked away. She looked at the leaves. She looked at the sky. But she kept thinking about Tamba's face.
 
-On a branch beside her, something glinted. It was a **Shiny Acorn**, smooth and brown, blown all the way into the jungle by the storm. It looked so out of place up there, all alone in the tall trees.
+On a branch beside her, something glinted. It was a **Shiny Acorn**, far from any oak tree, tucked among the jungle ferns. It looked so out of place up there, all alone in the tall trees.
 
 Sage thought about how Tamba must feel. Alone. Out of place. Forgotten.
 
@@ -72,7 +72,7 @@ Together, they made the most beautiful music the jungle had ever heard.
 
 The newcomers swayed. They smiled. One by one, they began to hum along.
 
-Sage put the Shiny Acorn in the middle of the clearing, where everyone could see it.
+Sage set the Shiny Acorn on a flat stone at the heart of the clearing, where everyone could see it.
 
 “Why the acorn?” asked Tamba.
 

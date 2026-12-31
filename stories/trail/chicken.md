@@ -66,7 +66,7 @@ Chickpea took a deep breath.
 
 Her friends' faces softened right away.
 
-“Of course,” said the rabbit. “Why didn't you just say so?”
+“Of course,” said the rabbit. “Why didn't you tell me sooner?”
 
 They all helped. The rabbit carried sticks. The mouse carried leaves. The duck patted mud into the gaps. Even the crab helped, holding sticks steady with its claws. In no time at all, there was a sturdy little wall around the seedlings.
 

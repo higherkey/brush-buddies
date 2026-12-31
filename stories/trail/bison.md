@@ -48,7 +48,7 @@ It was slow. It was winding. But it was also beautiful. They passed flowers nobo
 
 “Has anyone seen an acorn?” she asked. “The storm blew my best one away.”
 
-Scout's ears pricked up. He dug in the grass beside the tree and found a **Shiny Acorn**, smooth and polished like all the others.
+Scout's ears pricked up. He dug in the grass beside the tree and found a **Shiny Acorn**, the twin of the ones in his collection.
 
 “Is this it?”
 
@@ -62,7 +62,7 @@ Above the mountains, much closer now, hung the broken rainbow. It was still fain
 
 “We would never have seen that from the shortcut,” whispered the young hare.
 
-Beau looked at it for a long time. “Sometimes,” he said, “the long way is the best way.”
+Beau turned it over and over in his hooves. “Sometimes,” he said, “the long way is the best way.”
 
 Behind them, a rumble echoed across the hills. They looked back and saw the steep slope. The loose stones had slid down in a heap, right where the shortcut had been.
 

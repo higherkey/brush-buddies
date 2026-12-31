@@ -26,7 +26,7 @@ By lunchtime, he had all the wood he needed. He walked to the Clover Patch to st
 
 And he stopped.
 
-Lying right across the middle of the Clover Patch, exactly where the shelter was supposed to go, was an enormous fallen tree. The storm must have blown it down in the night. It was big and heavy and much too long to move.
+Lying right across the middle of the Clover Patch, exactly where the shelter was supposed to go, was an enormous fallen tree. The wind had toppled it in the night. It was big and heavy and much too long to move.
 
 “No,” said Doodle. “No, no, no. That's where my shelter goes.”
 
@@ -62,7 +62,7 @@ It wasn't the plan. It was better than the plan.
 
 Doodle got to work. The mouse and the bird and the rabbit all helped. By the afternoon, the shelter was finished, with its roof over the fallen tree and room underneath for everyone.
 
-While Doodle was tidying up, he found something in the bark of the fallen tree. A **Shiny Acorn**, smooth and polished, wedged into a crack.
+While Doodle was tidying up, he found something in the bark of the fallen tree. A **Shiny Acorn**, gleaming like a tiny lamp, wedged into a crack.
 
 “That's funny,” he said. “This isn't an oak tree.”
 
@@ -76,6 +76,6 @@ At the picnic, every animal sat on the fallen-tree bench, in the cool shade of D
 
 “I only thought of it during my break,” Doodle admitted. “I'd been so stuck on my plan that I couldn't see anything else.”
 
-That evening, he walked home to his **Sheltered Nook** and settled down for the longest, laziest break of all.
+That evening, he trotted back to his **Sheltered Nook** and settled down for the longest, laziest break of all.
 
 He had earned it.

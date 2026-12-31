@@ -1,0 +1,74 @@
+/* The buddy button in the top bar, and the menu it opens. */
+.buddy-pill img { display: block; inline-size: 32px; block-size: 32px; pointer-events: none; }
+.buddy-pill:disabled { opacity: .45; cursor: default; }
+
+#app .top-actions .journal-icon { position: relative; }
+.journal-icon .journal-badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding-inline: .25rem;
+  font-size: .625rem;
+}
+.journal-icon .journal-badge:empty { display: none; }
+
+.buddy-views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  margin-block-end: .75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+}
+.buddy-view {
+  min-block-size: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.buddy-view[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 0 0 1px var(--line-strong);
+}
+
+.buddy-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: .625rem;
+  padding: 3px;
+}
+.buddy-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .125rem;
+  min-block-size: 112px;
+  padding: .5rem .25rem;
+  border: 3px solid var(--line-strong);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.buddy-face img { display: block; inline-size: 72px; block-size: 72px; pointer-events: none; }
+.buddy-face small { font-size: .6875rem; color: var(--muted); }
+.buddy-face.visitor { border-style: dashed; border-color: var(--hl-line); }
+.buddy-face[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.buddy-face:active { transform: scale(.95); }

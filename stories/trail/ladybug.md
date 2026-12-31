@@ -8,7 +8,7 @@
 
 Ruby the Ladybug had been waiting low on the trail when she met Tobee.
 
-It was the morning after the Tumble Storm. Tobee was walking along Garden Brook, and Ruby was sitting on a blade of grass right at the start of the path, looking very upset.
+The Tumble Storm had blown itself out in the night. Tobee was walking along Garden Brook, and Ruby was sitting on a blade of grass right at the start of the path, looking very upset.
 
 “Is something wrong?” Tobee had asked, bending down.
 
@@ -34,7 +34,7 @@ Click. Click-click.
 
 Ruby peeked through her fingers. A crab was standing beside her. A real crab, small and orange, with one claw raised in a little wave.
 
-“Hello,” said the crab. “I'm a **Friendly Crab**. The storm blew me here from the beach. I've been wandering around all morning. Are you all right?”
+“Oh, hello!” said the crab. “**Friendly Crab** is my name, and I'm a little lost. One windy night I was on the sand, and the next morning I was here. I've been wandering around all morning. Are you all right?”
 
 “No,” said Ruby. “My garden is ruined.”
 
@@ -74,7 +74,7 @@ That evening, they rested together in Ruby's **Sheltered Nook** under a big leaf
 
 The next morning, Ruby flew ahead while the crab scuttled behind her, all the way to Clover Creek. The crab climbed in and waved a claw as the current carried it gently away.
 
-Ruby flew back to her garden and looked at it for a long time.
+Ruby flew back to her garden and studied it from every side.
 
 There was a new bud on one of the bent stems. A tiny one, red as a ladybug.
 

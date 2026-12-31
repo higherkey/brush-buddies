@@ -12,7 +12,7 @@ It came from a piece of sparkly ice that a penguin had set out in the sun, glowi
 
 Lenny was dependable and careful and warm. He had learned to repair reef pathways when he was young, using pieces of fallen coral. He was very good at it.
 
-After the Tumble Storm, the reef walkway was broken. It was the path the little sea creatures used to cross the **Coral Reef** without getting swept away by the current. Now there were gaps all along it, and nobody could get across.
+The Tumble Storm had smashed the reef walkway. It was the path the little sea creatures used to cross the **Coral Reef** without getting swept away by the current. Now there were gaps all along it, and nobody could get across.
 
 “I'll fix it,” said Lenny. “The safest walkway the reef has ever seen.”
 
@@ -60,7 +60,7 @@ He moved on to the next one.
 
 It was hard. Every part of him wanted to go back and check again. But he trusted himself, and he kept going.
 
-By the end of the day, the walkway was finished. All forty-two gaps.
+As the light faded, the walkway was finished. All forty-two gaps.
 
 The baby seahorse was the first to cross. Then the shrimp. Then the snails, slowly. Not one of them wobbled. The walkway was strong and safe, every single piece.
 

@@ -34,7 +34,7 @@ The next night, Ollie worked again. And the next. And the next. He invited his f
 
 On the fourth night, Ollie found something strange on the Star Perch. Sitting on the bark, glittering in the moonlight, was a **Snowflake**. Six perfect points. It wasn't melting at all, even though the night was warm.
 
-“A snowflake from the mountains,” Ollie breathed. “The storm must have carried it all this way.”
+“A snowflake from the mountains,” Ollie breathed. “It has flown farther than I ever have.”
 
 He drew it in his notebook, very carefully. Then he looked around for someone to show it to.
 

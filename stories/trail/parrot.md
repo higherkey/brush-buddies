@@ -16,7 +16,7 @@ There was just one problem. Polly didn't always know what the words meant.
 
 She repeated them because they sounded nice. But sometimes they meant something quite different from what she thought.
 
-After the Tumble Storm, a new visitor arrived in the jungle. She was a little gecko from far away, who had been blown off course by the storm. She was tired and lost and spoke a different language from the jungle animals.
+After the Tumble Storm, a new visitor arrived in the jungle. She was a little gecko from far away, whom the storm had swept far off her path. She was tired and lost and spoke a different language from the jungle animals.
 
 Polly flew down to welcome her on the **Leafy Trail**.
 
@@ -66,7 +66,7 @@ By evening, they had walked all the way to the **Shaded Clearing**, talking the 
 
 In the clearing, the gecko found a **Shiny Acorn** half-buried in the leaves, carried there by the storm.
 
-“We have trees with nuts like this where I come from,” she said quietly. “It reminds me of home.”
+“We have trees with nuts like this where I come from,” she said quietly. “It feels like home.”
 
 Polly looked at her. Then she said, very carefully, in the gecko's own language, “Welcome. You have a friend here. This can be your home too, for as long as you need.”
 

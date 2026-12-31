@@ -6,7 +6,7 @@
 **Goal item:** Friendly Crab  
 **Read-aloud time:** About 5 minutes
 
-On the far side of the desert, the sand turned back into grass, and the grass rolled up toward the foothills of the mountains.
+Beyond the desert, the sand turned back into grass, and the grass rolled up toward the foothills of the mountains.
 
 The Ribbon Club had been traveling for a very long time. They had walked through woods and jungles. They had crossed a lagoon and a desert. They had brushed their teeth beside so many different streams that nobody could count them all.
 
@@ -50,7 +50,7 @@ She lifted the stone. There was Tobee's mending kit. And sitting right on top of
 
 “Oh!” said Kiki. “Hello!”
 
-“Hello,” said the crab in a small, scratchy voice. “I'm a **Friendly Crab**. The storm blew me here, a very long way from the sea. This bag looked cozy, so I sat on it.”
+“Hello,” said the crab in a small, scratchy voice. “I'm a **Friendly Crab**. A big gust picked me up and dropped me in the desert, and the sea is ever so far away. This bag looked cozy, so I sat on it.”
 
 “A crab, all the way out here,” said Kiki in wonder. “Would you like to come with me? My friends are carrying something home. Maybe they can help you get home too.”
 

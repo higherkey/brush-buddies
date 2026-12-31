@@ -60,7 +60,7 @@ So Gertie tried.
 
 At the **Muddy Bank**, something glinted in the mud. Gertie's beak opened, ready to honk. Then she stopped. She looked a little longer.
 
-It was a **Shiny Shell**, pink and swirly, half buried in the mud. The storm must have carried it there from the sea.
+It was a **Shiny Shell**, pale as the moon, half buried in the mud. Rivers don't make shells like that.
 
 “Not danger,” said Gertie, picking it up. “Just a lovely surprise.”
 

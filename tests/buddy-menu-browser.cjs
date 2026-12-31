@@ -5,7 +5,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-test('buddies switch with one tap from the first screen', async () => {
+test('one button opens the buddy menu, with Simple and Expanded views', async () => {
   const root = path.resolve(__dirname, '..');
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.html': 'text/html' };
   const server = http.createServer((req, res) => {
@@ -36,43 +36,66 @@ test('buddies switch with one tap from the first screen', async () => {
     });
     await page.reload();
 
-    const bar = page.locator('#quick-buddies');
-    const faces = () => page.$$eval('.quick-buddy', buttons => buttons.map(button => button.dataset.buddy));
-    const face = id => page.locator('.quick-buddy[data-buddy="' + id + '"]');
+    const open = page.locator('#buddy-menu-open');
+    const menu = page.locator('#buddy-dialog');
+    const faces = () => page.$$eval('.buddy-face', tiles => tiles.map(tile => tile.dataset.buddy));
+    const face = id => page.locator('.buddy-face[data-buddy="' + id + '"]');
     const snapshot = () => page.evaluate(() => BrushBuddies.snapshot());
     const visitor = await page.evaluate(() => BB_BUDDIES.daily());
+    assert.equal(await page.locator('#quick-buddies').count(), 0, 'no row of faces on the first screen');
+
+    await open.tap();
+    assert.equal(await page.getAttribute('#buddy-view-simple', 'aria-pressed'), 'true', 'opens on Simple');
     const first = await faces();
     assert.equal(first[0], visitor, "today's visitor leads");
     assert.deepEqual(first.slice(1).sort(), ['bunny', 'cat', 'dog', 'koala'].filter(id => id !== visitor).sort());
-
     await face('bunny').tap();
+    assert.ok(!(await menu.isVisible()), 'a pick closes the menu');
     assert.equal((await snapshot()).buddy, 'bunny');
-    assert.equal(await face('bunny').getAttribute('aria-pressed'), 'true');
-    assert.deepEqual(await faces(), first, 'faces stay put after a tap');
+    assert.match(await page.getAttribute('#buddy-menu-face', 'src'), /bunny/);
+
+    await open.tap();
+    await page.click('#buddy-view-expanded');
+    assert.equal(await page.locator('#buddy-details .buddy-card').count(), await page.evaluate(() => BB_BUDDIES.catalog.length), 'Expanded lists every buddy');
+    assert.match(await page.locator('#buddy-details .buddy-card', { hasText: 'Koko the Koala' }).textContent(), /achievement|brush|Earned/i);
+    await page.locator('#buddy-details .buddy-card', { hasText: 'Koko the Koala' }).click();
+    assert.ok(!(await menu.isVisible()));
+    assert.equal((await snapshot()).buddy, 'koala');
+    await open.tap();
+    assert.equal(await page.getAttribute('#buddy-view-simple', 'aria-pressed'), 'true', 'back on Simple next time');
+    assert.deepEqual((await faces()).filter(id => id !== visitor).slice(0, 2), ['koala', 'bunny'].filter(id => id !== visitor), 'recent picks lead');
+    await page.click('#buddy-close');
 
     await page.click('#start-button');
-    assert.ok(!(await bar.isVisible()), 'hidden while brushing');
+    assert.ok(await open.isDisabled(), 'waits while brushing');
     await page.click('#pause-button');
-    assert.ok(!(await bar.isVisible()), 'hidden while paused');
+    assert.ok(await open.isDisabled(), 'waits while paused');
     await page.click('#pause-button');
     await page.waitForFunction(() => BrushBuddies.snapshot().phase === 'done', null, { timeout: 15000 });
-    assert.ok(!(await bar.isVisible()), 'waits for the treasure before offering a switch');
+    assert.ok(await open.isDisabled(), 'waits for the treasure before offering a switch');
     await page.waitForSelector('#treasure-dialog[open], #pick-dialog[open]', { timeout: 15000 });
     if (await page.locator('#pick-dialog[open]').count()) await page.locator('.pick-option').first().click();
     await page.waitForSelector('#treasure-dialog[open]');
     await page.click('#treasure-close');
 
+    await open.tap();
     await face('cat').tap();
     assert.equal((await snapshot()).phase, 'ready', 'the next child starts a fresh brush');
     assert.equal((await snapshot()).buddy, 'cat');
 
-    await page.reload();
-    assert.deepEqual((await faces()).filter(id => id !== visitor).slice(0, 2), ['cat', 'bunny'].filter(id => id !== visitor), 'recent picks lead next time');
-
     await page.click('#mode-simple');
-    assert.ok(await bar.isVisible());
-    await face('koala').tap();
-    assert.equal((await snapshot()).buddy, 'koala');
+    await open.tap();
+    await face('dog').tap();
+    assert.equal((await snapshot()).buddy, 'dog');
+
+    // The Journal is a small button now and still opens.
+    await page.click('#journal-open');
+    assert.ok(await page.locator('#journal-dialog').isVisible());
+    await page.click('#journal-close');
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    await page.setViewportSize({ width: 320, height: 640 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, 'the top bar fits a small phone');
+    assert.equal(width, 390);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

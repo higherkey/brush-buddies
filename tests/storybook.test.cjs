@@ -119,3 +119,32 @@ test('every written story exists, reads offline and names its buddy and route in
     }
   }
 });
+
+// Stories are read back to back, so filler that turns up in story after story starts to sound canned.
+// A shared line is fine when it means something, like the quest's tag notes or Tobee holding out the
+// ribbon at each friend's door; those go in refrains. Anything else in three or more stories fails.
+test('stories never keep repeating the same filler', () => {
+  const ordinary = new Set(['right in the middle of the', 'on the other side of the']);
+  const refrains = ['the river knows the way', 'please help me home', "i'm still waiting", 'tobee held out the ribbon'];
+  const words = text => text.toLowerCase().replace(/[‘’]/g, "'").match(/[a-z']+/g) || [];
+  const phrases = new Map();
+  const files = new Set();
+  for (const animal of buddies.catalog)
+    for (const chapter of stories.chaptersFor(animal.id))
+      if (chapter.path && !files.has(chapter.path)) {
+        files.add(chapter.path);
+        let flat = ' ' + words(textOf(chapter)).join(' ') + ' ';
+        for (const line of refrains) flat = flat.split(' ' + line + ' ').join(' | ');
+        for (const part of flat.split('|')) {
+          const all = part.trim().split(' ').filter(Boolean);
+          for (let i = 0; i + 6 <= all.length; i++) {
+            const phrase = all.slice(i, i + 6).join(' ');
+            if (!phrases.has(phrase)) phrases.set(phrase, new Set());
+            phrases.get(phrase).add(chapter.path);
+          }
+        }
+      }
+  assert.equal(files.size, 80);
+  const common = [...phrases].filter(([phrase, where]) => where.size > 2 && !ordinary.has(phrase)).map(([phrase, where]) => phrase + ' (' + [...where].join(', ') + ')');
+  assert.deepEqual(common, [], 'phrases used in three or more stories');
+});

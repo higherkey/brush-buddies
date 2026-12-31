@@ -44,7 +44,7 @@ At the **Lily Pool**, she came across a group of young ducklings and tadpoles, s
 
 Olive looked at them. There were lots of them. And they were all small enough to get into tiny spaces she couldn't.
 
-Then she had an idea. It was a very Olive sort of idea.
+Then an idea popped into her head. It was a very Olive sort of idea.
 
 “Let's make it a game!” she said. “A treasure hunt! Whoever finds the most shiny things gets to ride on my tummy across the lagoon!”
 
@@ -58,7 +58,7 @@ Then a duckling came paddling back from the **Muddy Bank** with something odd. I
 
 “I found a crab!” said the duckling. “Does it count?”
 
-The crab waved a claw. “I'm a **Friendly Crab**. The storm blew me all the way here from the beach. And I think I found something you might want.”
+The crab waved a claw. “**Friendly Crab**, at your service. A gale tossed me off the beach and into your pond. And I think I found something you might want.”
 
 It held up its other claw. Hanging from it, on a thin silver chain, was a locket.
 

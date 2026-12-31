@@ -34,13 +34,13 @@ The third said: *TOGETHER.*
 
 She worked for days. Every time someone swam past, Flora hid her banners behind a bush, because she was worried they'd laugh.
 
-At the **Lily Pool**, while she was weaving the last banner, she noticed something sparkling on a lily pad. It was a **Snowflake**, perfect and white, with six tiny points. Even in the warm sunshine, it wasn't melting.
+At the **Lily Pool**, while she was weaving the last banner, she noticed something sparkling on a lily pad. It was a **Snowflake**, as delicate as lace. The sun was hot, but somehow it stayed frozen.
 
-“How marvelous,” whispered Flora. “The storm must have carried it all the way from the mountains.”
+“How marvelous,” whispered Flora. “It has come all by itself from the snowy mountains.”
 
 The snowflake was unusual too. It didn't belong in a warm lagoon. But it was still beautiful. Maybe even more beautiful, because it was so unexpected.
 
-Flora looked at it for a long time.
+Flora gazed at it without a word.
 
 Then she wove one more banner. A small one, just for the snowflake. It said: *FAR FROM HOME.*
 

@@ -38,11 +38,11 @@ She was flustered. Her tentacles were in a tangle. She had planned everything so
 
 She sat down on the Sandy Seabed, feeling miserable.
 
-Something cold touched her tentacle. Squiggle looked down. Lying on the sand was a **Snowflake**, perfect and white, with six tiny points. It wasn't melting, even under the water.
+Something cold touched her tentacle. Squiggle looked down. Lying on the sand was a **Snowflake**, crisp and cold, its six arms glittering. It wasn't melting, even under the water.
 
 “A snowflake?” said Squiggle. “In the sea?”
 
-The storm must have blown it all the way from the mountains, down the river and into the ocean. It wasn't supposed to be here. But here it was, and it was still beautiful.
+Somehow it had made the whole journey from the mountains, down the river and into the ocean. It wasn't supposed to be here. But here it was, and it was still beautiful.
 
 Squiggle looked at the snowflake. Then she looked up at her stretched-out moon, wobbling in the current.
 

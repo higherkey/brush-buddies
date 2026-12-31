@@ -62,7 +62,7 @@ Nobody spoke. Tobee looked down at the grey ribbon in her lap, with its warm red
 
 “It's the rainbow's ribbon,” breathed Benny. “The storm blew it all the way down here.”
 
-Scout leaped up so fast he nearly fell out of the tree. “Then we have to take it back! All the way up the river!”
+Scout leaped up so fast he nearly fell out of the tree. “Then we have to take it back! Right up the river to the very top!”
 
 “It's a long way,” Koko warned. “Longer than any of us has ever gone.”
 
@@ -76,6 +76,6 @@ He picked up the Snowflake carefully and placed it in a cup made from a cool, fo
 
 As Koko handed the leaf cup to Tobee, the ribbon in her lap glowed again. The red stripe was brighter now, full and strong, like a single color in a rainbow waiting for the rest.
 
-That night, the friends brushed their teeth by the creek and fell asleep in Koko's nest, under a sky full of stars.
+That night, everyone scrubbed their teeth by the creek and fell asleep in Koko's nest, under a sky full of stars.
 
 The Lost Rainbow Ribbon was going home.

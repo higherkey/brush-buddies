@@ -36,7 +36,7 @@ She grabbed a vine in her teeth, ran, leaped and soared out over the gorge. She 
 
 Nobody moved.
 
-Tilly bounced back over. She heard about the ribbon, and the rainbow, and the long road up the river. Her eyes shone.
+Tilly bounced back over. She heard the whole tale: the ribbon, the missing colors, the rainbow waiting at the top of the river. Her eyes shone.
 
 “I'll take it across for you,” she said. “I'm the fastest crosser in the whole jungle. Watch me!”
 
