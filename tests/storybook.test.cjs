@@ -12,6 +12,13 @@ const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'adventure-data.js'), 'utf8'), context);
 const data = context.window.BB_ADVENTURE_DATA;
 const stories = create(buddies, data, characters);
+// Generated chapters carry their text; written ones are Markdown read the way the app reads them.
+function textOf(chapter) {
+  if (!chapter.path) return chapter.text;
+  const markdown = fs.readFileSync(path.join(root, chapter.path), 'utf8');
+  const marker = markdown.indexOf('**Read-aloud time:**');
+  return markdown.slice(markdown.indexOf('\n\n', marker)).trim();
+}
 
 test('every one of the 75 buddies has a distinct character bible and a first story', () => {
   assert.equal(buddies.catalog.length, 75);
@@ -26,7 +33,7 @@ test('every one of the 75 buddies has a distinct character bible and a first sto
     assert.equal(chapters[0].unlockAfter, 1);
     assert.equal(chapters[0].kind, 'trail');
     assert.ok(chapters[0].title.includes(buddies.nickname(animal.id)));
-    const words = chapters[0].text.split(/\s+/).length;
+    const words = textOf(chapters[0]).split(/\s+/).length;
     assert.ok(words >= 550 && words <= 770, animal.id + ' read-aloud length ' + words);
   }
   assert.deepEqual(stories.chaptersFor('unknown'), []);
@@ -41,8 +48,8 @@ test('story trails, ordered stops and sticker goals match actual adventure route
     assert.deepEqual(first.stops, trail.stops.map(stop => stop.name));
     assert.ok(trail.stickers.some(st => st.name === first.goal));
     assert.equal(first.goal, trail.stickers[0].name);
-    for (const stop of first.stops) assert.ok(first.text.includes(stop));
-    assert.ok(first.text.includes(first.goal));
+    for (const stop of first.stops) assert.ok(textOf(first).includes(stop), animal.id + ' names ' + stop);
+    assert.ok(textOf(first).includes(first.goal), animal.id + ' names ' + first.goal);
     assert.equal(stories.destinationFor(animal.id, 1).id, trail.id);
     const home = stories.destinationFor(animal.id, 3);
     assert.equal(home.id, 'home-' + animal.id);
@@ -97,4 +104,18 @@ test('browser creates storybook when dependency scripts load in index order', ()
   }
   assert.equal(sandbox.window.BB_STORYBOOK.catalog.length, 75);
   assert.equal(sandbox.window.BB_STORYBOOK.chaptersFor('cat').length, 2);
+});
+
+test('every written story exists, reads offline and names its buddy and route in the header', () => {
+  const shell = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  for (const animal of buddies.catalog) {
+    for (const chapter of stories.chaptersFor(animal.id).filter(ch => ch.path)) {
+      const markdown = fs.readFileSync(path.join(root, chapter.path), 'utf8');
+      assert.ok(shell.includes('"./' + chapter.path + '"'), chapter.path + ' is cached for offline reading');
+      assert.ok(markdown.startsWith('# ' + chapter.title + '\n'), chapter.path + ' title');
+      assert.ok(markdown.includes('**Buddy:** ' + animal.name), chapter.path + ' buddy');
+      assert.ok(markdown.includes('**Destination:** ' + chapter.destination), chapter.path + ' destination');
+      assert.ok(markdown.includes('**Goal item:** ' + chapter.goal), chapter.path + ' goal');
+    }
+  }
 });
