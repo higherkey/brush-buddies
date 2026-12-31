@@ -119,7 +119,7 @@ See [stories/README.md](stories/README.md) for authoring and future-chapter inst
 
 ## Buddy discoveries
 
-Before a brush starts, a row of buddy faces on the first screen switches buddies with one tap: today's visitor first (Adventure only), then recently picked buddies, then the rest. The row hides while brushing and returns when the brush is done. `tests/quick-buddies-browser.cjs` covers it.
+The **Buddies** button in the top bar opens the buddy menu. It opens on **Simple**: big faces with names, today's visitor first (Adventure only), then recently picked buddies, then the rest. **Expanded** shows the fuller cards, including how each buddy joined and clues for locked ones. The button waits while brushing. `tests/buddy-menu-browser.cjs` covers it.
 
 The Journal’s Buddies tab is available in both modes. A completed brush in either mode counts toward milestones, starting at 1, 5, 15, and 30. Other goals use visits, homes, and stickers. Finding certain stickers opens a short story about meeting the new buddy. A few trail friends only appear with a particular buddy, at a certain point in the walk, or under special conditions. Tap the animal in the scene to say hello. Camera Assist and other controls hide a few more discoveries.
 

@@ -694,18 +694,28 @@
     return button;
   }
 
-  function renderBuddies() {
+  // Buddy cards, the visitor and unlocked buddies first. The buddy menu's Expanded view uses them too.
+  function buddyCards() {
     const { buddy: current, experience } = api().snapshot();
     const visitor = COLLECTION.daily();
     const metrics = COLLECTION.metrics(COLLECTION.load(), store);
     const rank = a => experience === "adventure" && a.id === visitor ? 0 : COLLECTION.unlocked(a.id) ? 1 : 2;
     const ordered = COLLECTION.catalog.slice().sort((x, y) => rank(x) - rank(y));
+    return ordered.map(a => buddyCard(a, current, visitor, experience === "adventure", metrics));
+  }
+
+  if (COLLECTION) window.BB_BUDDY_CARDS = () => {
+    store = loadStore();
+    return buddyCards();
+  };
+
+  function renderBuddies() {
     const help = document.createElement("p");
     help.className = "panel-intro";
     help.textContent = "Earn buddies by brushing, finding treasures, and following clues. Some friends are hidden on the trail or elsewhere in Toothpaws.";
     const grid = document.createElement("div");
     grid.className = "collection-grid";
-    grid.append(...ordered.map(a => buddyCard(a, current, visitor, experience === "adventure", metrics)));
+    grid.append(...buddyCards());
     $("journal-buddies").replaceChildren(help, grid);
     $("journal-buddy-count").textContent = COLLECTION.available().length + "/" + COLLECTION.catalog.length;
   }
