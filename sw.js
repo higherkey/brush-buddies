@@ -212,7 +212,7 @@ const APP_SHELL = [
   "./stories/trail/leopard.md",
   "./stories/trail/eagle.md",
   "./app.js?v=0.14.3",
-  "./quick-buddies.js?v=0.1.0",
+  "./quick-buddies.js?v=0.1.1",
   "./quick-buddies.css?v=0.1.0",
   "./camera-helper.js?v=0.8.0",
   "./camera-worker.js?v=0.8.0",

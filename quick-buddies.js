@@ -32,11 +32,14 @@
   let order = [];
   let orderScope = null;
   let shown = "";
+  // The row waits while a finished trip's treasure is on its way: switching would skip it.
+  const REVEAL_MS = 2000;
+  let revealing = 0;
 
   function update() {
     const s = app.snapshot();
     const adventure = s.experience === "adventure";
-    const idle = s.phase === "done" || (s.sessionElapsed === 0 && ["ready", "motion-wait"].includes(s.phase));
+    const idle = !revealing && (s.phase === "done" || (s.sessionElapsed === 0 && ["ready", "motion-wait"].includes(s.phase)));
 
     if (orderScope !== s.profileScope) {
       orderScope = s.profileScope;
@@ -108,6 +111,19 @@
   });
 
   document.addEventListener("bb:render", update);
+  document.addEventListener("bb:finish", event => {
+    if (event.detail.experience !== "adventure") return;
+    clearTimeout(revealing);
+    revealing = setTimeout(() => {
+      revealing = 0;
+      update();
+    }, REVEAL_MS);
+    update();
+  });
+  document.addEventListener("bb:reset", () => {
+    clearTimeout(revealing);
+    revealing = 0;
+  });
   // A buddy can join after the last render of a brush.
   document.addEventListener("bb:reward", update);
   new MutationObserver(update).observe(document.getElementById("unlock-status"), { childList: true });

@@ -55,6 +55,8 @@ test('buddies switch with one tap from the first screen', async () => {
     await page.click('#pause-button');
     assert.ok(!(await bar.isVisible()), 'hidden while paused');
     await page.click('#pause-button');
+    await page.waitForFunction(() => BrushBuddies.snapshot().phase === 'done', null, { timeout: 15000 });
+    assert.ok(!(await bar.isVisible()), 'waits for the treasure before offering a switch');
     await page.waitForSelector('#treasure-dialog[open], #pick-dialog[open]', { timeout: 15000 });
     if (await page.locator('#pick-dialog[open]').count()) await page.locator('.pick-option').first().click();
     await page.waitForSelector('#treasure-dialog[open]');
