@@ -204,18 +204,54 @@ html[data-scheme="dark"] {
 #pick-dialog.animate .pick-option:nth-child(2) { animation-delay: .08s; }
 #pick-dialog.animate .pick-option:nth-child(3) { animation-delay: .16s; }
 
-/* What each buddy has kept */
-.buddy-keepsakes { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-block-start: .125rem; }
-.buddy-keepsakes i {
+/* What each buddy has kept. Each treasure is its own tap target under the card. */
+.buddy-cell { display: flex; flex-direction: column; gap: .25rem; min-inline-size: 0; }
+.journal-buddies .buddy-cell .buddy-card { flex: 1; inline-size: 100%; }
+.buddy-keepsakes { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; }
+.collection-grid .buddy-keepsakes button {
   display: grid;
   place-items: center;
-  inline-size: 26px;
-  block-size: 26px;
-  border-radius: 8px;
-  border: 1.5px solid var(--r);
-  background: var(--r-soft);
-  font-style: normal;
-  font-size: .95rem;
+  inline-size: 44px;
+  min-inline-size: 0;
+  block-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--r, var(--line-strong));
+  background: var(--r-soft, var(--panel));
+  color: var(--ink);
+  font-size: 1.25rem;
   line-height: 1;
+  cursor: pointer;
 }
-.buddy-keepsakes small { align-self: center; font-weight: 800; }
+.collection-grid .buddy-keepsakes .keepsake-more { font-size: .8125rem; font-weight: 800; }
+
+/* Every sticker slot opens its card. */
+.sticker .sticker-button {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.sticker-count { pointer-events: none; }
+
+/* Treasure card */
+#info-dialog .treasure-emoji { margin-block: .25rem; }
+#info-dialog .settings-actions { justify-content: center; }
+.info-facts { margin: .75rem 0 0; text-align: start; }
+.info-facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: .5rem; padding-block: .375rem; border-block-end: 1px solid var(--line); }
+.info-facts dt { color: var(--muted); font-size: .8125rem; font-weight: 700; }
+.info-facts dd { margin: 0; font-weight: 800; }
+.info-history-title { margin: .75rem 0 .25rem; font-size: 1rem; text-align: start; }
+.info-history { list-style: none; margin: 0; padding: 0; text-align: start; }
+.info-history li { display: grid; padding-block: .25rem; }
+.info-history small { color: var(--muted); }

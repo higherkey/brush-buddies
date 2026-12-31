@@ -117,6 +117,10 @@ The Field Journal now includes a **Stories** tab and a five-minute read-aloud re
 
 See [stories/README.md](stories/README.md) for authoring and future-chapter instructions. Run `npm test` to check the story catalog, progression thresholds, and route/sticker consistency.
 
+## Treasure cards
+
+Tap any sticker in the Field Journal, or a treasure under a buddy, to open its card: name, rarity, times found, which buddy collected it, when, how and where. `finds.js` records the time, place and how from now on, in its own storage key so saved journals and accounts keep their format. Backups carry it. Signed-in trips from before fill in the time the account saved them; anything else never recorded reads **Unknown**. Another device sees the buddy and the saved time, not the place or how.
+
 ## Buddy discoveries
 
 The **Buddies** button in the top bar opens the buddy menu. It opens on **Simple**: big faces with names, today's visitor first (Adventure only), then recently picked buddies, then the rest. **Expanded** shows the fuller cards, including how each buddy joined and clues for locked ones. The button waits while brushing. `tests/buddy-menu-browser.cjs` covers it.
