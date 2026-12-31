@@ -12,7 +12,7 @@ No splashing. No whistling. No clattering shells. Just the soft hush of the deep
 
 Ocho loved puzzles. He made them out of shells and pebbles: little mazes, secret boxes, hidden treasures. He had eight arms, and he was very clever with all of them.
 
-After the Tumble Storm, the reef was noisy and upset. Everyone was rushing around, worried about what the storm had broken and where everything had gone.
+The reef had been noisy and upset since the Tumble Storm. Everyone was rushing around, worried about what the storm had broken and where everything had gone.
 
 “They need something fun,” said Ocho. “Something calm. A treasure hunt! A quiet one.”
 
@@ -34,7 +34,7 @@ Click. Click.
 
 A little crab was standing beside him, peering at the knot of arms.
 
-“Are you all right?” asked the crab. “I'm a **Friendly Crab**. The storm blew me here from the shore. You look a bit stuck.”
+“Are you all right?” asked the crab. “I'm a **Friendly Crab**. I was snoozing in a rock pool when the waves swept me out here. You look a bit stuck.”
 
 “I am stuck,” said Ocho glumly. “I tried to use all eight arms for every job, and now they're all tied up.”
 

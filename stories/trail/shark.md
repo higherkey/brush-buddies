@@ -22,7 +22,7 @@ But the small fish were scared of her. When she swam by, they scattered. When sh
 
 Shelly had learned to expect it. Every time she saw a small fish, she thought, *They'll be scared of me. They'll misunderstand.* So she swam away first, before they could.
 
-After the Tumble Storm, the reef was in a mess. The storm had stirred up the water, knocked over coral and blocked the paths with rocks and weeds. The small fish couldn't get to their homes.
+The Tumble Storm had left the reef in a mess. The storm had stirred up the water, knocked over coral and blocked the paths with rocks and weeds. The small fish couldn't get to their homes.
 
 Shelly saw it all from the **Open Water**. She knew she could help. Clearing paths was what she did best.
 
@@ -30,7 +30,7 @@ But if she came close, they'd be scared.
 
 She swam back and forth, back and forth, not sure what to do.
 
-At the **Sandy Seabed**, she spotted something pink in the sand. It was a **Shiny Shell**, swirly and bright, carried there by the storm. Peeking out of it was a very small, very frightened fish.
+At the **Sandy Seabed**, she spotted something pink in the sand. It was a **Shiny Shell**, ringed with tiny bumps, lodged in the coral. Peeking out of it was a very small, very frightened fish.
 
 “Please don't eat me,” whispered the fish.
 
@@ -62,7 +62,7 @@ The small fish peeked out. They were still a bit nervous. But the little fish fr
 
 One by one, the small fish came out. Shelly cleared the rocks. She untangled the weeds in the **Seaweed Garden**. She opened up every path, so everyone could get home.
 
-By the end of the day, the small fish were swimming beside her, chatting and laughing.
+By sunset, the small fish were swimming beside her, chatting and laughing.
 
 “Why did we ever think you were scary?” asked one.
 

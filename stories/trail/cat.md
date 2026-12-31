@@ -24,9 +24,9 @@ It was long and thin and grey, and it was tied in the worst knot Tobee had ever 
 
 The ribbon didn't answer. Ribbons usually don't.
 
-Then something glinted in Garden Brook. Tobee crouched at the water's edge and fished it out with one careful paw. It was a **Shiny Shell**, swirly and pink inside, the kind that belongs on a beach.
+Then something glinted in Garden Brook. Tobee crouched at the water's edge and fished it out with one careful paw. It was a **Shiny Shell**, curled like a cinnamon roll, the kind that belongs on a beach.
 
-“You're a long way from the sea,” Tobee told it. “The storm must have carried you here.”
+“You're a long way from the sea,” Tobee told it. “Did the wind bring you?”
 
 She looked from the shell to the ribbon. “Well. One thing at a time. First, that knot.”
 

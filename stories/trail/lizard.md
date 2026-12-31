@@ -14,7 +14,7 @@ Lizzy could read shadows. She had learned at sunrise when she was young, watchin
 
 Lizzy loved puzzles, and the desert was full of them. And she always solved them by herself.
 
-After the Tumble Storm, travelers kept crossing the desert. Animals who had been blown off course. Animals carrying things to faraway places. They walked along the **Sandy Trail**, hot and tired, looking for somewhere cool to rest in the afternoon.
+After the Tumble Storm, travelers kept crossing the desert. Animals the wind had pushed the wrong way. Animals carrying things to faraway places. They walked along the **Sandy Trail**, hot and tired, looking for somewhere cool to rest in the afternoon.
 
 But the storm had moved the sand dunes. The old shady spots had been buried. Nobody could find them.
 
@@ -58,9 +58,9 @@ By lunchtime, they had solved it. Just past the **Oasis**, behind a tall rock th
 
 They called it the **Shady Shelter**.
 
-That afternoon, the first tired travelers came along the Sandy Trail. Lizzy and the meerkat led them to the shelter. The travelers lay down in the cool shade and sighed with relief.
+That afternoon, the first tired travelers came along the Sandy Trail. Lizzy and the meerkat led them to the shelter. The travelers flopped down in the shade and let out happy sighs.
 
-As the sun began to set, light from the oasis pool reflected onto the shelter's wall, and a **Little Rainbow** appeared, shimmering on the rock.
+As the sun began to set, light from the oasis pool reflected onto the shelter's wall, and a **Little Rainbow** bloomed across the rock, shimmering.
 
 “A rainbow!” said the meerkat. “In the desert!”
 

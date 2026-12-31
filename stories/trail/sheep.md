@@ -36,7 +36,7 @@ Every day, Woolly practiced. Every morning, he walked along the **Grassy Trail**
 
 But he kept going anyway.
 
-One afternoon, while he was knitting by the Flower Bed, his ball of yarn rolled away into the flowers. When he went to fetch it, he found something else tangled up with it: a **Shiny Shell**, pink and swirly inside.
+One afternoon, while he was knitting by the Flower Bed, his ball of yarn rolled away into the flowers. When he went to fetch it, he found something else tangled up with it: a **Shiny Shell** with a pink spiral, cool and salty-smelling.
 
 “A seashell, in the meadow?” Woolly said in surprise. “You must have come a long way.”
 

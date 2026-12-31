@@ -5,7 +5,7 @@
   const status = document.getElementById('backup-status');
   document.getElementById('backup-export').addEventListener('click', () => {
     try {
-    const blob = new Blob([JSON.stringify({ version: 1, collection: collection.load(), journal: JSON.parse(localStorage.getItem(journalKey()) || '{}') })], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ version: 1, collection: collection.load(), journal: JSON.parse(localStorage.getItem(journalKey()) || '{}'), finds: window.BB_FINDS?.load(window.BB_PROFILE_SCOPE) })], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = 'toothpaws-collection.json'; a.click();
@@ -61,6 +61,7 @@
       }
       localStorage.setItem(journalKey(), JSON.stringify({ ...journal, stickers, kept, sessions: Math.max(Number.isSafeInteger(journal.sessions) ? journal.sessions : 0, data.journal.sessions || 0) }));
       collection.save(current);
+      window.BB_FINDS?.merge('', data.finds);
       document.dispatchEvent(new Event('bb:progress-loaded'));
       status.textContent = 'Collection restored. Open the journal to see your buddies.';
     } catch {

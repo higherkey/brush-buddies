@@ -40,7 +40,7 @@ But Burdock and Bess both got sadder and sadder.
 
 One morning, Dottie found something strange on a branch by the Hollow Tree. It was a **Snowflake**, perfect and sparkling, with six points like lace. It wasn't melting at all, even though the morning was warm.
 
-“A snowflake from the mountains,” said Dottie in wonder. “The storm carried it so far from home.”
+“A mountain snowflake,” said Dottie in wonder. “The storm carried it so far from home.”
 
 She held it carefully. It was beautiful, but it was cold, and it was in the wrong place.
 

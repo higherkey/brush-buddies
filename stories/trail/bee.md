@@ -62,7 +62,7 @@ The next morning, after a long, deep sleep, Bumble went back to the meadow. This
 
 His whole hive came. And the ladybug. And a family of mice. And Benny, with two spoons and a pot of honey for snack time.
 
-Together, they gathered every spilled seed. As they worked, Benny found something tangled in the grass: a **Shiny Shell**, swirly and pink. The storm must have carried it all the way from the beach.
+Together, they gathered every spilled seed. As they worked, Benny found something tangled in the grass: a **Shiny Shell**, striped like a sunrise. Somewhere far away, a beach was missing one of its shells.
 
 “We'll put it in the middle of the garden,” said Bumble. “To remember the day we did it together.”
 

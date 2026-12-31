@@ -14,7 +14,7 @@ It was the biggest thornbush any of them had ever seen. It stretched right acros
 
 “Ouch,” said Scout, who had already tried to squeeze through.
 
-“The storm must have blown it all together,” said Tobee. “There's no way around.”
+“The wind piled it all up,” said Tobee. “There's no way around.”
 
 Then the ground shook. Thump. Thump. Thump.
 

@@ -16,7 +16,7 @@ This autumn, Pip had a very big plan. She was going to hold a feast for every an
 
 She had spent all summer collecting acorns and hiding them in secret stores all over the woods. And she had drawn secret maps, so she would remember where every one of them was.
 
-Then the Tumble Storm came.
+Then the wind began to howl.
 
 When Pip woke up, her maps were gone, blown out of her nest and scattered across the woods. Without the maps, she couldn't find her secret stores. And the feast was in three days.
 
@@ -66,7 +66,7 @@ The old tortoise smiled at Pip from across the table.
 
 “You finished it,” he said.
 
-“I did,” said Pip proudly. “One thing at a time.”
+“I did,” said Pip proudly. “Little by little.”
 
 After the feast, Pip sat in her nest and looked at the snowflake, sparkling in the moonlight. She had a hundred new ideas about what to do with it.
 

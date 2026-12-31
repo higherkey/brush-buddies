@@ -20,7 +20,7 @@ Sometimes Sandy wished she could zoom too.
 
 But Sandy had something special. She kept a travel journal. In it, she drew the tiniest sights in the meadow: a dewdrop on a spider web, a beetle with a green shell, a seed with a fluffy parachute. Because Sandy went so slowly, she noticed things nobody else did.
 
-After the Tumble Storm, the meadow was full of things that didn't belong. And Sandy noticed every single one.
+Once the Tumble Storm was over, the meadow was full of things that didn't belong. And Sandy noticed every single one.
 
 She drew a button in the clover. A blue feather by the creek. A seashell, pink and swirly, under a dock leaf. A tiny golden star, tangled in the grass.
 
@@ -28,7 +28,7 @@ And by the **Flower Bed**, sitting on a leaf as if it had been placed there, she
 
 Sandy drew it very carefully, every point and every sparkle.
 
-“Snowflakes belong high in the mountains,” she wrote underneath. “The storm must have carried it a long, long way.”
+“Snowflakes belong high in the mountains,” she wrote underneath. “How did it get so far from home?”
 
 That afternoon, she heard someone crying.
 

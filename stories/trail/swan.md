@@ -48,7 +48,7 @@ She swam to the **Muddy Bank** to think.
 
 There was a crab sitting there, small and orange, waving a claw.
 
-“Hello,” said the crab. “I'm a **Friendly Crab**. The storm blew me here from the beach. I saw you teaching that duckling. You're very good at gliding.”
+“Good day,” said the crab. “Folks call me the **Friendly Crab**, and I'm a long, long way from my beach. I saw you teaching that duckling. You're very good at gliding.”
 
 “I am,” said Sylvie. “But I'm not good at teaching it.”
 
@@ -72,7 +72,7 @@ Dabble peeked out. “Really? You wobbled?”
 
 “All summer long,” said Sylvie. “Want to wobble together?”
 
-So they did. This time, Sylvie didn't frown. When Dabble wobbled, she wobbled too, on purpose, and he laughed so hard he forgot to be scared. Little by little, the wobbles got smaller. And by the end of the week, Dabble could glide. Not perfectly. But he could do it.
+So they did. This time, Sylvie didn't frown. When Dabble wobbled, she wobbled too, on purpose, and he laughed so hard he forgot to be scared. Little by little, the wobbles got smaller. And within a week, Dabble could glide. Not perfectly. But he could do it.
 
 On the day of the parade, Dabble glided right behind Sylvie. He wobbled a little at the start. Nobody minded.
 

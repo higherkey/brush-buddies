@@ -26,7 +26,7 @@ He spent another day at the **Hollow Tree**, choosing logs. He tested every log 
 
 He spent a third day at the **Mossy Rock**, drawing plans. He drew the bridge from the side, from the top and from underneath. Then he started again, because one of the lines was a bit wobbly.
 
-“Maple,” said a rabbit on the far side of the creek, calling across the water. “When will the bridge be ready? I haven't seen my grandma for a week.”
+“Maple,” said a rabbit across the creek, calling over the water. “When will the bridge be ready? I haven't seen my grandma for a week.”
 
 “Soon,” said Maple. “I just need to make it perfect.”
 
@@ -34,7 +34,7 @@ On the fourth day, as Maple was drawing his eleventh plan, something clicked bes
 
 A little crab sat on the rock, waving one claw. It was an odd thing to see in the woods.
 
-“Hello,” said the crab. “I'm a **Friendly Crab**. The storm blew me here, a long way from the sea. Are you building a bridge? Because I'd like to cross. I think the sea is that way.”
+“Hello,” said the crab. “You can call me a **Friendly Crab**. I've been scuttling toward the sea for days, ever since the wind dropped me in these woods. Are you building a bridge? Because I'd like to cross. I think the sea is that way.”
 
 “Not yet,” said Maple. “It isn't perfect yet.”
 

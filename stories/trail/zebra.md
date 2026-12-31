@@ -26,7 +26,7 @@ Out stepped a zebra. Or rather, half a zebra. The other half was trying very har
 
 Even Benny laughed at that.
 
-“We're lost,” admitted Tobee, and she explained about the ribbon and the rainbow and the long road up the river.
+“We're lost,” admitted Tobee, and she told him the whole story, from the grey ribbon to the long road to Rainbow Run.
 
 “You need signs,” said Ziggy at once. “After the last dust storm, I painted signs all over the **Grassland Trail**. But this storm buried them.”
 
@@ -48,7 +48,7 @@ He galloped off and came back with a third **Snowflake**, balanced carefully on 
 
 “They all need to go to the mountains,” said Tobee, placing it with the others. “Like us.”
 
-“Then you really need those signs,” said Ziggy. He took a deep breath. “All right. Let's do it.”
+“Then you really need those signs,” said Ziggy. He squared his stripy shoulders. “Okay. Let's do it.”
 
 Honey had a pot of paint in the wagon, for decorating at the spring fair. Ziggy dipped his tail in it and got to work. On every rock and post along the trail, he painted arrows. And because he didn't know any other way, he painted them in stripes. Black and white. Black and white. Bold and bright.
 
@@ -58,7 +58,7 @@ He worked all afternoon, out in the open, where everyone could see him. Animals 
 
 “Finally!” said a meerkat. “I've been lost since Tuesday!”
 
-They climbed up to the **Sunny Plain** at sunset to look back at Ziggy's work. All across the dusty grassland, the striped signs stood out like stars in the night sky. You could see them from far away. You couldn't possibly miss them.
+They climbed up to the **Sunny Plain** at sunset to look back at Ziggy's work. All across the dusty grassland, the striped signs stood out like stars in the night sky. They stood out a mile. You couldn't possibly miss them.
 
 “That's the thing about stripes,” said Tobee. “They're easy to find.”
 

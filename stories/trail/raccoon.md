@@ -20,11 +20,11 @@ But Rory had one bad habit. He touched things before he asked.
 
 If something looked interesting, he picked it up. If something was shiny, he grabbed it. His paws were always faster than his manners.
 
-The morning after the Tumble Storm, Rory went exploring along the **Woodland Trail**. The storm had blown all sorts of interesting things into the woods: a ribbon here, a button there, a strange feather.
+The day after the Tumble Storm, Rory went exploring along the **Woodland Trail**. The storm had blown all sorts of interesting things into the woods: a ribbon here, a button there, a strange feather.
 
 At the **Hollow Tree**, something twinkled inside the trunk.
 
-Rory's paws were in there before he'd even thought about it. He pulled out a tiny golden star, no bigger than a cherry, glowing softly in his paw.
+Rory's paws were in there before he'd even thought about it. He pulled out a little star of gold, about the size of a cherry, glowing softly in his paw.
 
 “Ooooh,” breathed Rory. “Finders keepers!”
 
@@ -48,7 +48,7 @@ He thought about hiding it. He thought about running away. Then he thought about
 
 “Is this it?” he asked in a small voice, holding it out.
 
-The hedgehog gasped. “Yes! Where did you find it?”
+The hedgehog gasped. “Yes! Where did that come from?”
 
 “In the Hollow Tree,” said Rory. “I'm sorry. I picked it up without asking. I do that a lot. I thought finders keepers.”
 

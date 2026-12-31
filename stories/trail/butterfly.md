@@ -62,7 +62,7 @@ That evening, the sky was clear. As Flutter flew home to her **Sheltered Nook**,
 
 It was a tiny golden star, no bigger than a seed. A **Twinkly Star**. It glowed softly, like a candle.
 
-“The storm must have brought you too,” said Flutter. “All the way from the sky.”
+“You came a long way too,” said Flutter. “All the way from the sky.”
 
 She thought about leaving it where it was. Then she had an idea. Very carefully, using all her strength, she rolled it to the middle of the Flower Bed, right next to the new pink bud.
 

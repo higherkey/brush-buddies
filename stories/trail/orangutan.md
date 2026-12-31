@@ -26,7 +26,7 @@ Orla was patient and clever and artistic. She could weave anything. But she had 
 
 So she kept quiet and wove alone.
 
-Then the Tumble Storm came.
+Then came the Tumble Storm.
 
 When it was over, the jungle was soaked, and more rain was coming. Lots of animals had lost their shelters. The birds' nests were wet. The monkeys had nowhere dry to sleep. The frogs were happy, but nobody else was.
 
@@ -40,7 +40,7 @@ The hummingbird buzzed past again.
 
 Orla looked at the hummingbird. Then at all the wet, shivering animals below. Then at her rain shelter.
 
-She took a deep breath.
+She counted slowly to three.
 
 “I could,” she said. “But it would be faster if I showed you how. Then you could make your own. And you could show someone else.”
 
@@ -60,7 +60,7 @@ And something wonderful happened. The animals who had learned started teaching t
 
 By evening, everyone had a rain shelter. Some were neat. Some were wonky. But they all kept the rain out.
 
-As she packed up her leaves, Orla found something tucked under one of them: a **Shiny Shell**, pink and swirly, blown all the way into the jungle by the storm. She held it up and turned it in the light.
+As she packed up her leaves, Orla found something tucked under one of them: a **Shiny Shell**, pearly inside, much too far from any sea. She held it up and turned it in the light.
 
 “It's a spiral,” she said. “Like the way the shelters fold.”
 

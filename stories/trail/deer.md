@@ -34,9 +34,9 @@ Daisy understood exactly. She felt the same way every time she thought about try
 
 But Daisy had waited a long time for lots of things. And sometimes, while she waited, those things just went on without her.
 
-Inside the Hollow Tree, something glinted. Bubbles reached in and pulled out a **Shiny Shell**, swirly and pink.
+Inside the Hollow Tree, something glinted. Bubbles reached in and pulled out a **Shiny Shell**, ridged and pink as a sunset.
 
-“The storm brought this all the way from the sea,” said Bubbles. “It didn't know where it was going either. But it's still here, and it's still beautiful.”
+“This belongs to the sea,” said Bubbles. “It didn't know where it was going either. But it's still here, and it's still beautiful.”
 
 The hare stared at the shell.
 

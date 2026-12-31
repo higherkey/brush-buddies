@@ -12,13 +12,13 @@ Every morning, she walked to the **Clover Patch** for breakfast. Every afternoon
 
 But since the Tumble Storm, things in the meadow had not been the same at all.
 
-New faces kept arriving. A family of field mice whose nest had washed away. A lost hedgehog. A frightened little bird. Some had been blown off course. Some just needed a place to stay. They huddled at the edges of the meadow, looking shy and far from home.
+New faces kept arriving. A family of field mice whose nest had washed away. A lost hedgehog. A frightened little bird. A few had lost their way in the wind. Some just needed a place to stay. They huddled at the edges of the meadow, looking shy and far from home.
 
 Maisie wanted to help. She knew just the thing, too. When she was a calf, her grandmother had taught her the old meadow songs. Some were for rain, some were for sunshine and one was for welcoming newcomers.
 
 That was the one she needed.
 
-There was only one problem. Maisie's voice was very deep. When she sang, it came out low and rumbly, like distant thunder. The other cows sang high and sweet. Maisie's voice sounded different. It always made her cheeks go pink.
+But there was a catch. Maisie's voice was very deep. When she sang, it came out low and rumbly, like distant thunder. The other cows sang high and sweet. Maisie's voice sounded different. It always made her cheeks go pink.
 
 “Maybe someone else should sing it,” she mumbled to herself.
 
@@ -30,7 +30,7 @@ The meadow friends were planning a Welcome Picnic for all the newcomers. On the 
 
 The morning had been rainy, and now the sun was out. In a puddle by the flowers, a **Little Rainbow** shimmered on the water. Red, orange, yellow, green, blue, all curled up small, like a rainbow taking a nap.
 
-Maisie looked at it for a long time.
+Maisie stared at it, chewing slowly.
 
 “You're not big,” she told it. “You're not in the sky where rainbows usually are. But you're still lovely.”
 
@@ -48,7 +48,7 @@ It was the smallest field mouse, peeking out from behind his mother.
 
 Maisie looked at him. Then she thought about the Little Rainbow in the puddle, lovely even though it wasn't where rainbows usually were.
 
-She took a deep breath. And she sang.
+She gathered her courage. And she sang.
 
 Her voice came out low and rumbly and warm, rolling across the meadow like a blanket being spread out. It was the old welcome song, about how there's always room for one more at the meadow's table.
 

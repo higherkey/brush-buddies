@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v39";
+const CACHE_NAME = "brush-buddies-shell-v42";
 const APP_SHELL = [
   "./home.css?v=0.14.0",
   "./brand.css?v=0.14.0",
@@ -91,7 +91,7 @@ const APP_SHELL = [
   "./account-progress.js?v=0.14.0",
   "./neon-config.js?v=0.8.0",
   "./neon-api.js?v=0.8.3",
-  "./accounts.js?v=0.14.0",
+  "./accounts.js?v=0.16.0",
   "./buddies.js?v=0.15.0",
   "./achievements.js?v=0.15.0",
   "./adventure-avatar.js?v=0.13.1",
@@ -99,14 +99,15 @@ const APP_SHELL = [
   "./adventure-scene.js?v=0.11.0",
   "./adventure-scene.css?v=0.11.0",
   "./expedition.css?v=0.14.0",
-  "./collection-backup.js?v=0.14.0",
+  "./collection-backup.js?v=0.16.0",
   "./styles.css?v=0.8.2",
   "./adventure-data.js?v=0.12.0",
-  "./adventure.js?v=0.14.1",
+  "./finds.js?v=0.16.0",
+  "./adventure.js?v=0.16.0",
   "./stories/characters.js?v=1",
   "./stories/story-library.js?v=0.15.0",
   "./stories/storybook.css?v=1",
-  "./layout.css?v=0.14.2",
+  "./layout.css?v=0.16.0",
   "./rarity.js?v=0.14.0",
   "./animals/full/cat.svg",
   "./animals/full/bunny.svg",
@@ -212,8 +213,8 @@ const APP_SHELL = [
   "./stories/trail/leopard.md",
   "./stories/trail/eagle.md",
   "./app.js?v=0.14.3",
-  "./quick-buddies.js?v=0.1.1",
-  "./quick-buddies.css?v=0.1.0",
+  "./buddy-menu.js?v=0.1.0",
+  "./buddy-menu.css?v=0.1.0",
   "./camera-helper.js?v=0.8.0",
   "./camera-worker.js?v=0.8.0",
   "./camera-motion.js",

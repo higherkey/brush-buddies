@@ -46,7 +46,7 @@ Tuck didn't rush. He couldn't. Instead, he slowly stuck out his head and said, v
 
 The crab jumped. It hadn't even noticed Tuck. It had thought he was a rock.
 
-“Oh! Sorry!” said the crab. “I didn't see you there.” And it scuttled the long way round.
+“Oh! Sorry!” said the crab. “Oh! I nearly missed you.” And it scuttled the long way round.
 
 Then a fox came sniffing along the bank from the **Reed Bed**. Tuck didn't move. He stayed so still and so quiet that the fox didn't notice the eggs at all. It sniffed at Tuck, decided he was a boring old rock, and wandered off.
 
@@ -62,7 +62,7 @@ When the mother bird came back, the eggs were warm and safe, and not a single on
 
 “That's the most important thing,” said the mother bird. “A fast animal would have got bored and wandered off. But you stayed.”
 
-Tuck blinked. He had never thought of it that way.
+Tuck blinked. That was a new idea to him.
 
 The crab came scuttling back, a bit shyly. “I'm sorry I nearly bumped into the eggs,” it said. “Could you show me how to get to the river? I need to get back to the sea.”
 
@@ -70,7 +70,7 @@ The crab came scuttling back, a bit shyly. “I'm sorry I nearly bumped into the
 
 “Slow is fine,” said the crab. “I've had enough rushing for one storm.”
 
-Together, they made their way past the **Pond Edge** and the **Lily Pool** to where the lagoon flowed into the river. It took a long time. They didn't mind. They talked the whole way.
+Together, they made their way past the **Pond Edge** and the **Lily Pool** to where the lagoon flowed into the river. It was slow work. They didn't mind. They talked the whole way.
 
 A few days later, the eggs hatched. Three fluffy chicks peeped out.
 

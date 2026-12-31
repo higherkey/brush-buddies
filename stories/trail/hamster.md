@@ -32,7 +32,7 @@ She looked at the list. *Number one: Sweep the Cozy Nook.* That would take all d
 
 Hazel took a slow, deep breath. In, and out. She always felt better when things were slow and gentle.
 
-“Right,” she said. “One thing at a time.”
+“Right,” she said. “Step by step.”
 
 She decided to skip the sweeping, just for now, and went out to the **Garden Path** for flowers. But the storm had flattened them all. There wasn't a single one standing.
 

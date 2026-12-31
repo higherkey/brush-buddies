@@ -66,7 +66,7 @@ They reached the **Sheltered Ledge** just as the storm swept over the peak. Rain
 
 Ember tucked in beside them, her feathers ruffled.
 
-When the storm passed, the sky was washed clean. On the ledge beside them, something was twinkling. It was a tiny golden star, a **Twinkly Star** that the first storm had blown all the way up the mountain.
+When the storm passed, the sky was washed clean. On the ledge beside them, something was twinkling. It was a **Twinkly Star**, flickering like a candle flame, flung up the mountain by the first storm.
 
 “Look!” said the youngest goat. “A star on the ground!”
 
