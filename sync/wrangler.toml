@@ -21,7 +21,7 @@ name = "JOIN_LIMIT"
 namespace_id = "1001"
 
   [ratelimits.simple]
-  limit = 40
+  limit = 120
   period = 60
 
 [observability]

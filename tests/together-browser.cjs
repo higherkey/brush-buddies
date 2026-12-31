@@ -154,6 +154,41 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
     await lost.page.click('#together-close');
     await lost.page.click('#start-button');
     assert.equal((await snap(lost.page)).phase, 'running');
+    // A main phone that claims brushing faster than the clock earns a joined phone nothing.
+    const liar = await phone('cat', 30);
+    const target = await phone('bunny', 30);
+    const room = 'lkji';
+    await liar.page.evaluate(async url => {
+      const ws = new WebSocket(url);
+      window.fake = (phase, elapsed, session) => ws.send(JSON.stringify({ t: 'state', session, phase, pausedFrom: 'running', stage: 0,
+        left: [Math.max(0, 8 - elapsed)], brk: 0, elapsed, stages: [{ s: 8, i: '🌸', d: 'top' }], party: ['cat', 'bunny'] }));
+      await new Promise(resolve => { ws.onopen = resolve; });
+    }, SYNC.replace(/^http/, 'ws') + '/room/' + room + '?role=host&key=' + 'k'.repeat(32));
+    await join(target.page, [...room].map(letter => ['cat', 'dog', 'bunny', 'fox', 'penguin', 'lion', 'frog', 'owl', 'elephant', 'octopus', 'turtle', 'whale']['abcdefghijkl'.indexOf(letter)]));
+    await target.page.waitForTimeout(800);
+    await liar.page.evaluate(async () => {
+      for (let i = 0; i < 4; i++) {
+        const session = crypto.randomUUID();
+        fake('running', 0, session);
+        fake('running', 8, session);
+        fake('done', 8, session);
+        await new Promise(resolve => setTimeout(resolve, 600));
+      }
+    });
+    await target.page.waitForTimeout(500);
+    const ledger = await target.page.evaluate(() => JSON.parse(localStorage.getItem('brushBuddiesCollectionV1') || '{}').completed || []);
+    assert.deepEqual(ledger.filter(id => !id.startsWith('achievement:together-')), [], 'no brushes from a fake timer');
+    await target.page.waitForFunction(() => BrushBuddies.snapshot().phase === 'done');
+    await target.page.click('#together-leave');
+    assert.equal(await target.page.locator('#settings-open').isDisabled(), false, 'leaving after a brush gives settings back');
+    assert.equal(await target.page.textContent('#music-toggle'), '♫ Music on');
+
+    // Half seconds, which settings allow, still share.
+    const half = await phone('cat', 12.5);
+    const halfFriend = await phone('dog', 30);
+    await join(halfFriend.page, await host(half.page));
+    await halfFriend.page.waitForSelector('#app.following');
+    assert.equal((await snap(halfFriend.page)).stageSeconds, 13);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

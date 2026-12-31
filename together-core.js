@@ -35,7 +35,8 @@
   function cleanState(message) {
     if (!message || message.t !== 'state') return null;
     const { session, phase, pausedFrom, stage, left, brk, elapsed, stages, party } = message;
-    if (typeof session !== 'string' || !/^[A-Za-z0-9-]{1,64}$/.test(session)) return null;
+    // The app's session ids are random UUIDs; anything else could carry typed words.
+    if (typeof session !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(session)) return null;
     if (!PHASES.includes(phase)) return null;
     if (!Array.isArray(stages) || !stages.length || stages.length > 40) return null;
     if (!Array.isArray(left) || left.length !== stages.length || !left.every(n => whole(n, 180))) return null;

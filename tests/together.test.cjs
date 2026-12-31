@@ -4,7 +4,7 @@ const core = require('../together-core.js');
 const buddies = require('../buddies.js');
 const { materialize } = require('../account-progress.js');
 
-const state = () => ({ t: 'state', session: 'abc-123', phase: 'running', pausedFrom: 'running', stage: 1, left: [0, 12], brk: 0, elapsed: 48,
+const state = () => ({ t: 'state', session: '3f2b8c1a-9d4e-4b7a-8f10-2a6c5e9d0b13', phase: 'running', pausedFrom: 'running', stage: 1, left: [0, 12], brk: 0, elapsed: 48,
   stages: [{ s: 30, i: '🌸', d: 'top' }, { s: 30, i: '👅', d: '' }], party: ['cat', 'bunny'] });
 
 test('join codes are four of the twelve pictures', () => {
@@ -25,7 +25,7 @@ test('only timer fields and animal names are relayed, never words a parent typed
   assert.doesNotMatch(JSON.stringify(clean), /Sam/);
   assert.deepEqual(clean.stages[1], { s: 30, i: '✨', d: '' });
   assert.equal(core.cleanState(state()).stages[0].i, '🌸');
-  for (const broken of [{ phase: 'hacked' }, { left: [1] }, { stage: 2 }, { session: '<x>' }, { party: ['../x'] }, { stages: [] }, { elapsed: -1 }]) {
+  for (const broken of [{ phase: 'hacked' }, { left: [1] }, { stage: 2 }, { session: '<x>' }, { session: 'a-typed-name' }, { party: ['../x'] }, { stages: [] }, { elapsed: -1 }]) {
     assert.equal(core.cleanState({ ...state(), ...broken }), null, JSON.stringify(broken));
   }
   assert.deepEqual(core.cleanGuest({ t: 'hello', buddy: 'fox', name: 'Sam' }), { t: 'hello', buddy: 'fox' });

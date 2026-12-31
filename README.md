@@ -133,7 +133,7 @@ Phones near each other can share one brush. The main phone runs the timer and pl
 
 **Dropping out.** A friend who goes quiet leaves the trail after a few seconds. A phone that loses the main one carries its timer on by itself.
 
-**Privacy.** The relay passes on animal names from the built-in list, stage lengths, stage emoji and the timer position. No names, typed text, location or account details are sent, and nothing is stored or logged.
+**Privacy.** The relay passes on animal names from the built-in list, stage lengths, stage emoji and the timer position. No names, typed text, location or account details are sent. The relay logs nothing and stores only a room's random key, which it forgets a couple of minutes after everyone leaves.
 
 ### Setting up the relay (once)
 
@@ -147,7 +147,7 @@ npx wrangler deploy
 
 It serves `eight1fivedesign.com/toothpaws-sync/`. The **Brush together** button stays hidden until `/toothpaws-sync/health` answers. If the route doesn't take over from the site, put the Worker's `https://toothpaws-sync.<account>.workers.dev/toothpaws-sync` address in `sync-config.js`.
 
-To try it locally, run `npx wrangler dev --port 8787` in `sync/`, then `SYNC_URL=http://127.0.0.1:8787/toothpaws-sync node --test tests/together-browser.cjs` with the Playwright environment described above.
+To try it locally, run `npx wrangler dev --port 8787` in `sync/`, then `SYNC_URL=http://127.0.0.1:8787/toothpaws-sync node --test tests/together-browser.cjs` (or `tests/together-relay.cjs` for the relay's limits) with the Playwright environment described above.
 
 ## Animal expeditions
 

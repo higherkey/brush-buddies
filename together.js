@@ -31,6 +31,8 @@
   let joined = false; // joined phone: has ever reached this main phone
   let heard = 0;
   let lastBeat = 0;
+  let sent = ""; // main phone: the last update sent, and when
+  let sentAt = 0;
   let picks = [];
   const celebrated = new Set();
 
@@ -53,15 +55,24 @@
     try { socket.send(JSON.stringify(message)); } catch {}
   }
 
-  function sendState() {
+  // The relay only takes whole seconds, and settings allow 12.5.
+  const whole = (value, least = 0) => Math.max(least, Math.min(180, Math.round(value)));
+
+  function sendState(now) {
     if (role !== "host") return;
     const s = app.snapshot();
-    send({
+    const message = {
       t: "state", session: s.sessionId, phase: s.phase, pausedFrom: s.pausedFrom, stage: s.stageIndex,
-      left: s.left, brk: s.breakLeft, elapsed: s.sessionElapsed,
-      stages: s.stages.map(stage => ({ s: stage.seconds, i: stage.icon, d: core.DEFAULT_STAGE_IDS.includes(stage.id) ? stage.id : "" })),
+      left: s.left.map(value => whole(value)), brk: whole(s.breakLeft), elapsed: Math.round(s.sessionElapsed),
+      stages: s.stages.map(stage => ({ s: whole(stage.seconds, 5), i: stage.icon, d: core.DEFAULT_STAGE_IDS.includes(stage.id) ? stage.id : "" })),
       party: [s.buddy, ...friends()]
-    });
+    };
+    // The app redraws often; only send what changed, plus a sign of life.
+    const text = JSON.stringify(message);
+    if (now !== true && text === sent && Date.now() - sentAt < 1500) return;
+    sent = text;
+    sentAt = Date.now();
+    send(message);
   }
 
   function connect() {
@@ -69,9 +80,10 @@
     const url = relay.replace(/^http/, "ws") + "/room/" + code + "?role=" + role + (role === "host" ? "&key=" + key : "");
     const ws = new WebSocket(url);
     socket = ws;
+    heard = Date.now();
     ws.onopen = () => {
       if (socket !== ws) return;
-      if (role === "host") { tries = 0; sendState(); }
+      if (role === "host") { tries = 0; sendState(true); }
       else send({ t: "hello", buddy: app.snapshot().buddy });
       draw();
     };
@@ -102,7 +114,7 @@
       leave(role === "host" ? "Couldn't reach Brush together. You can still brush here." : "Couldn't find the main phone. You can still brush here.");
       return;
     }
-    retry = setTimeout(connect, RETRY);
+    retry = setTimeout(connect, RETRY + random() * 1000); // phones shouldn't all retry at once
     draw();
   }
 
@@ -113,7 +125,8 @@
       else again();
       return;
     }
-    if (reason === 4003) { leave("That brush is full. Four friends can join one phone."); return; }
+    // A phone that was here before may be waiting for its own old place to free up.
+    if (reason === 4003 && !joined) { leave("That brush is full. Four friends can join one phone."); return; }
     if (!joined) {
       leave(reason === 4004 ? "No phone is showing those pictures. Check them and try again." : "Couldn't connect. Check the internet and try again.");
       return;
@@ -124,7 +137,7 @@
 
   // Main phone: who has joined.
   function fromGuest(message) {
-    if (message.t === "joined") { sendState(); return; }
+    if (message.t === "joined") { sendState(true); return; }
     if (message.t === "left") {
       if (guests.delete(message.from)) showFriends();
       return;
@@ -203,7 +216,7 @@
     }
     send({ t: "hello", buddy: app.snapshot().buddy });
     if (slept) heard = now;
-    else if (linked && now - heard > SILENT) {
+    else if (socket && now - heard > SILENT) {
       drop();
       lost();
       again();
@@ -287,15 +300,13 @@
     for (let i = 0; i < 28; i++) {
       const drop = document.createElement("span");
       drop.textContent = emoji[i % emoji.length];
-      drop.style.left = (i * 37 % 100) + "%";
-      drop.style.animationDelay = (i % 9) * 0.12 + "s";
       rain.append(drop);
     }
     document.body.append(rain);
     setTimeout(() => rain.remove(), 3600);
   }
 
-  document.addEventListener("bb:render", sendState);
+  document.addEventListener("bb:render", () => sendState());
   document.addEventListener("bb:reset", () => { $("together-cheer").hidden = true; });
   document.addEventListener("bb:finish", event => {
     const s = event.detail;

@@ -240,7 +240,7 @@
 
   // Brushing together (together.js): a joined phone mirrors the main phone's timer.
   let following = false;
-  let followed = null; // { session, plan, seen } for the main phone's brush being mirrored
+  let followed = null; // the main phone's brush being mirrored, and how much of it happened here
   let ownStages = null; // this phone's own stage plan while it borrows the main phone's
   let quiet = false; // only the main phone plays music
 
@@ -820,6 +820,10 @@
   function restoreOwnPlan() {
     if (following) return;
     followed = null;
+    giveBackPlan();
+  }
+
+  function giveBackPlan() {
     if (quiet) {
       quiet = false;
       renderMusicButton();
@@ -989,15 +993,18 @@
   const STAGE_DEFAULTS = Object.fromEntries(DEFAULT_STAGES.map(s => [s.id, s]));
 
   function follow(host) {
+    const wasFollowing = following;
     following = true;
     quiet = true;
     renderMusicButton();
     stopClock();
     if (motionOn) stopCamera(true);
     const plan = JSON.stringify(host.stages);
-    const fresh = followed?.session !== host.session;
+    const now = performance.now();
+    // A main phone that runs a finished brush again gets a new one here too.
+    const fresh = followed?.session !== host.session || (followed.over && host.phase !== "done");
     if (fresh) {
-      followed = { session: host.session, plan: "", seen: 0, last: host.elapsed };
+      followed = { session: host.session, plan: "", seen: 0, real: 0, last: host.elapsed, at: now };
       sessionId = crypto.randomUUID();
       sessionElapsed = 0;
       phase = "ready";
@@ -1014,15 +1021,28 @@
       stageIndex = 0;
       renderStages();
     }
+    followed.over = host.phase === "done";
     // A finished brush stays finished, even if this phone finished it on its own.
     if (phase === "done") {
       render();
       return;
     }
-    // Only time actually mirrored while brushing counts towards this phone's reward.
-    const step = host.elapsed - followed.last;
-    if (step > 0 && step <= 8) followed.seen += step;
+    // Only time actually brushed on this phone counts towards its reward, so a main
+    // phone can't claim more seconds than have passed here.
+    const passed = (now - followed.at) / 1000;
+    if (!wasFollowing && !fresh) {
+      // Back after losing the main phone: count what this phone's own timer ran meanwhile.
+      const alone = Math.min(Math.max(0, sessionElapsed - followed.last), passed);
+      followed.seen += alone;
+      followed.real += alone;
+    } else if (followed.brushing) {
+      const step = host.elapsed - followed.last;
+      if (step > 0 && step <= 8) followed.seen += step;
+      followed.real += passed;
+    }
+    followed.brushing = host.phase === "running" || host.phase === "break";
     followed.last = host.elapsed;
+    followed.at = now;
 
     const newStage = host.stage !== stageIndex || phase === "ready";
     settings.stages.forEach((s, i) => { stageProgress[s.id] = host.left[i]; });
@@ -1032,7 +1052,9 @@
     sessionElapsed = host.elapsed;
     pausedFrom = host.pausedFrom;
     if (host.phase === "done") {
-      if (followed.seen >= total() / 2) {
+      const needed = total() / 2;
+      // A second or two of slack covers messages arriving unevenly.
+      if (followed.seen >= needed && followed.real >= Math.max(4, needed - 2)) {
         finish();
       } else {
         phase = "done";
@@ -1044,8 +1066,9 @@
     }
     const next = host.phase.startsWith("motion") ? "paused" : host.phase;
     const speak = next === "running" && (newStage || phase !== "running");
+    const waiting = next === "ready" && (fresh || phase !== "ready");
     phase = next;
-    if (phase === "ready") say("You're in! Waiting for the main phone to start.");
+    if (waiting) say("You're in! Waiting for the main phone to start.");
     if (speak) speakStage();
     render();
   }
@@ -1062,6 +1085,13 @@
     } else if (phase === "ready" || (phase === "done" && !sessionElapsed)) {
       reset();
     } else {
+      if (phase === "done") {
+        // Settings and music come back now; followed stays, so rejoining doesn't replay it.
+        giveBackPlan();
+        if (followed) followed.plan = "";
+        stageIndex = Math.min(stageIndex, settings.stages.length - 1);
+        stageLeft = 0;
+      }
       render();
     }
   }
@@ -1671,7 +1701,8 @@
     save();
     applyTheme();
     // A new buddy after a finished brush means the next brush, ready to start.
-    if (changed && phase === "done") reset();
+    // A joined phone waits for the main phone to start it.
+    if (changed && phase === "done" && !following) reset();
     else render();
   });
   document.addEventListener("bb:greet", animalSound);
