@@ -123,7 +123,7 @@ Tap any sticker in the Field Journal, or a treasure under a buddy, to open its c
 
 ## Buddy discoveries
 
-The **Buddies** button in the top bar opens the buddy menu, one picture-first screen. Friends come first as big faces (today's visitor, marked ☀️, then recent picks), each with paws for trips toward their home route and the treasures they kept. Below, buddies still to meet are shadows with a picture clue and a progress bar; a tap says the clue in words. The button waits while brushing. `tests/buddy-menu-browser.cjs` covers it.
+The **Buddies** button in the top bar opens the buddy menu, a picture-first sheet. It opens small: friends as big faces (today's visitor, marked ☀️, then recent picks), with a few shadows peeking from the bottom. Tapping or swiping that handle up expands it: friends gain paws for trips toward their home route and the treasures they kept, and buddies still to meet appear as shadows with a picture clue and a progress bar; a tap says the clue in words. The button waits while brushing. `tests/buddy-menu-browser.cjs` covers it.
 
 The Journal’s Buddies tab is available in both modes. A completed brush in either mode counts toward milestones, starting at 1, 5, 15, and 30. Other goals use visits, homes, and stickers. Finding certain stickers opens a short story about meeting the new buddy. A few trail friends only appear with a particular buddy, at a certain point in the walk, or under special conditions. Tap the animal in the scene to say hello. Camera Assist and other controls hide a few more discoveries.
 

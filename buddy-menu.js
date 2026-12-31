@@ -1,4 +1,4 @@
-/* One button on the first screen opens the buddies menu: friends on top, shadows of the rest below. */
+/* One button on the first screen opens the buddies menu: friends' faces, pulled up to see the rest. */
 (() => {
   "use strict";
 
@@ -15,6 +15,7 @@
 
   const faces = $("buddy-faces");
   const shadows = $("buddy-shadows");
+  const more = $("buddy-more");
   const recentKey = () => "brushBuddiesRecentV1" + (window.BB_PROFILE_SCOPE ? ":" + window.BB_PROFILE_SCOPE : "");
 
   function readRecent() {
@@ -130,13 +131,51 @@
       .sort((a, b) => near(b) - near(a));
     shadows.replaceChildren(...locked.map(id => shadowTile(id, factFor(id).clue)));
 
+    // A few shadows peek from the bottom edge: what pulling up will show.
+    $("buddy-peek").replaceChildren(...locked.slice(0, 5).map(id => picture(buddies.art(id), 40)));
+
     $("buddy-count").textContent = available.length + "/" + buddies.catalog.length;
     $("buddy-count-fill").style.inlineSize = (100 * available.length / buddies.catalog.length) + "%";
   }
 
+  // Small shows faces only; pulled up adds trips, treasures and the buddies still to meet.
+  function setExpanded(expanded) {
+    dialog.classList.toggle("expanded", expanded);
+    more.setAttribute("aria-expanded", String(expanded));
+    more.setAttribute("aria-label", expanded ? "Show less" : "Show more");
+    if (!expanded) dialog.scrollTop = 0;
+  }
+
+  // Tap the handle, or swipe it up or down.
+  let dragFrom = null;
+  let swiped = false;
+  more.addEventListener("pointerdown", event => {
+    dragFrom = event.clientY;
+    swiped = false;
+    // Keeps the swipe even when the finger or mouse leaves the handle.
+    more.setPointerCapture(event.pointerId);
+  });
+  more.addEventListener("pointerup", event => {
+    const moved = dragFrom === null ? 0 : event.clientY - dragFrom;
+    dragFrom = null;
+    if (Math.abs(moved) < 24) return;
+    swiped = true;
+    setExpanded(moved < 0);
+  });
+  more.addEventListener("click", event => {
+    // event.detail is 0 for keyboard clicks, which are never the end of a swipe.
+    if (swiped && event.detail) {
+      swiped = false;
+      return;
+    }
+    setExpanded(!dialog.classList.contains("expanded"));
+  });
+
   button.addEventListener("click", () => {
     buddies.load();
     render();
+    // Always opens small, so a child sees the same thing every time.
+    setExpanded(false);
     dialog.showModal();
     dialog.scrollTop = 0;
   });

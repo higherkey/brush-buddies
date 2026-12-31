@@ -55,6 +55,22 @@ test('one button opens a picture-first buddy menu', async () => {
     assert.match(await page.getAttribute('#buddy-menu-face', 'src'), /bunny/);
 
     await open.tap();
+    const more = page.locator('#buddy-more');
+    assert.ok(await page.locator('#buddy-shadows').isHidden(), 'opens small');
+    assert.ok(await page.locator('.buddy-paws').first().isHidden(), 'faces only when small');
+    const small = (await menu.boundingBox()).height;
+    await more.tap();
+    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    assert.ok((await menu.boundingBox()).height > small, 'the sheet grows');
+    assert.ok(await page.locator('.buddy-paws').first().isVisible());
+    await more.tap();
+    assert.ok(await page.locator('#buddy-shadows').isHidden(), 'the same handle shrinks it');
+    const handle = await more.boundingBox();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y - 60);
+    await page.mouse.up();
+    assert.equal(await more.getAttribute('aria-expanded'), 'true', 'a swipe up expands');
     const total = await page.evaluate(() => BB_BUDDIES.catalog.length);
     const shadow = page.locator('.buddy-shadow[data-buddy="elephant"]');
     assert.equal((await faces()).length + await page.locator('.buddy-shadow').count(), total, 'every buddy is a face or a shadow');
