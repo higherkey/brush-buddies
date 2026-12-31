@@ -16,7 +16,7 @@ Percy fluffed his feathers proudly. He liked being admired.
 
 Percy was proud, theatrical and generous. He had grown up performing little dances at rainy jungle gatherings, and he loved being on stage. He loved the applause most of all.
 
-After the Tumble Storm, the jungle animals were feeling sad. Percy had an idea.
+The Tumble Storm had left the jungle animals feeling sad. Percy had an idea.
 
 “A show!” he announced. “A grand show, in the **Shaded Clearing**! And not just me. Everyone gets a turn. A show where every animal shines!”
 
@@ -46,13 +46,13 @@ He climbed up into the **Tall Canopy** and hid among the leaves.
 
 From up there, he could see the whole jungle. He could see the monkeys juggling, the frogs singing and the beetles marching. Nobody was clapping for them either. They were too busy practicing. But they kept going anyway, because they were enjoying it.
 
-The next morning, Percy went down to the **Rain Pool** to drink. As the sun came up, it shone through the mist over the water, and a **Little Rainbow** appeared, glowing in the air.
+The next morning, Percy went down to the **Rain Pool** to drink. As the sun came up, it shone through the mist over the water, and a **Little Rainbow** curved through the air, glowing.
 
 Nobody was there to see it except Percy.
 
 The rainbow didn't need anyone to clap. It just shone, because that was what rainbows did.
 
-Percy looked at it for a long time.
+Percy turned it this way and that.
 
 “I've been dancing for the clapping,” he said softly. “Not for the dancing.”
 
@@ -62,7 +62,7 @@ Percy came back to the Shaded Clearing. He watched the monkeys juggle, and he cl
 
 At the very end, it was his turn.
 
-He stepped into the middle. He took a deep breath. And he danced.
+He stepped into the middle. He puffed out his chest. And he danced.
 
 He didn't think about whether anyone was clapping. He just danced because he loved it. He spread his tail like a rainbow. He spun and strutted and shimmered, and he had the best time he had ever had.
 

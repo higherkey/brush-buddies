@@ -10,7 +10,7 @@ At the very top of the world, where the Brightwater begins, there is a place cal
 
 Star looked after the rainbow. Every morning, she checked the ribbon that held it up. Every evening, she watched it shine over the whole world, from the mountains all the way to the sea.
 
-Then the Tumble Storm came. It tore the ribbon loose and blew it away, and the rainbow broke.
+Then the Tumble Storm swept in. It tore the ribbon loose and blew it away, and the rainbow broke.
 
 Ever since, Star had been trying to fix it.
 
@@ -52,7 +52,7 @@ Star stared at the ribbon. It shone red, orange, yellow, green, blue, indigo and
 
 “Friends,” said Bubbles simply. “Every time friends helped each other, it got a little brighter. Koko told the story, Ellie carried us, Gemma found the way, Holly made a raft, Kiki found the mending kit...”
 
-“And everybody else,” said Scout, “all the way up the river.”
+“And everybody else,” said Scout, “up and up the river.”
 
 Star looked at the ribbon. Then she looked at the faded place where her spectacular rainbow had been.
 
@@ -74,7 +74,7 @@ The evening rain kept falling. And the rainbow stayed.
 
 “Wheee!” cried the crab, and slid all the way down the rainbow, back to the sea.
 
-That night, the friends brushed their teeth beside the very first trickle of the Brightwater. Above them, a new constellation twinkled. It was shaped like a long, curling ribbon.
+Before bed, the friends brushed their teeth beside the very first trickle of the Brightwater. Above them, a new constellation twinkled. It was shaped like a long, curling ribbon.
 
 “Thank you,” said Star. “For carrying it home.”
 

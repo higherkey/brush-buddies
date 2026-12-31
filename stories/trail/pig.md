@@ -24,7 +24,7 @@ And the harvest festival was coming.
 
 She started at the **Clover Patch**, scooping up the smoothest mud. She carried it along the **Grassy Trail** to the festival field, splosh, splosh, splosh. She worked all day, squishing and shaping and smoothing.
 
-That evening, while she rested, she found something glittering in the grass by the **Flower Bed**: a tiny golden **Twinkly Star**, glowing softly. The storm must have blown it down from the sky.
+That evening, while she rested, she found something glittering in the grass by the **Flower Bed**: a tiny golden **Twinkly Star**, glowing softly. Perhaps it had tumbled out of the clouds during the storm.
 
 “Perfect,” whispered Poppy. “That's what my sculpture will be.”
 

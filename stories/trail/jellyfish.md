@@ -32,7 +32,7 @@ But Jules found it hard to say what they needed. The words got stuck. So instead
 
 They drifted past the **Coral Reef**. They drifted through the **Seaweed Garden**. Every time they passed the dark part of the reef, they felt worse.
 
-At the **Sandy Seabed**, Jules settled down beside a shell. It was a **Shiny Shell**, swirly and pink, blown into the sea by the storm. Something about it caught their eye.
+At the **Sandy Seabed**, Jules settled down beside a shell. It was a **Shiny Shell**, spotted like a speckled egg, tumbling along the seabed. Something about it caught their eye.
 
 A tiny hermit crab peeked out of it.
 
@@ -60,7 +60,7 @@ Soon, there was a whole group of friends ready to swim with Jules. They set off 
 
 It was a long way. But Jules didn't feel alone. Delphi swam beside them, slowly for once. The fish swam above. The hermit crab rode on Delphi's back, carrying the Shiny Shell.
 
-When they reached the dark reef, Jules took a deep breath and glowed. Brighter than ever before. Pale blue and pink and silver, lighting up the gloomy coral.
+When they reached the dark reef, Jules squeezed her eyes shut and glowed. Brighter than ever before. Pale blue and pink and silver, lighting up the gloomy coral.
 
 The little fish came out from their hiding places. They swam into the light, blinking and amazed.
 

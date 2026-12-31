@@ -119,3 +119,32 @@ test('every written story exists, reads offline and names its buddy and route in
     }
   }
 });
+
+// Stories are read back to back, so a line that turns up in story after story starts to sound canned.
+test('stories never reuse the same sentence or keep repeating a phrase', () => {
+  const ordinary = new Set(['right in the middle of the', 'on the other side of the']);
+  // The quest's tag notes are meant to be read again, word for word.
+  const quoted = ['the river knows the way', 'please help me home', "i'm still waiting"];
+  const words = text => text.toLowerCase().replace(/[‘’]/g, "'").match(/[a-z']+/g) || [];
+  const phrases = new Map();
+  const sentences = new Map();
+  const add = (map, key, file) => { if (!map.has(key)) map.set(key, new Set()); map.get(key).add(file); };
+  const files = new Set();
+  for (const animal of buddies.catalog)
+    for (const chapter of stories.chaptersFor(animal.id))
+      if (chapter.path && !files.has(chapter.path)) {
+        files.add(chapter.path);
+        const text = textOf(chapter);
+        const all = words(text);
+        for (let i = 0; i + 6 <= all.length; i++) add(phrases, all.slice(i, i + 6).join(' '), chapter.path);
+        for (const sentence of text.split(/(?<=[.!?])[”"*]*\s+/)) {
+          const key = words(sentence).join(' ');
+          if (key.split(' ').length >= 5 && !quoted.some(line => key.includes(line))) add(sentences, key, chapter.path);
+        }
+      }
+  assert.equal(files.size, 80);
+  const repeated = [...sentences].filter(([, where]) => where.size > 1).map(([line, where]) => line + ' (' + [...where].join(', ') + ')');
+  assert.deepEqual(repeated, [], 'sentences used in more than one story');
+  const common = [...phrases].filter(([phrase, where]) => where.size > 2 && !ordinary.has(phrase)).map(([phrase, where]) => phrase + ' (' + [...where].join(', ') + ')');
+  assert.deepEqual(common, [], 'phrases used in three or more stories');
+});

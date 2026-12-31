@@ -16,7 +16,7 @@ That was exactly why he hardly ever sang anymore.
 
 One morning, a little crab came scuttling across the **Coral Reef**, clicking with excitement.
 
-“Wally! Wally! Have you heard?” It was the very same crab that Bubbles had helped, back at the start of everything. “A bunny saved me after the storm! And she and her friends are carrying the rainbow's ribbon all the way up the river, to Rainbow Run!”
+“Wally! Wally! Have you heard?” It was the very same crab that Bubbles had helped, back at the start of everything. “A bunny saved me after the storm! And she and her friends are carrying the rainbow's ribbon upstream, to Rainbow Run!”
 
 Wally's huge eyes widened. “The rainbow's ribbon?”
 
@@ -37,17 +37,17 @@ Wally's heart sank. “I'm sorry,” he said. “My voice is too big. It would f
 
 “I don't think it would,” said the little fish. “I think it would be wonderful.”
 
-Wally looked down at the **Sandy Seabed**. Something was glinting in the sand, half buried. He blew a gentle bubble, and the sand swirled away. It was a tiny golden star.
+Wally looked down at the **Sandy Seabed**. Something was glinting in the sand, half buried. He blew a gentle bubble, and the sand swirled away. It was a star, small and gold and humming with light.
 
 A **Twinkly Star**, blown all the way down the river by the storm. It had come so far, and it was still shining.
 
-Wally thought about the bunny who had stopped for a crab. He thought about the friends walking all the way up the river, carrying a ribbon that wasn't theirs, just because someone needed help.
+Wally thought about the bunny who had stopped for a crab. He thought about the friends walking the whole length of the river, carrying a ribbon that wasn't theirs, just because someone needed help.
 
 If they could be brave, maybe he could too.
 
 “All right,” he told the little fish. “I'll try. I'll start very, very softly.”
 
-He swam out to the **Open Water**, where there was plenty of room. He took a deep breath. And he sang.
+He swam out to the **Open Water**, where there was plenty of room. He filled his great lungs. And he sang.
 
 At first, it was just a hum, low and gentle. The little fish swam closer. The crab clicked along in time. Then a few more fish came. Then a turtle. Then a whole school of silver sardines.
 

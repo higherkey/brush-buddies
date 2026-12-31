@@ -8,7 +8,7 @@
 
 Luna the Leopard had been watching the travelers.
 
-She had seen fourteen different friends go by on their adventures. She had watched them from her favorite branch, high in an acacia tree, quiet and hidden. A cat, a bunny, a bear, a puppy and so many more, all walking past with their stories and their snacks and their laughter.
+She had seen fourteen different friends go by on their adventures. She had watched them from her favorite branch, high in an acacia tree, quiet and hidden. Animals of every shape and size, all walking past with their stories and their snacks and their laughter.
 
 Luna liked watching. She was quiet and agile and observant. She had learned to find her way by the shadows of distant trees, and she knew the savanna better than anyone.
 
@@ -38,7 +38,7 @@ Then something clicked beside her on the branch.
 
 Luna jumped. A small orange crab was clinging to the bark, looking very surprised to be up a tree.
 
-“Hello,” said the crab. “I'm a **Friendly Crab**. The storm blew me here, and I climbed up to see where I was. I'm a long way from the sea, aren't I?”
+“Hello,” said the crab. “I'm a **Friendly Crab**. The wind whisked me off my rock, and I climbed up to see where I'd landed. The sea isn't anywhere near here, is it?”
 
 “Very,” said Luna.
 

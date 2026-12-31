@@ -28,7 +28,7 @@ She peeked behind a boulder. Sitting there, looking very confused, was a crab.
 
 “A crab!” said Gilly. “On a mountain!”
 
-“I know,” said the crab gloomily. “It's not where I'd choose to be. The storm blew me here from the beach. I'm a **Friendly Crab**, normally. Today I'm a lost one.”
+“I know,” said the crab gloomily. “It's not where I'd choose to be. One big gust, and whoosh, up the mountain I went. I'm a **Friendly Crab**, normally. Today I'm a lost one.”
 
 “We'll help you get home,” said Gilly at once. “The **Mountain Stream** flows all the way down to the sea. If you ride it, you'll get there. But first, we're going to the top!”
 

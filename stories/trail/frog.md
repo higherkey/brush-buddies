@@ -74,7 +74,7 @@ Everyone gasped.
 
 “A moon rainbow,” whispered the dragonfly. “For your concert.”
 
-Freddie looked at it for a long time.
+Freddie couldn't stop staring at it.
 
 “I always thought my voice was too small,” he said.
 

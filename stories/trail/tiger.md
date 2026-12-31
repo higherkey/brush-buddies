@@ -36,7 +36,7 @@ She grabbed a vine in her teeth, ran, leaped and soared out over the gorge. She 
 
 Nobody moved.
 
-Tilly bounced back over. She heard about the ribbon, and the rainbow, and the long road up the river. Her eyes shone.
+Tilly bounced back over. She heard the whole tale: the ribbon, the missing colors, the rainbow waiting at the top of the river. Her eyes shone.
 
 “I'll take it across for you,” she said. “I'm the fastest crosser in the whole jungle. Watch me!”
 
@@ -72,7 +72,7 @@ Tilly crept along the wet rocks behind the falls, slowly and carefully, and came
 
 “A **Twinkly Star**!” said Benny. “There's one just like it in my cave!”
 
-Tobee held out the ribbon. Tilly touched it with one careful paw.
+Tobee held the ribbon out, a little shyly. Tilly touched it with one careful paw.
 
 It glowed red, orange and a long, bright stripe of yellow, as warm as sunshine through the leaves.
 

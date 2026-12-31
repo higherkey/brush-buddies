@@ -14,7 +14,7 @@ They were so close.
 
 Then the second storm came.
 
-It wasn't as big as the Tumble Storm. But it rained hard all night, and by morning, the **Leafy Trail** had turned into a river of mud. Trees had toppled across the path. Rocks had slid down from above. The way up was gone.
+It was smaller than the Tumble Storm, but still fierce. But it rained hard all night, and by morning, the **Leafy Trail** had turned into a river of mud. Trees had toppled across the path. Rocks had slid down from above. The way up was gone.
 
 The friends stood at the edge of the mess, looking at it. Nobody said anything.
 
@@ -52,7 +52,7 @@ So they did it together.
 
 Benny and Gus lifted the big logs. Honey and Lola carried rocks. Scout dug channels to drain the mud. Bubbles and the hare planted ferns along the edges so the soil wouldn't slide again. Tobee made a plan, and everyone followed it, and when the plan didn't work, they made a new one.
 
-At the **Rain Pool**, they stopped to wash the mud off. Gus noticed something sparkling at the bottom of the water. He reached in and brought out a tiny golden star.
+At the **Rain Pool**, they stopped to wash the mud off. Gus noticed something sparkling at the bottom of the water. He reached in and came up holding a star no bigger than a grape.
 
 “A **Twinkly Star**,” said Benny. “The last one, I think. I've seen four now.”
 
@@ -60,7 +60,7 @@ By evening, the path was finished. It wound up through the cloud forest, smooth 
 
 Rainbow Run.
 
-Tobee held out the ribbon. Gus touched it with his big, gentle hand.
+Tobee draped the ribbon over her arm and offered it. Gus touched it with his big, gentle hand.
 
 The ribbon glowed. Red, orange, yellow, green, blue, indigo, and now, at the very end, a soft, deep violet appeared, like the very last light of evening.
 

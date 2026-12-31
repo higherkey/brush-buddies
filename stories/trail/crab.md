@@ -24,7 +24,7 @@ After the storm, the beach was a mess. Lots of small sea creatures had lost thei
 
 She set off along the **Tidepool Trail**, sideways, as fast as she could go.
 
-There was only one problem. Coral didn't like asking for directions. Not ever. She always knew where she was going. Or at least, she always said she did.
+Just one thing stood in the way. Coral didn't like asking for directions. Not ever. She always knew where she was going. Or at least, she always said she did.
 
 The storm had changed the beach. Sand had shifted. Rocks had moved. Coral scuttled past the **Tide Pool**, sure that **Shell Beach** was just around the corner.
 

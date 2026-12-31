@@ -18,7 +18,7 @@ Saffron was small, the smallest guide on the whole reef. But she was fearless an
 
 “Small friends can lead big adventures!” she always said. She wanted everyone to know it.
 
-After the Tumble Storm, lots of newcomers arrived at the reef. A family of clownfish. Two baby turtles. A worried little seahorse. They all needed someone to show them the way to the calm, safe waters on the other side of the reef.
+Since the Tumble Storm, the reef had filled up with newcomers. A family of clownfish. Two baby turtles. A worried little seahorse. They all needed someone to show them the way to the calm, safe waters on the other side of the reef.
 
 “Follow me!” said Saffron. “I'm the best guide there is!”
 
@@ -56,7 +56,7 @@ So they did.
 
 It took much longer. But the passages were wide and calm, and nobody got scratched or spun around. Saffron went first, slowly, and kept looking back to make sure everyone was there.
 
-Halfway along, something twinkled in a nook of the coral. Saffron swam closer. It was a tiny golden star, glowing softly in the dark water.
+Halfway along, something twinkled in a nook of the coral. Saffron swam closer. It was a little gold star, shining like a lantern in the dark water.
 
 “A **Twinkly Star**!” said the seahorse. “Did it fall from the sky?”
 

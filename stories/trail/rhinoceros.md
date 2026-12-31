@@ -14,7 +14,7 @@ It was the biggest thornbush any of them had ever seen. It stretched right acros
 
 “Ouch,” said Scout, who had already tried to squeeze through.
 
-“The storm must have blown it all together,” said Tobee. “There's no way around.”
+“The wind piled it all up,” said Tobee. “There's no way around.”
 
 Then the ground shook. Thump. Thump. Thump.
 
@@ -66,7 +66,7 @@ Rocky looked at the little rainbow, and then at the tiny garden he had saved.
 
 They walked through Rocky's winding path and up to the **Sunny Plain** beyond. From there, they could see the desert stretching out ahead, and far beyond it, the mountains.
 
-Tobee held out the ribbon. Rocky touched it with the very tip of his horn, gently, the way he'd moved the thorns.
+Tobee brought the ribbon forward. Rocky touched it with the very tip of his horn, gently, the way he'd moved the thorns.
 
 The ribbon glowed. The new green stripe grew wider and brighter, like grass after rain.
 

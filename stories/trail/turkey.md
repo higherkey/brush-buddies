@@ -58,13 +58,13 @@ Gobbles looked around. The rabbit was already picking up the roots. The mouse wa
 
 “Let us help,” said the badger.
 
-Gobbles took a deep breath.
+Gobbles fluffed up his feathers.
 
-“All right,” he said. “Rabbit, you chop the roots. Badger, you stir the soup, slowly, like this. Mouse, you set the table. Squirrel, can you mind the crumble?”
+“Here's the plan,” he said. “Rabbit, you chop the roots. Badger, you stir the soup, slowly, like this. Mouse, you set the table. Squirrel, can you mind the crumble?”
 
 Everyone got to work. And with everyone helping, everything happened at once. The soup bubbled. The roots roasted. The crumble turned golden.
 
-While Gobbles was setting out the bowls, he found something in the bottom of the berry basket. A **Shiny Shell**, pink and swirly, glinting in the evening light. The storm must have carried it all the way from the sea.
+While Gobbles was setting out the bowls, he found something in the bottom of the berry basket. A **Shiny Shell**, glinting in the evening light. How a seashell ended up in a berry basket, nobody could say.
 
 “A decoration for the table,” said the mouse, delighted. She put it right in the middle.
 

@@ -12,7 +12,7 @@ Koko had tucked a minty leaf into the picnic basket, and Pippa had brought bambo
 
 Pippa was clever with her paws. She had learned to weave useful things from fallen bamboo: baskets, mats, little roofs and fans. She was playful and soft-spoken, and she loved making things that helped.
 
-After the Tumble Storm, lots of travelers came along Bamboo Brook. Animals who had been blown off course, animals looking for lost things and animals on long journeys up the river. They walked and walked, and they were tired, and there was nowhere to rest.
+When the Tumble Storm had passed, all sorts of travelers came along Bamboo Brook. Animals the wind had tossed off their paths, animals looking for lost things and animals on long journeys up the river. They walked and walked, and they were tired, and there was nowhere to rest.
 
 Pippa had an idea.
 
@@ -36,7 +36,7 @@ Pippa peeked out from behind the bamboo. Her rest stop wasn't finished. The roof
 
 But the little hedgehog needed somewhere to rest. Right now.
 
-Pippa took a deep breath and stepped out.
+Pippa gathered her nerve and stepped out.
 
 “I've been making something,” she said shyly. “It's not finished. It's a bit wobbly. But... would you like to rest in it?”
 
@@ -56,9 +56,9 @@ Pippa blinked. She had never let anyone help with her ideas before.
 
 So the father hedgehog fixed the bench. The mother hedgehog patched the hole in the roof with leaves. And the next travelers who came along, a pair of rabbits, helped weave a second mat.
 
-Every traveler who stopped added something. By the end of the week, the rest stop was finished. It was bigger and better than anything Pippa could have made alone.
+Every traveler who stopped added something. Before the week was out, the rest stop was ready. It was bigger and better than anything Pippa could have made alone.
 
-At the **Snack Rock** next to it, Pippa set out bamboo shoots and berries for anyone who was hungry. And she found something there that the storm had left behind: a **Shiny Shell**, pink and swirly.
+At the **Snack Rock** next to it, Pippa set out bamboo shoots and berries for anyone who was hungry. And she found something there that the storm had left behind: a **Shiny Shell**, as smooth as a pebble and pink as a petal.
 
 She hung it from the roof of the rest stop on a piece of string, where it turned and sparkled in the sunlight.
 

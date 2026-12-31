@@ -80,7 +80,7 @@ The wind caught them. They danced and twirled and drifted up toward the peaks, s
 
 “Goodbye,” said Bubbles softly. “Safe home.”
 
-Tobee held out the ribbon. Lola touched it with her soft nose.
+Tobee shook out the ribbon so all its colors showed. Lola touched it with her soft nose.
 
 All five colors glowed brighter than ever. And at the very end, faint as a shadow, something else shimmered. It was a deep, dark color, like the sky just after sunset.
 
