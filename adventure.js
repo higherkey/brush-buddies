@@ -9,6 +9,7 @@
   const STORIES = window.BB_STORYBOOK;
   const ACHIEVEMENTS = window.BB_ACHIEVEMENTS;
   const RARITY = window.BB_RARITY;
+  const FINDS = window.BB_FINDS;
   if (!DATA) return;
 
   const KEY = "brushBuddiesAdventureV1";
@@ -319,7 +320,7 @@
       const story = STORIES?.unlockedAt(s.buddy, visits + 1).find(chapter => chapter.destinationId === dest.id);
       if (!story || !dest.stickers.some(st => st.name === story.goal)) {
         // Any other trip offers three treasures and the child keeps one for this buddy.
-        const find = { creditId, buddy: s.buddy, scope: s.profileScope, destId: dest.id,
+        const find = { creditId, buddy: s.buddy, scope: s.profileScope, destId: dest.id, place: dest.name,
           offers: RARITY.offers(dest.stickers.map(st => stickerInfo.get(st.id) || st), store.stickers, rarityOf, stickerInfo.get(RARE.id)) };
         saveFind(s.profileScope, find);
         return { pick: find };
@@ -334,6 +335,7 @@
     const sticker = storySticker || (Math.random() < RARE_CHANCE ? RARE : missing.length ? missing[0] : pick(dest.stickers));
     keep(s.buddy, sticker.id, dest.id);
     persist(s.profileScope);
+    logFind(s.profileScope, creditId, s.buddy, sticker.id, dest.name, storySticker ? "story" : "found");
     saveReward(s.profileScope, creditId, s.buddy, sticker.id);
     return { sticker, count: store.stickers[sticker.id], newStory, buddyId: s.buddy, profileScope: s.profileScope };
   }
@@ -344,6 +346,11 @@
     kept[stickerId] = (kept[stickerId] || 0) + 1;
     store.sessions += 1;
     store.last = destId;
+  }
+
+  // Written before the reward is saved, so the account's later time never replaces ours.
+  function logFind(scope, creditId, buddy, stickerId, place, how) {
+    FINDS?.record(scope, creditId, { s: stickerId, b: buddy, t: Date.now(), p: place, h: how });
   }
 
   // The child's choice finishes the trip: the visit, the sticker and the synced event all land together.
@@ -358,6 +365,7 @@
       store = loadStore(find.scope);
       keep(find.buddy, sticker.id, find.destId);
       persist(find.scope);
+      logFind(find.scope, find.creditId, find.buddy, sticker.id, find.place || destinations.get(find.destId)?.name, "picked");
       const count = store.stickers[sticker.id];
       saveReward(find.scope, find.creditId, find.buddy, sticker.id);
       const unlocks = earnFromProgress(find.scope);
@@ -482,10 +490,15 @@
     const n = store.stickers[st.id] || 0;
     const rarity = rarityOf(st.id);
     li.className = "sticker rarity-" + rarity + (n ? " found" : "");
-    li.textContent = n ? st.emoji : "?";
     const tierName = RARITY ? RARITY.tier(rarity).name + " " : "";
-    li.setAttribute("aria-label", n ? tierName + st.name + (n > 1 ? ", found " + n + " times" : "") : tierName + "sticker, not found yet");
-    li.title = n ? st.name + " · " + RARITY?.tier(rarity).name : RARITY?.tier(rarity).name || "";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sticker-button";
+    button.textContent = n ? st.emoji : "?";
+    button.setAttribute("aria-label", n ? tierName + st.name + (n > 1 ? ", found " + n + " times" : "") : tierName + "sticker, not found yet");
+    button.setAttribute("aria-haspopup", "dialog");
+    button.addEventListener("click", () => showInfo(st.id));
+    li.appendChild(button);
     if (n > 1) {
       const badge = document.createElement("span");
       badge.className = "sticker-count";
@@ -494,6 +507,83 @@
       li.appendChild(badge);
     }
     return li;
+  }
+
+  // Tapping a collectible opens its card. Only what was recorded is shown; the rest says unknown.
+  const dateText = time => new Date(time).toLocaleString(undefined,
+    { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const buddyName = id => COLLECTION?.nickname(id) || "A buddy";
+  const nameList = names => names.length > 4 ? names.slice(0, 4).join(", ") + " and " + (names.length - 4) + " more" : names.join(", ");
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  // Buddies this child can brush with now whose current trail has the sticker.
+  function lookers(id) {
+    if (!COLLECTION || !STORIES) return [];
+    const visits = COLLECTION.load().visits, visitor = COLLECTION.daily();
+    return COLLECTION.catalog.filter(a => (a.id === visitor || COLLECTION.unlocked(a.id)) &&
+      STORIES.destinationFor(a.id, visits[a.id] || 0).stickers.some(st => st.id === id)).map(a => buddyName(a.id));
+  }
+
+  function historyItem(entry) {
+    const li = document.createElement("li");
+    const how = { picked: " picked it", story: " found it and unlocked a story", found: " found it" }[entry.h] || " collected it";
+    li.append(el("strong", buddyName(entry.b) + how + (entry.p ? " at " + entry.p : "")),
+      el("small", entry.saved ? "Saved to your account " + dateText(entry.t) + " · place and how unknown" : dateText(entry.t)));
+    return li;
+  }
+
+  function showInfo(id) {
+    const sticker = stickerInfo.get(id);
+    if (!sticker) return;
+    const scope = window.BB_PROFILE_SCOPE || "";
+    const info = FINDS ? FINDS.summarize(id, loadStore(scope), FINDS.load(scope))
+      : { count: loadStore(scope).stickers[id] || 0, finders: [], history: [], undated: 0, unknownFinder: 0, first: null };
+    const found = info.count > 0;
+    const pages = ALL.filter(d => d.stickers.some(st => st.id === id)).map(d => d.name);
+    const facts = [];
+    if (found) {
+      facts.push(["Times found", String(info.count)]);
+      const by = info.finders.map(f => buddyName(f.buddy) + (f.times > 1 ? " ×" + f.times : ""));
+      if (info.unknownFinder) by.push(info.finders.length ? "unknown ×" + info.unknownFinder : "Unknown");
+      facts.push(["Collected by", by.join(", ") || "Unknown"]);
+      const owner = window.BB_ACCOUNTS?.profileName?.();
+      if (owner) facts.push(["Collection", owner]);
+      facts.push(["First found", !info.first ? "Unknown"
+        : (info.first.saved ? "Saved " : "") + dateText(info.first.t)]);
+    }
+    facts.push(["Where to look", pages.length ? nameList(pages) : "Any adventure, with a bit of luck"]);
+    const names = pages.length ? lookers(id) : [];
+    if (names.length) facts.push(["Who can look", nameList(names)]);
+    const friend = found && ACHIEVEMENTS?.rules.find(rule => rule.sticker === id);
+    if (friend && COLLECTION?.unlocked(friend.id)) facts.push(["New friend", "It led you to " + buddyName(friend.id)]);
+
+    $("info-title").textContent = found ? sticker.name : "Not found yet";
+    $("info-emoji").textContent = found ? sticker.emoji : "?";
+    const rarity = rarityOf(id);
+    $("info-rarity").hidden = !RARITY;
+    $("info-rarity").className = "rarity-chip rarity-" + rarity;
+    $("info-rarity").textContent = RARITY ? RARITY.tier(rarity).name : "";
+    $("info-facts").replaceChildren(...facts.map(([label, value]) => {
+      const row = document.createElement("div");
+      row.append(el("dt", label), el("dd", value));
+      return row;
+    }));
+
+    const shown = info.history.slice(0, 5);
+    const items = shown.map(historyItem);
+    const older = info.history.length - shown.length;
+    if (older) items.push(el("li", "And " + older + " more before that"));
+    if (info.undated) items.push(el("li", info.undated + (info.undated === 1 ? " find" : " finds") + " with date, place and how unknown"));
+    $("info-history").replaceChildren(...items);
+    $("info-history-title").hidden = !items.length;
+    if (!$("info-dialog").open) $("info-dialog").showModal();
+    $("info-dialog").scrollTop = 0;
   }
 
   function journalPage(title, stickers) {
@@ -665,33 +755,47 @@
       hint.textContent = rule.secret ? "A secret. Keep exploring." : rule.hint + (rule.metric ? " " + Math.min(metrics[rule.metric], rule.goal) + "/" + rule.goal : "");
       text.append(hint);
     }
-    const kept = Object.entries(store.kept[a.id] || {}).filter(([id]) => stickerInfo.has(id))
-      .sort(([x], [y]) => RARITY ? RARITY.TIERS.findIndex(t => t.id === rarityOf(y)) - RARITY.TIERS.findIndex(t => t.id === rarityOf(x)) : 0);
-    if (kept.length) {
-      const row = document.createElement("span");
-      row.className = "buddy-keepsakes";
-      row.setAttribute("aria-label", a.name.split(" ")[0] + " kept " + kept.map(([id, n]) => stickerInfo.get(id).name + (n > 1 ? " ×" + n : "")).join(", "));
-      kept.slice(0, 6).forEach(([id]) => {
-        const item = document.createElement("i");
-        item.className = "rarity-" + rarityOf(id);
-        item.setAttribute("aria-hidden", "true");
-        item.textContent = stickerInfo.get(id).emoji;
-        row.append(item);
-      });
-      if (kept.length > 6) {
-        const more = document.createElement("small");
-        more.setAttribute("aria-hidden", "true");
-        more.textContent = "+" + (kept.length - 6);
-        row.append(more);
-      }
-      text.append(row);
-    }
     button.append(art, text);
     button.addEventListener("click", () => {
       $("journal-dialog").close();
       document.dispatchEvent(new CustomEvent("bb:choose", { detail: a.id }));
     });
-    return button;
+    const cell = document.createElement("div");
+    cell.className = "buddy-cell";
+    cell.append(button);
+    const row = keepsakeRow(a);
+    if (row) cell.append(row);
+    return cell;
+  }
+
+  function keepsakeRow(a) {
+    const kept = Object.entries(store.kept[a.id] || {}).filter(([id]) => stickerInfo.has(id))
+      .sort(([x], [y]) => RARITY ? RARITY.TIERS.findIndex(t => t.id === rarityOf(y)) - RARITY.TIERS.findIndex(t => t.id === rarityOf(x)) : 0);
+    if (!kept.length) return null;
+    const row = document.createElement("div");
+    row.className = "buddy-keepsakes";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", a.name.split(" ")[0] + "’s treasures");
+    const items = kept.map(([id, n]) => {
+      const item = el("button", stickerInfo.get(id).emoji, "rarity-" + rarityOf(id));
+      item.type = "button";
+      item.setAttribute("aria-label", stickerInfo.get(id).name + (n > 1 ? " ×" + n : ""));
+      item.setAttribute("aria-haspopup", "dialog");
+      item.addEventListener("click", () => showInfo(id));
+      return item;
+    });
+    row.append(...items.slice(0, 6));
+    if (items.length > 6) {
+      const more = el("button", "+" + (items.length - 6), "keepsake-more");
+      more.type = "button";
+      more.setAttribute("aria-label", "Show " + (items.length - 6) + " more treasures");
+      more.addEventListener("click", () => {
+        more.replaceWith(...items.slice(6));
+        items[6].focus();
+      });
+      row.append(more);
+    }
+    return row;
   }
 
   function renderBuddies() {
@@ -750,6 +854,8 @@
   document.addEventListener("bb:finish", onFinish);
   document.addEventListener("bb:progress-loaded", reconcileProgress);
   document.addEventListener("bb:progress-loaded", restorePick);
+  // Another profile's card must not stay on screen.
+  document.addEventListener("bb:progress-loaded", () => { if ($("info-dialog").open) $("info-dialog").close(); });
   document.addEventListener("bb:discovery-action", event => {
     discover(ACHIEVEMENTS?.forAction(event.detail), window.BB_PROFILE_SCOPE || "");
   });
@@ -808,7 +914,8 @@
     $("treasure-dialog").close();
     openJournal("stickers");
   });
-  ["journal-dialog", "treasure-dialog"].forEach(id => {
+  $("info-close").addEventListener("click", () => $("info-dialog").close());
+  ["journal-dialog", "treasure-dialog", "info-dialog"].forEach(id => {
     $(id).addEventListener("click", e => {
       if (e.target === $(id)) $(id).close();
     });

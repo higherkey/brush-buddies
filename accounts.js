@@ -83,11 +83,12 @@
           await locked(() => { if (current()) { remember(); localEvents = events.slice(); } });
           if (!current()) return false;
           if (localEvents.length) await api.data('brush_events', { on_conflict: 'profile_id,session_id' }, localEvents.map(event => ({ ...event, profile_id: selected.id })));
-          const remote = [];
+          const remote = [], stored = [];
           for (let offset = 0; offset < 20000; offset += 1000) {
-            const page = await api.data('brush_events', { select: 'session_id,buddy_id,sticker_id', profile_id: 'eq.' + selected.id, order: 'session_id.asc', limit: '1000', offset: String(offset) });
+            const page = await api.data('brush_events', { select: 'session_id,buddy_id,sticker_id,created_at', profile_id: 'eq.' + selected.id, order: 'session_id.asc', limit: '1000', offset: String(offset) });
             if (!current()) return false;
-            remote.push(...page);
+            stored.push(...page);
+            remote.push(...page.map(({ created_at, ...event }) => event));
             if (page.length < 1000) break;
             if (offset === 19000) throw new Error('Collection is too large to load here. Your saved collection is unchanged.');
           }
@@ -102,6 +103,7 @@
             remember();
             if (latest.revision >= profile.revision) profile = latest;
             apply(progress.materialize(profile.baseline, events));
+            window.BB_FINDS?.merge(window.BB_PROFILE_SCOPE, window.BB_FINDS.fromAccount(stored));
             document.dispatchEvent(new Event('bb:progress-loaded'));
             remember();
             const saved = new Set(remote.map(event => event.session_id));
@@ -196,7 +198,8 @@
       return makeCapture(original.scope);
     });
   }
-  window.BB_ACCOUNTS = { capture, edit };
+  const profileName = () => profile && window.BB_PROFILE_SCOPE ? profile.display_name : '';
+  window.BB_ACCOUNTS = { capture, edit, profileName };
   async function checkedSession() {
     const session = await api.auth('get-session');
     user = session?.user || null;
@@ -248,9 +251,11 @@
       const name = $('account-profile-name').value.trim();
       if (!name || name.length > 40) throw new Error('Use a nickname between 1 and 40 characters.');
       const baseline = $('account-import').checked ? snapshot() : { collection: { visits: {}, completed: [], credits: {} }, journal: { stickers: {}, sessions: 0, last: '' } };
+      const history = $('account-import').checked ? window.BB_FINDS?.load(window.BB_PROFILE_SCOPE) : null;
       const rows = await api.data('brush_profiles', {}, { display_name: name, baseline });
       await listProfiles();
       await choose(rows[0]);
+      if (history) window.BB_FINDS.merge(window.BB_PROFILE_SCOPE, history);
       $('account-profile-name').value = '';
       $('account-import').checked = false;
     });
