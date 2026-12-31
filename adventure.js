@@ -710,6 +710,35 @@
     $("journal-buddy-count").textContent = COLLECTION.available().length + "/" + COLLECTION.catalog.length;
   }
 
+  // Badges for brushing together. Secret ones stay hidden until found.
+  function togetherPage() {
+    const together = window.BB_TOGETHER_CORE;
+    const collection = COLLECTION.load();
+    const earned = together.BADGES.filter(badge => COLLECTION.hasBadge(badge.id, collection));
+    const page = document.createElement("section");
+    page.className = "journal-page together-page";
+    const h = document.createElement("h3");
+    h.textContent = "🤝 Brushing together · " + earned.length + "/" + together.BADGES.length;
+    const list = document.createElement("ul");
+    list.className = "together-badges";
+    list.append(...together.BADGES.map(badge => {
+      const found = earned.includes(badge);
+      const item = document.createElement("li");
+      item.className = "together-badge" + (found ? " found" : "");
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = found ? badge.emoji : "?";
+      const name = document.createElement("strong");
+      name.textContent = found || !badge.secret ? badge.name : "A secret";
+      const how = document.createElement("small");
+      how.textContent = found ? "Found" : badge.secret ? "Try different friends together." : badge.hint;
+      item.append(icon, name, how);
+      return item;
+    }));
+    page.append(h, list);
+    return page;
+  }
+
   function openJournal(tab) {
     store = loadStore();
     if (COLLECTION) COLLECTION.load();
@@ -718,6 +747,7 @@
     const pages = ALL.filter(d => !d.id.startsWith("home-") || d.id === "home-" + buddy || d.stickers.some(st => store.stickers[st.id]));
     const list = pages.map(d => journalPage(d.emoji + " " + d.name, d.stickers));
     if (store.stickers[RARE.id]) list.push(journalPage("✨ Lucky finds", [RARE]));
+    if (COLLECTION && window.BB_TOGETHER_CORE) list.unshift(togetherPage());
     $("journal-list").replaceChildren(...list);
     $("journal-tab-buddies").hidden = !COLLECTION;
     if (COLLECTION) renderBuddies();

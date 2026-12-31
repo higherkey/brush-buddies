@@ -238,6 +238,12 @@
   const video = $("motion-preview");
   const overlay = $("motion-overlay");
 
+  // Brushing together (together.js): a joined phone mirrors the main phone's timer.
+  let following = false;
+  let followed = null; // { session, plan, seen } for the main phone's brush being mirrored
+  let ownStages = null; // this phone's own stage plan while it borrows the main phone's
+  let quiet = false; // only the main phone plays music
+
   let hold = null;
   let dragging = false;
   let dragIndex = null;
@@ -311,7 +317,7 @@
 
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(settings));
+      localStorage.setItem(KEY, JSON.stringify(ownStages ? { ...settings, stages: ownStages } : settings));
     } catch {}
   }
 
@@ -338,6 +344,9 @@
       stageLeft,
       stageSeconds: settings.stages[stageIndex]?.seconds || 0,
       stageCount: settings.stages.length,
+      stages: settings.stages.map(s => ({ id: s.id, icon: s.icon, seconds: s.seconds })),
+      left: settings.stages.map((s, i) => i === stageIndex ? stageLeft : leftOf(i)),
+      breakLeft,
       stage: settings.stages[stageIndex] ? { ...settings.stages[stageIndex] } : null,
       sessionElapsed,
       buddy: selected,
@@ -428,9 +437,11 @@
   function renderMusicButton() {
     const b = $("music-toggle");
     if (!b) return;
-    b.setAttribute("aria-pressed", String(settings.musicOn));
-    b.textContent = settings.musicOn ? "♫ Music on" : "♫ Music off";
-    b.classList.toggle("enabled", settings.musicOn);
+    const on = settings.musicOn && !quiet;
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = following ? "♫ Music on the main phone" : on ? "♫ Music on" : "♫ Music off";
+    b.classList.toggle("enabled", on);
+    b.disabled = following;
   }
 
   /* Dynamic Chiptune Engine with Stage Awareness */
@@ -451,7 +462,7 @@
   }
 
   function shouldPlayMusic() {
-    return settings.musicOn && !stageIsSilent() && (phase === "running" || phase === "break");
+    return settings.musicOn && !quiet && !stageIsSilent() && (phase === "running" || phase === "break");
   }
 
   function stopMusic() {
@@ -559,7 +570,10 @@
   }
 
   function toggleMusic() {
-    settings.musicOn = !settings.musicOn;
+    if (following) return;
+    // A tap after losing the main phone turns this phone's music back on.
+    settings.musicOn = quiet ? true : !settings.musicOn;
+    quiet = false;
     save();
     renderMusicButton();
     syncMusic();
@@ -770,6 +784,7 @@
       b.classList.toggle("done", phase === "done" || (i !== stageIndex && stageProgress[settings.stages[i].id] === 0));
     });
 
+    $("settings-open").disabled = Boolean(ownStages);
     const done = phase === "done";
     $("start-button").hidden = !["ready", "done"].includes(phase);
     $("start-button").classList.toggle("again", done);
@@ -801,7 +816,23 @@
     clock = null;
   }
 
+  // Once a joined phone is on its own again, its next brush uses its own stages and music.
+  function restoreOwnPlan() {
+    if (following) return;
+    followed = null;
+    if (quiet) {
+      quiet = false;
+      renderMusicButton();
+    }
+    if (!ownStages) return;
+    settings.stages = ownStages;
+    ownStages = null;
+    renderStages();
+  }
+
   function reset() {
+    if (following) return; // the main phone is in charge
+    restoreOwnPlan();
     sessionId = crypto.randomUUID();
     stopClock();
     sessionElapsed = 0;
@@ -891,6 +922,10 @@
   }
 
   function start() {
+    if (following) {
+      say("The main phone is in charge of the timer. Brush along!");
+      return;
+    }
     if (phase === "done") reset();
     refreshDailyVisitor();
     if (motionOn && phase === "motion-wait" && motionArmed) {
@@ -933,7 +968,7 @@
   }
 
   function jump(i) {
-    if (i < 0 || i >= settings.stages.length) return;
+    if (following || i < 0 || i >= settings.stages.length) return;
     const was = phase === "running";
     stopClock();
     saveStageLeft();
@@ -949,6 +984,86 @@
       say("Jumped to " + settings.stages[i].name + (partial ? ". " + fmt(stageLeft) + " left to go." : "."));
     }
     render();
+  }
+
+  const STAGE_DEFAULTS = Object.fromEntries(DEFAULT_STAGES.map(s => [s.id, s]));
+
+  function follow(host) {
+    following = true;
+    quiet = true;
+    renderMusicButton();
+    stopClock();
+    if (motionOn) stopCamera(true);
+    const plan = JSON.stringify(host.stages);
+    const fresh = followed?.session !== host.session;
+    if (fresh) {
+      followed = { session: host.session, plan: "", seen: 0, last: host.elapsed };
+      sessionId = crypto.randomUUID();
+      sessionElapsed = 0;
+      phase = "ready";
+      $("buddy-area").classList.remove("celebrate");
+      emit("reset", null);
+    }
+    if (followed.plan !== plan) {
+      followed.plan = plan;
+      ownStages ||= settings.stages;
+      settings.stages = cloneStages(host.stages.map((s, i) => {
+        const known = STAGE_DEFAULTS[s.d];
+        return { id: "together-" + i, name: known ? known.name : "Stage " + (i + 1), tip: known?.tip, icon: s.i, seconds: s.s };
+      }));
+      stageIndex = 0;
+      renderStages();
+    }
+    // A finished brush stays finished, even if this phone finished it on its own.
+    if (phase === "done") {
+      render();
+      return;
+    }
+    // Only time actually mirrored while brushing counts towards this phone's reward.
+    const step = host.elapsed - followed.last;
+    if (step > 0 && step <= 8) followed.seen += step;
+    followed.last = host.elapsed;
+
+    const newStage = host.stage !== stageIndex || phase === "ready";
+    settings.stages.forEach((s, i) => { stageProgress[s.id] = host.left[i]; });
+    stageIndex = host.stage;
+    stageLeft = Math.min(host.left[stageIndex], settings.stages[stageIndex].seconds);
+    breakLeft = host.brk;
+    sessionElapsed = host.elapsed;
+    pausedFrom = host.pausedFrom;
+    if (host.phase === "done") {
+      if (followed.seen >= total() / 2) {
+        finish();
+      } else {
+        phase = "done";
+        stageLeft = 0;
+        render();
+        say("All done! Join sooner next time to find a treasure.");
+      }
+      return;
+    }
+    const next = host.phase.startsWith("motion") ? "paused" : host.phase;
+    const speak = next === "running" && (newStage || phase !== "running");
+    phase = next;
+    if (phase === "ready") say("You're in! Waiting for the main phone to start.");
+    if (speak) speakStage();
+    render();
+  }
+
+  // Leaving, or losing the main phone: this phone carries the timer on by itself.
+  function unfollow() {
+    if (!following) return;
+    following = false;
+    stopClock();
+    renderMusicButton();
+    if (phase === "running" || phase === "break") {
+      clock = setInterval(tick, 1000);
+      render();
+    } else if (phase === "ready" || (phase === "done" && !sessionElapsed)) {
+      reset();
+    } else {
+      render();
+    }
   }
 
   function switchTab(id) {
@@ -1134,7 +1249,7 @@
   }
 
   function cameraPauses() {
-    return settings.motionAutoPause && settings.motionBrushType !== "electric";
+    return !following && settings.motionAutoPause && settings.motionBrushType !== "electric";
   }
 
   function cameraOptions() {
@@ -1378,7 +1493,7 @@
 
     // Nothing is captured on a plain tap, so taps and scrolling keep working normally.
     const begin = (e, container, item) => {
-      if (e.button !== undefined && e.button !== 0) return;
+      if (following || (e.button !== undefined && e.button !== 0)) return;
       clearHold();
       activeContainer = container;
       activeItem = item;
@@ -1643,6 +1758,8 @@
   if (!navigator.mediaDevices?.getUserMedia) $("motion-toggle").disabled = true;
 
   function refreshCollection() {
+    following = false; // the next message from the main phone mirrors it afresh
+    followed = null;
     COLLECTION.load();
     selected = settings.experience === 'adventure' ? COLLECTION.daily() : COLLECTION.unlocked(settings.theme) ? settings.theme : 'cat';
     visitorDate = COLLECTION.load().daily.date;
@@ -1660,7 +1777,7 @@
     render();
   }
   window.addEventListener('focus', refreshDailyVisitor);
-  window.BrushBuddies = Object.freeze({ snapshot, say, tone, refreshCollection });
+  window.BrushBuddies = Object.freeze({ snapshot, say, tone, refreshCollection, follow, unfollow });
   settings.totalSeconds = total();
   applyAppearance();
   applyTheme();

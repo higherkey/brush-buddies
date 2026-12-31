@@ -123,6 +123,30 @@ The Journal’s Buddies tab is available in both modes. A completed brush in eit
 
 Unlocks are kept with the profile’s existing reward history, including account sync and backups. Earlier permanent unlocks still count.
 
+## Brush together
+
+Phones near each other can share one brush. The main phone runs the timer and plays the music; up to four friends join it, their phones follow its timer quietly, and their animals walk its trail. Brushing together earns badges in the Field Journal, some of them secret.
+
+**Joining.** The main phone shows four pictures and a square code. A friend taps the same pictures, scans the square code with their camera, or opens a link sent to them. A scanned or sent link opens in the browser, which on iPhone keeps separate progress from the home screen app, so tapping the pictures is the way to join from the installed app.
+
+**Dropping out.** A friend who goes quiet leaves the trail after a few seconds. A phone that loses the main one carries its timer on by itself.
+
+**Privacy.** The relay passes on animal names from the built-in list, stage lengths, stage emoji and the timer position. No names, typed text, location or account details are sent, and nothing is stored or logged.
+
+### Setting up the relay (once)
+
+Web pages can't find nearby phones by themselves, so they meet through a small relay in `sync/`, a Cloudflare Worker with a Durable Object. It fits the free Workers plan's [daily limits](https://developers.cloudflare.com/durable-objects/platform/pricing).
+
+```
+cd sync
+npx wrangler login
+npx wrangler deploy
+```
+
+It serves `eight1fivedesign.com/toothpaws-sync/`. The **Brush together** button stays hidden until `/toothpaws-sync/health` answers. If the route doesn't take over from the site, put the Worker's `https://toothpaws-sync.<account>.workers.dev/toothpaws-sync` address in `sync-config.js`.
+
+To try it locally, run `npx wrangler dev --port 8787` in `sync/`, then `SYNC_URL=http://127.0.0.1:8787/toothpaws-sync node --test tests/together-browser.cjs` with the Playwright environment described above.
+
 ## Animal expeditions
 
 Adventure is the default for new settings. Each local calendar day chooses a visiting buddy from the locked collection. Tobee and Bubbles are starter choices. A visitor can join that day’s trips, and three completed trips with any buddy open their home route. Permanent buddies are earned through their own discoveries. Unlocked animals can be chosen in Simple mode or from the collection for another adventure. Switching animals updates the journey immediately. Existing stickers are preserved.

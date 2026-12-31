@@ -285,6 +285,27 @@
     });
   }
 
+  // Brushing-together badges share the achievement ledger, so they sync and back up with everything else.
+  function grantBadges(ids, buddyId, scope) {
+    if (!get(buddyId)) return [];
+    return inScope(scope, () => {
+      const collection = current();
+      const fresh = [...new Set(ids)].filter(id => /^together-[a-z]+$/.test(id) && !collection.completed.includes(achievementPrefix + id));
+      if (!fresh.length) return [];
+      collection.credits ||= {};
+      const grants = fresh.map(id => ({ id, creditId: achievementPrefix + id }));
+      for (const grant of grants) {
+        collection.completed.push(grant.creditId);
+        collection.credits[grant.creditId] = buddyId;
+      }
+      save(collection);
+      return grants;
+    });
+  }
+  function hasBadge(id, collection = current()) {
+    return collection.completed.includes(achievementPrefix + id);
+  }
+
   // Habitat templates use the scene vocabulary understood by Adventure Mode.
   const habitats = {
     cottage: ['meadow', '🏡', ['🌳', '🌸', '🏡'], [['Cozy Nook', '🛋️'], ['Garden Path', '🌼'], ['Sunny Window', '🪟'], ['Play Corner', '🧸']]],
@@ -318,5 +339,5 @@
   }
   return { catalog: catalog, starters: starters, get: get, load: load, save: save, unlocked: unlocked,
     available: available, daily: daily, setDaily: setDaily, complete: complete, completeInScope: completeInScope, homeUnlocked: homeUnlocked, home: home,
-    nickname, art, howUnlocked, fullBody: Array.from(fullBody), isVisitCredit, newAdventureVisits, metrics, inScope, completeSimpleInScope, grantAchievements };
+    nickname, art, howUnlocked, grantBadges, hasBadge, fullBody: Array.from(fullBody), isVisitCredit, newAdventureVisits, metrics, inScope, completeSimpleInScope, grantAchievements };
 }));

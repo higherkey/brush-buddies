@@ -1,0 +1,35 @@
+/* Brush together */
+.together-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; inline-size: 100%; font-size: .85rem; font-weight: 700; color: var(--ink); }
+.together-faces { display: flex; gap: .25rem; }
+.together-bar .quick-button { min-block-size: 44px; }
+.together-cheer { flex: 0 0 100%; margin: 0; text-align: center; }
+.app[data-mode="adventure"] .together-bar { order: 3; }
+
+/* A joined phone follows the main phone, so its own timer controls step aside. */
+#app.following .timer-controls { display: none; }
+#app.following .zone-track, #app.following .timer-ring { pointer-events: none; }
+
+.together-dialog .big-choice { display: block; inline-size: 100%; min-block-size: 88px; margin-block: .75rem; font-size: 1.1rem; }
+.together-dialog .big-choice small { display: block; font-size: .85rem; font-weight: 600; }
+.together-code, .together-picks { display: flex; justify-content: center; gap: .5rem; padding: 0; margin: .75rem 0; list-style: none; }
+.together-code li, .together-picks li { display: grid; place-items: center; inline-size: 68px; block-size: 68px; border-radius: 16px; border: 2px solid var(--line-strong); }
+.together-picks li { border-style: dashed; }
+.together-qr svg { display: block; inline-size: min(100%, 190px); margin: .5rem auto; border-radius: 12px; background: #fff; }
+.together-qr path { fill: #000; }
+.together-joined { display: flex; justify-content: center; gap: .5rem; min-block-size: 44px; }
+.together-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-block: .75rem; }
+.together-key { display: grid; place-items: center; min-block-size: 64px; border-radius: 16px; border: 2px solid var(--line-strong); background: none; cursor: pointer; }
+.together-note { min-block-size: 1.25rem; font-weight: 700; text-align: center; }
+.together-dialog .settings-actions { flex-wrap: wrap; }
+.together-dialog p, .together-dialog h3 { text-align: center; }
+
+.together-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; padding: 0; list-style: none; }
+.together-badge { display: flex; flex-direction: column; align-items: center; gap: .125rem; padding: .625rem .375rem; text-align: center; border-radius: 14px; border: 2px dashed var(--line-strong); }
+.together-badge.found { border-style: solid; }
+.together-badge > span { font-size: 1.75rem; line-height: 1.2; }
+.together-badge small { font-size: .75rem; color: var(--muted); }
+
+.together-shower { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
+.together-shower span { position: absolute; inset-block-start: -3rem; font-size: 1.75rem; animation: together-fall 2.4s ease-in forwards; }
+@keyframes together-fall { to { transform: translateY(105vh) rotate(220deg); } }
+@media (prefers-reduced-motion: reduce) { .together-shower { display: none; } }
