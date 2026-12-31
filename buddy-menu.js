@@ -1,4 +1,4 @@
-/* One button on the first screen opens the buddies menu: Simple faces, or Expanded details. */
+/* One button on the first screen opens the buddies menu: friends on top, shadows of the rest below. */
 (() => {
   "use strict";
 
@@ -14,7 +14,7 @@
   }
 
   const faces = $("buddy-faces");
-  const details = $("buddy-details");
+  const shadows = $("buddy-shadows");
   const recentKey = () => "brushBuddiesRecentV1" + (window.BB_PROFILE_SCOPE ? ":" + window.BB_PROFILE_SCOPE : "");
 
   function readRecent() {
@@ -40,65 +40,116 @@
     button.setAttribute("aria-label", "Switch buddy. " + (buddies.nickname(s.buddy) || "Your buddy") + " is brushing with you.");
   }
 
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function picture(src, size) {
+    const art = el("img");
+    art.src = src;
+    art.alt = "";
+    art.width = size;
+    art.height = size;
+    art.loading = "lazy";
+    art.draggable = false;
+    return art;
+  }
+
+  // Three paws fill as trips add up, then turn into the buddy's open home.
+  function trips(fact) {
+    if (fact.homeOpen) return el("span", "buddy-trips-home", "🏡");
+    const row = el("span", "buddy-paws");
+    for (let n = 0; n < 3; n++) row.append(el("i", n < fact.visits ? "on" : "", "🐾"));
+    return row;
+  }
+
+  function friendTile(id, fact, current, visitor) {
+    const tile = el("button", "buddy-face" + (id === visitor ? " visitor" : ""));
+    tile.type = "button";
+    tile.dataset.buddy = id;
+    tile.setAttribute("aria-pressed", String(id === current));
+    const kept = fact.keepsakes.map(k => k.name);
+    tile.setAttribute("aria-label", "Brush with " + buddies.nickname(id) +
+      (id === visitor ? ", today’s visitor" : "") +
+      (fact.homeOpen ? ", home open" : ", " + Math.min(fact.visits, 3) + " of 3 trips") +
+      (kept.length ? ", kept " + kept.join(", ") : ""));
+    tile.append(picture(buddies.art(id), 72), el("span", "buddy-name-tag", buddies.nickname(id)), trips(fact));
+    const row = el("span", "buddy-kept");
+    fact.keepsakes.slice(0, 3).forEach(k => row.append(el("i", "rarity-" + k.rarity, k.emoji)));
+    if (fact.keepsakes.length > 3) row.append(el("small", "", "+" + (fact.keepsakes.length - 3)));
+    tile.append(row);
+    if (id === visitor) tile.append(el("b", "buddy-sun", "☀️"));
+    return tile;
+  }
+
+  // A buddy still to meet: a shadow and a picture of the way to them. A tap says it in words.
+  function shadowTile(id, clue) {
+    const tile = el("button", "buddy-shadow");
+    tile.type = "button";
+    tile.dataset.buddy = id;
+    tile.setAttribute("aria-expanded", "false");
+    tile.setAttribute("aria-label", "Not met yet. " + clue.hint + (clue.goal ? " " + clue.now + " of " + clue.goal + "." : ""));
+    const badge = el("span", "buddy-clue", clue.icon || "");
+    if (clue.host) badge.append(picture(buddies.art(clue.host), 28));
+    tile.append(picture(buddies.art(id), 56), badge);
+    if (clue.goal) {
+      const bar = el("span", "buddy-meter");
+      const fill = el("i");
+      fill.style.inlineSize = Math.round(100 * clue.now / clue.goal) + "%";
+      bar.append(fill);
+      tile.append(bar);
+    }
+    const words = el("span", "buddy-hint", clue.hint);
+    words.hidden = true;
+    tile.append(words);
+    return tile;
+  }
+
   // Today's visitor first (Adventure only), then recent picks, then the rest.
-  function renderFaces() {
+  function render() {
     const s = app.snapshot();
     const available = buddies.available();
     const visitor = s.experience === "adventure" ? buddies.daily() : "";
     const ids = [...new Set([visitor, ...readRecent(), ...available])]
       .filter(id => id && (id === visitor || available.includes(id)));
+    const facts = window.BB_BUDDY_FACTS?.() || new Map();
+    const factFor = id => facts.get(id) || { visits: 0, homeOpen: false, keepsakes: [], clue: { icon: "🔍", hint: "Keep exploring." } };
 
-    faces.replaceChildren(...ids.map(id => {
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "buddy-face" + (id === visitor ? " visitor" : "");
-      tile.dataset.buddy = id;
-      tile.setAttribute("aria-pressed", String(id === s.buddy));
-      tile.setAttribute("aria-label", "Brush with " + buddies.nickname(id) + (id === visitor ? ", today’s visitor" : ""));
-      const art = document.createElement("img");
-      art.src = buddies.art(id);
-      art.alt = "";
-      art.width = 72;
-      art.height = 72;
-      art.draggable = false;
-      const name = document.createElement("span");
-      name.textContent = buddies.nickname(id);
-      tile.append(art, name);
-      if (id === visitor) {
-        const tag = document.createElement("small");
-        tag.textContent = "Today";
-        tile.append(tag);
-      }
-      return tile;
-    }));
-  }
+    faces.replaceChildren(...ids.map(id => friendTile(id, factFor(id), s.buddy, visitor)));
 
-  function showView(view) {
-    const expanded = view === "expanded" && Boolean(window.BB_BUDDY_CARDS);
-    $("buddy-view-simple").setAttribute("aria-pressed", String(!expanded));
-    $("buddy-view-expanded").setAttribute("aria-pressed", String(expanded));
-    faces.hidden = expanded;
-    details.hidden = !expanded;
-    if (expanded) {
-      const grid = document.createElement("div");
-      grid.className = "collection-grid";
-      grid.append(...window.BB_BUDDY_CARDS());
-      details.replaceChildren(grid);
-    } else {
-      details.replaceChildren();
-      renderFaces();
-    }
-    dialog.scrollTop = 0;
+    // Closest to joining first, so the next friend is the first shadow.
+    const near = id => {
+      const clue = factFor(id).clue;
+      // Share done first, then the fewest still to go.
+      return clue.goal ? clue.now / clue.goal + 1 / (10000 * (clue.goal - clue.now + 1)) : -1;
+    };
+    const locked = buddies.catalog.map(a => a.id).filter(id => !ids.includes(id))
+      .sort((a, b) => near(b) - near(a));
+    shadows.replaceChildren(...locked.map(id => shadowTile(id, factFor(id).clue)));
+
+    $("buddy-count").textContent = available.length + "/" + buddies.catalog.length;
+    $("buddy-count-fill").style.inlineSize = (100 * available.length / buddies.catalog.length) + "%";
   }
 
   button.addEventListener("click", () => {
     buddies.load();
-    // Always opens on Simple, so a child sees the same thing every time.
-    showView("simple");
+    render();
     dialog.showModal();
+    dialog.scrollTop = 0;
   });
-  $("buddy-view-simple").addEventListener("click", () => showView("simple"));
-  $("buddy-view-expanded").addEventListener("click", () => showView("expanded"));
+  shadows.addEventListener("click", event => {
+    const tile = event.target.closest(".buddy-shadow");
+    if (!tile) return;
+    const open = tile.getAttribute("aria-expanded") !== "true";
+    for (const other of shadows.children) {
+      const on = open && other === tile;
+      other.setAttribute("aria-expanded", String(on));
+      other.querySelector(".buddy-hint").hidden = !on;
+    }
+  });
   $("buddy-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
