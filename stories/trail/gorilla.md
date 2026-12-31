@@ -60,7 +60,7 @@ By evening, the path was finished. It wound up through the cloud forest, smooth 
 
 Rainbow Run.
 
-Tobee draped the ribbon over her arm and offered it. Gus touched it with his big, gentle hand.
+Tobee held out the ribbon. Gus touched it with his big, gentle hand.
 
 The ribbon glowed. Red, orange, yellow, green, blue, indigo, and now, at the very end, a soft, deep violet appeared, like the very last light of evening.
 

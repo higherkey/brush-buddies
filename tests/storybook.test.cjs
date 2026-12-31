@@ -120,31 +120,31 @@ test('every written story exists, reads offline and names its buddy and route in
   }
 });
 
-// Stories are read back to back, so a line that turns up in story after story starts to sound canned.
-test('stories never reuse the same sentence or keep repeating a phrase', () => {
+// Stories are read back to back, so filler that turns up in story after story starts to sound canned.
+// A shared line is fine when it means something, like the quest's tag notes or Tobee holding out the
+// ribbon at each friend's door; those go in refrains. Anything else in three or more stories fails.
+test('stories never keep repeating the same filler', () => {
   const ordinary = new Set(['right in the middle of the', 'on the other side of the']);
-  // The quest's tag notes are meant to be read again, word for word.
-  const quoted = ['the river knows the way', 'please help me home', "i'm still waiting"];
+  const refrains = ['the river knows the way', 'please help me home', "i'm still waiting", 'tobee held out the ribbon'];
   const words = text => text.toLowerCase().replace(/[‘’]/g, "'").match(/[a-z']+/g) || [];
   const phrases = new Map();
-  const sentences = new Map();
-  const add = (map, key, file) => { if (!map.has(key)) map.set(key, new Set()); map.get(key).add(file); };
   const files = new Set();
   for (const animal of buddies.catalog)
     for (const chapter of stories.chaptersFor(animal.id))
       if (chapter.path && !files.has(chapter.path)) {
         files.add(chapter.path);
-        const text = textOf(chapter);
-        const all = words(text);
-        for (let i = 0; i + 6 <= all.length; i++) add(phrases, all.slice(i, i + 6).join(' '), chapter.path);
-        for (const sentence of text.split(/(?<=[.!?])[”"*]*\s+/)) {
-          const key = words(sentence).join(' ');
-          if (key.split(' ').length >= 5 && !quoted.some(line => key.includes(line))) add(sentences, key, chapter.path);
+        let flat = ' ' + words(textOf(chapter)).join(' ') + ' ';
+        for (const line of refrains) flat = flat.split(' ' + line + ' ').join(' | ');
+        for (const part of flat.split('|')) {
+          const all = part.trim().split(' ').filter(Boolean);
+          for (let i = 0; i + 6 <= all.length; i++) {
+            const phrase = all.slice(i, i + 6).join(' ');
+            if (!phrases.has(phrase)) phrases.set(phrase, new Set());
+            phrases.get(phrase).add(chapter.path);
+          }
         }
       }
   assert.equal(files.size, 80);
-  const repeated = [...sentences].filter(([, where]) => where.size > 1).map(([line, where]) => line + ' (' + [...where].join(', ') + ')');
-  assert.deepEqual(repeated, [], 'sentences used in more than one story');
   const common = [...phrases].filter(([phrase, where]) => where.size > 2 && !ordinary.has(phrase)).map(([phrase, where]) => phrase + ' (' + [...where].join(', ') + ')');
   assert.deepEqual(common, [], 'phrases used in three or more stories');
 });

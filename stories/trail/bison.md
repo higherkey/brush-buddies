@@ -68,7 +68,7 @@ Behind them, a rumble echoed across the hills. They looked back and saw the stee
 
 Everyone went very quiet.
 
-Tobee unrolled the ribbon across the grass. Beau touched it with his big, gentle nose.
+Tobee held out the ribbon. Beau touched it with his big, gentle nose.
 
 The blue stripe glowed and grew until it was deep and clear and whole, like the sky on a perfect summer day.
 

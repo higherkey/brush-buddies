@@ -82,7 +82,7 @@ He walked at the back. From there he could see everyone: the cat with the ribbon
 
 They reached the **Waterhole** as the sun turned the sky gold. Everyone drank the cool water. Leo made sure the antelope got the first sip.
 
-Then Tobee offered the ribbon, and Leo touched it with one big, careful paw.
+Then Tobee held out the ribbon, and Leo touched it with one big, careful paw.
 
 It glowed. The orange stripe beside the red grew a little wider, warm as the evening sky.
 

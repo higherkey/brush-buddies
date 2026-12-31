@@ -72,7 +72,7 @@ Tilly crept along the wet rocks behind the falls, slowly and carefully, and came
 
 “A **Twinkly Star**!” said Benny. “There's one just like it in my cave!”
 
-Tobee held the ribbon out, a little shyly. Tilly touched it with one careful paw.
+Tobee held out the ribbon. Tilly touched it with one careful paw.
 
 It glowed red, orange and a long, bright stripe of yellow, as warm as sunshine through the leaves.
 

@@ -68,7 +68,7 @@ As Holly settled into the mud, something twinkled beneath her. She lifted one fo
 
 They finished crossing together on the raft, everyone rowing with sticks and paws, and Holly swimming alongside just for fun.
 
-On the far bank, Tobee held the ribbon up high. Holly touched it with her nose.
+On the far bank, Tobee held out the ribbon. Holly touched it with her nose.
 
 And the ribbon glowed with a brand-new color. Next to the yellow, fresh as spring leaves, a stripe of green appeared.
 

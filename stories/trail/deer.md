@@ -64,7 +64,7 @@ They stood up together. They took one step. Then another. Then another.
 
 They reached the **Leafy Clearing** just as the sun began to set. Wildflowers nodded in the evening breeze. Daisy showed everyone where to sleep, under the softest ferns.
 
-Tobee lifted the ribbon so it caught the light. Daisy and the hare touched it together.
+Tobee held out the ribbon. Daisy and the hare touched it together.
 
 The ribbon glowed. The yellow stripe shone so brightly that it lit up the whole clearing, like a lantern made of sunshine.
 

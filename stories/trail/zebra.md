@@ -66,7 +66,7 @@ Ziggy stood tall in the evening light, right out in the open, and he didn't feel
 
 “The signs are for anyone who wants to follow you,” he said. “In case more friends come to help.”
 
-Tobee offered him the end of the ribbon. Ziggy touched it with his nose.
+Tobee held out the ribbon. Ziggy touched it with his nose.
 
 It glowed red, orange and yellow, so bright and strong that the yellow stripe looked finished, like one whole color of a rainbow, complete at last.
 

@@ -68,7 +68,7 @@ They had their halfway picnic on the **Sunny Plain**, with honey cakes and clove
 
 “We've come so far,” said Tobee. “And we did all of it together.”
 
-She stretched out the ribbon. Kiki touched it with one careful paw.
+She held out the ribbon. Kiki touched it with one careful paw.
 
 The ribbon glowed, red, orange, yellow, green, and then, at the very end, the first shimmer of a new color appeared. It was blue, like a clear sky, or the sea the little crab missed.
 
