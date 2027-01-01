@@ -73,7 +73,7 @@ const finished = page => page.waitForFunction(() => BrushBuddies.snapshot().phas
 const beats = notes => [...new Set(notes.filter(n => Math.abs(n.seconds - LEAD) < 1e-4).map(n => Math.max(n.at, n.now)))].sort((a, b) => a - b);
 const gaps = times => times.slice(1).map((t, i) => (t - times[i]) * 1000);
 
-test('every beat is the same length through stages, breaks and a busy page', { timeout: 90000 }, () =>
+test('beats stay even on a busy page, and breaks slow down evenly from bar to bar', { timeout: 90000 }, () =>
   withApp({ stages: [stage('a', 6), stage('b', 6), stage('c', 6)] }, async page => {
     await page.evaluate(() => {
       const hog = () => {
@@ -87,9 +87,18 @@ test('every beat is the same length through stages, breaks and a busy page', { t
     await finished(page);
     const notes = await page.evaluate(() => window.notes);
     assert.ok(notes.some(n => n.phase === 'break'), 'music plays through the break');
-    const uneven = gaps(beats(notes)).filter(ms => Math.abs(ms - 175) > 1);
-    assert.ok(beats(notes).length > 120);
-    assert.deepEqual(uneven, []);
+    const lengths = gaps(beats(notes));
+    assert.ok(lengths.length > 110);
+    assert.deepEqual(lengths.filter(ms => Math.abs(ms - 175) > 1 && Math.abs(ms - 225) > 1), []);
+    // Runs of one tempo: brush, break, brush, break, brush. Each ends on a whole bar.
+    const runs = [];
+    lengths.forEach(ms => {
+      const tempo = Math.round(ms);
+      if (runs.at(-1)?.tempo === tempo) runs.at(-1).beats++;
+      else runs.push({ tempo, beats: 1 });
+    });
+    assert.deepEqual(runs.map(run => run.tempo), [175, 225, 175, 225, 175]);
+    runs.slice(0, -1).forEach(run => assert.equal(run.beats % 4, 0, run.beats + ' beats'));
   }));
 
 test('bass keeps its bar when a melody of an odd length loops', { timeout: 60000 }, () =>

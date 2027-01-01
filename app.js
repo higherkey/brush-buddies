@@ -225,6 +225,7 @@
   let musicStep = 0;
   let nextBeat = 0; // when the next step sounds, on the audio clock
   let musicSong = ""; // the song the steps are counted in
+  let musicBreak = false; // playing the slower, calmer break version
 
   let stream = null;
   let cameraStarting = false;
@@ -452,6 +453,7 @@
      timer that fires late (the trail is being drawn) then can't stretch a beat. */
   const MUSIC_AHEAD = 0.6;
   const MUSIC_CHECK_MS = 100;
+  const BREAK_SLOWDOWN_MS = 50; // added to each beat during a break
   let musicBus = null;
   let musicOut = null; // one per stretch of playing, so stopping also silences queued beats
 
@@ -519,17 +521,20 @@
         musicStep = 0;
       }
       const song = getSong(key);
+      // Breaks slow down a little. The tempo only changes where a bar starts, so it never
+      // sounds like one stretched beat.
+      if (musicStep % 4 === 0) musicBreak = phase === "break";
       // After a stall longer than the queue, missed beats are skipped so the pulse stays put.
       if (nextBeat >= now) playBeat(ctx, song, nextBeat);
       musicStep++;
-      nextBeat += song.tempo / 1000;
+      nextBeat += (song.tempo + (musicBreak ? BREAK_SLOWDOWN_MS : 0)) / 1000;
     }
     musicTimer = setTimeout(musicTick, MUSIC_CHECK_MS);
   }
 
-  /* Sounds one step of the song. Breaks keep the tempo and only get calmer. */
+  /* Sounds one step of the song. */
   function playBeat(ctx, activeSong, when) {
-    const isBreak = phase === "break";
+    const isBreak = musicBreak;
 
     try {
       const step = musicStep % activeSong.melody.length;

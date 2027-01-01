@@ -67,7 +67,7 @@ CHROMIUM_EXECUTABLE can select an existing Chromium binary. The browser tests ru
 
 Animal calls and interface sounds are synthesized locally with the Web Audio API. Animal artwork is locally bundled Twemoji SVGs (CC BY 4.0; attribution in animals/README.md and the app footer). No third-party artwork is hotlinked.
 
-The music is queued 0.6 seconds ahead on the audio clock, so drawing the trail can't stretch a beat, and breaks keep the song's tempo. `tests/music-browser.cjs` measures it on a deliberately busy page.
+The music is queued 0.6 seconds ahead on the audio clock, so drawing the trail can't stretch a beat. Breaks slow every beat by the same 50 ms, changing tempo only where a bar starts. `tests/music-browser.cjs` measures it on a deliberately busy page.
 
 ## Brand
 
