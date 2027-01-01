@@ -5,7 +5,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-test('one button opens the buddy menu, with Simple and Expanded views', async () => {
+test('one button opens a picture-first buddy menu', async () => {
   const root = path.resolve(__dirname, '..');
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.html': 'text/html' };
   const server = http.createServer((req, res) => {
@@ -45,7 +45,7 @@ test('one button opens the buddy menu, with Simple and Expanded views', async ()
     assert.equal(await page.locator('#quick-buddies').count(), 0, 'no row of faces on the first screen');
 
     await open.tap();
-    assert.equal(await page.getAttribute('#buddy-view-simple', 'aria-pressed'), 'true', 'opens on Simple');
+    assert.equal(await page.locator('.buddy-view').count(), 0, 'no view switch to read');
     const first = await faces();
     assert.equal(first[0], visitor, "today's visitor leads");
     assert.deepEqual(first.slice(1).sort(), ['bunny', 'cat', 'dog', 'koala'].filter(id => id !== visitor).sort());
@@ -55,14 +55,35 @@ test('one button opens the buddy menu, with Simple and Expanded views', async ()
     assert.match(await page.getAttribute('#buddy-menu-face', 'src'), /bunny/);
 
     await open.tap();
-    await page.click('#buddy-view-expanded');
-    assert.equal(await page.locator('#buddy-details .buddy-card').count(), await page.evaluate(() => BB_BUDDIES.catalog.length), 'Expanded lists every buddy');
-    assert.match(await page.locator('#buddy-details .buddy-card', { hasText: 'Koko the Koala' }).textContent(), /achievement|brush|Earned/i);
-    await page.locator('#buddy-details .buddy-card', { hasText: 'Koko the Koala' }).click();
+    const more = page.locator('#buddy-more');
+    assert.ok(await page.locator('#buddy-shadows').isHidden(), 'opens small');
+    assert.ok(await page.locator('.buddy-paws').first().isHidden(), 'faces only when small');
+    const small = (await menu.boundingBox()).height;
+    await more.tap();
+    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    assert.ok((await menu.boundingBox()).height > small, 'the sheet grows');
+    assert.ok(await page.locator('.buddy-paws').first().isVisible());
+    await more.tap();
+    assert.ok(await page.locator('#buddy-shadows').isHidden(), 'the same handle shrinks it');
+    const handle = await more.boundingBox();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2, handle.y - 60);
+    await page.mouse.up();
+    assert.equal(await more.getAttribute('aria-expanded'), 'true', 'a swipe up expands');
+    const total = await page.evaluate(() => BB_BUDDIES.catalog.length);
+    const shadow = page.locator('.buddy-shadow[data-buddy="elephant"]');
+    assert.equal((await faces()).length + await page.locator('.buddy-shadow').count(), total, 'every buddy is a face or a shadow');
+    assert.equal(await shadow.locator('.buddy-meter').count(), 1, 'a milestone shows as a bar');
+    assert.ok(await shadow.locator('.buddy-hint').isHidden(), 'words wait for a tap');
+    await shadow.tap();
+    assert.match(await shadow.locator('.buddy-hint').textContent(), /Finish 20 brushes/);
+    assert.ok(await shadow.locator('.buddy-hint').isVisible());
+    assert.ok(await menu.isVisible(), 'a shadow does not switch buddies');
+    await face('koala').tap();
     assert.ok(!(await menu.isVisible()));
     assert.equal((await snapshot()).buddy, 'koala');
     await open.tap();
-    assert.equal(await page.getAttribute('#buddy-view-simple', 'aria-pressed'), 'true', 'back on Simple next time');
     assert.deepEqual((await faces()).filter(id => id !== visitor).slice(0, 2), ['koala', 'bunny'].filter(id => id !== visitor), 'recent picks lead');
     await page.click('#buddy-close');
 
