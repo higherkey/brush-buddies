@@ -798,28 +798,39 @@
     return row;
   }
 
-  // Buddy cards, the visitor and unlocked buddies first. The buddy menu's Expanded view uses them too.
-  function buddyCards() {
+  // What the buddy menu draws for each buddy: keepsakes and trips for friends, a picture clue for the rest.
+  const METRIC_ICONS = { brushes: "🪥", adventures: "🗺️", simple: "⏱️", homes: "🏡", stickers: "⭐", trailBuddies: "🐾", modes: "🔁" };
+  if (COLLECTION) window.BB_BUDDY_FACTS = () => {
+    store = loadStore();
+    const collection = COLLECTION.load();
+    const metrics = COLLECTION.metrics(collection, store);
+    const rankOf = id => RARITY ? RARITY.TIERS.findIndex(t => t.id === rarityOf(id)) : 0;
+    return new Map(COLLECTION.catalog.map(a => {
+      const rule = ACHIEVEMENTS?.get(a.id);
+      let clue = { icon: "🔍", hint: rule?.hint || "Keep exploring." };
+      if (rule?.secret) clue = { icon: "❓", hint: "A secret. Keep exploring." };
+      else if (rule?.metric) clue = { icon: METRIC_ICONS[rule.metric] || "🔍", hint: rule.hint, now: Math.min(metrics[rule.metric], rule.goal), goal: rule.goal };
+      else if (rule?.host) clue = { host: rule.host, hint: rule.hint };
+      else if (rule?.sticker) clue = { icon: stickerInfo.get(rule.sticker)?.emoji || "⭐", hint: rule.hint };
+      const keepsakes = Object.keys(store.kept[a.id] || {}).filter(id => stickerInfo.has(id))
+        .sort((x, y) => rankOf(y) - rankOf(x))
+        .map(id => ({ emoji: stickerInfo.get(id).emoji, name: stickerInfo.get(id).name, rarity: rarityOf(id) }));
+      return [a.id, { visits: collection.visits[a.id] || 0, homeOpen: COLLECTION.homeUnlocked(a.id), keepsakes, clue }];
+    }));
+  };
+
+  function renderBuddies() {
     const { buddy: current, experience } = api().snapshot();
     const visitor = COLLECTION.daily();
     const metrics = COLLECTION.metrics(COLLECTION.load(), store);
     const rank = a => experience === "adventure" && a.id === visitor ? 0 : COLLECTION.unlocked(a.id) ? 1 : 2;
     const ordered = COLLECTION.catalog.slice().sort((x, y) => rank(x) - rank(y));
-    return ordered.map(a => buddyCard(a, current, visitor, experience === "adventure", metrics));
-  }
-
-  if (COLLECTION) window.BB_BUDDY_CARDS = () => {
-    store = loadStore();
-    return buddyCards();
-  };
-
-  function renderBuddies() {
     const help = document.createElement("p");
     help.className = "panel-intro";
     help.textContent = "Earn buddies by brushing, finding treasures, and following clues. Some friends are hidden on the trail or elsewhere in Toothpaws.";
     const grid = document.createElement("div");
     grid.className = "collection-grid";
-    grid.append(...buddyCards());
+    grid.append(...ordered.map(a => buddyCard(a, current, visitor, experience === "adventure", metrics)));
     $("journal-buddies").replaceChildren(help, grid);
     $("journal-buddy-count").textContent = COLLECTION.available().length + "/" + COLLECTION.catalog.length;
   }
