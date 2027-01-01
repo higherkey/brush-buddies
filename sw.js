@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v44";
+const CACHE_NAME = "brush-buddies-shell-v45";
 const APP_SHELL = [
   "./home.css?v=0.14.0",
   "./brand.css?v=0.14.0",
@@ -92,23 +92,28 @@ const APP_SHELL = [
   "./neon-config.js?v=0.8.0",
   "./neon-api.js?v=0.8.3",
   "./accounts.js?v=0.16.0",
-  "./buddies.js?v=0.15.0",
+  "./buddies.js?v=0.16.0",
   "./achievements.js?v=0.15.0",
   "./adventure-avatar.js?v=0.13.1",
   "./adventure-sections.js?v=0.11.0",
-  "./adventure-scene.js?v=0.11.0",
+  "./adventure-scene.js?v=0.12.0",
   "./adventure-scene.css?v=0.11.0",
   "./expedition.css?v=0.14.0",
   "./collection-backup.js?v=0.16.0",
   "./styles.css?v=0.8.2",
   "./adventure-data.js?v=0.12.0",
   "./finds.js?v=0.16.0",
-  "./adventure.js?v=0.16.1",
+  "./adventure.js?v=0.16.2",
   "./stories/characters.js?v=1",
   "./stories/story-library.js?v=0.15.0",
   "./stories/storybook.css?v=1",
   "./layout.css?v=0.16.0",
   "./rarity.js?v=0.14.0",
+  "./together-core.js?v=0.15.1",
+  "./together.js?v=0.15.1",
+  "./together.css?v=0.15.1",
+  "./sync-config.js?v=0.15.0",
+  "./vendor/qrcode-generator/qrcode.js?v=2.0.4",
   "./animals/full/cat.svg",
   "./animals/full/bunny.svg",
   "./animals/full/koala.svg",
@@ -212,7 +217,7 @@ const APP_SHELL = [
   "./stories/trail/turtle.md",
   "./stories/trail/leopard.md",
   "./stories/trail/eagle.md",
-  "./app.js?v=0.14.3",
+  "./app.js?v=0.15.1",
   "./buddy-menu.js?v=0.3.0",
   "./buddy-menu.css?v=0.3.0",
   "./camera-helper.js?v=0.8.0",
@@ -254,6 +259,8 @@ self.addEventListener("fetch", event => {
   // Only handle same-origin GET requests. Camera streams and all external
   // requests are deliberately left untouched.
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // The brush-together relay is live data, never cached.
+  if (url.pathname.startsWith("/toothpaws-sync/")) return;
 
   event.respondWith(
     fetch(request, { cache: "no-cache" })

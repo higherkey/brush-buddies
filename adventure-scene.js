@@ -22,6 +22,10 @@
   let position = 0;
   let target = 0;
   let resizeObserver;
+  // Friends brushing on other phones walk the trail behind this phone's animal.
+  const FRIEND_GAP = 74;
+  let friendIds = [];
+  let friends = [];
 
   function element(tag, attributes, parent, text) {
     const node = document.createElementNS(NS, tag);
@@ -42,12 +46,20 @@
     const y = track.yAt(x) + 4 - lift;
     avatar.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     rig?.pose(x, moving);
+    friends.forEach((friend, i) => {
+      const fx = x - FRIEND_GAP * (i + 1);
+      const fy = track.yAt(Math.max(track.start, fx)) + 4 - (track.liftAt ? track.liftAt(Math.max(track.start, fx)) : 0);
+      friend.node.setAttribute("transform", `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(.85)`);
+      friend.rig?.pose(fx, moving);
+    });
     updateMarkers(x, moving);
     // The camera keeps the next goal in view; the sky stays put and the horizon drifts.
     const aspect = backdrop.clientHeight > 0 && backdrop.clientWidth > 0 ? backdrop.clientWidth / backdrop.clientHeight : 2;
     const width = Math.min(1000, 500 * aspect);
     const height = Math.min(500, 1000 / aspect);
-    const cameraX = Math.max(0, Math.min(track.width - width, x - width * 0.32));
+    // With friends behind, the camera looks back far enough to keep the last one in view.
+    const last = friends.length ? x - FRIEND_GAP * friends.length - 45 : Infinity;
+    const cameraX = Math.max(Math.min(0, last), Math.min(track.width - width, x - width * 0.32, last));
     const cameraY = Math.max(0, Math.min(500 - height, y - 60 - height / 2));
     svg.setAttribute("viewBox", `${cameraX.toFixed(1)} ${cameraY.toFixed(1)} ${width.toFixed(1)} ${height.toFixed(1)}`);
     layers.skyHolder.setAttribute("transform", `translate(${(cameraX - (1000 - width) / 2).toFixed(1)} 0)`);
@@ -84,6 +96,7 @@
     worldKey = "";
     avatarId = "";
     rig = null;
+    friends = [];
     host.replaceChildren(svg);
     build("meadow", false, "", [], 4);
     place(0);
@@ -163,6 +176,27 @@
     reached = count;
   }
 
+  function drawFriends() {
+    if (!svg) return;
+    friends.forEach(friend => friend.node.remove());
+    friends = friendIds.map(id => {
+      const node = element("g", { class: "creek-friend" });
+      element("ellipse", { cx: 0, cy: 2, rx: 26, ry: 6, class: "creek-avatar-shadow" }, node);
+      const holder = element("g", { class: "creek-avatar-body" }, node);
+      const image = element("image", { x: -32, y: -60, width: 64, height: 64, class: "creek-buddy", href: "animals/" + id + ".svg" }, holder);
+      svg.insertBefore(node, avatar); // behind this phone's own animal
+      return { node, rig: window.BB_AVATAR?.build ? window.BB_AVATAR.build(holder, id, image) : null };
+    });
+    if (track) place(position);
+  }
+
+  function setFriends(ids) {
+    const next = ids.filter(id => /^[a-z-]+$/.test(id));
+    if (next.join() === friendIds.join() && friends.length === next.length) return;
+    friendIds = next;
+    drawFriends();
+  }
+
   function render(snapshot, destination) {
     const host = document.getElementById("adv-backdrop");
     if (!host) return;
@@ -173,6 +207,7 @@
     const stops = Array.isArray(destination.stops) ? destination.stops : [];
     const count = Number.isFinite(snapshot.stageCount) && snapshot.stageCount > 0 ? snapshot.stageCount : stops.length || 4;
     const rebuilt = build(habitat, home, snapshot.buddy, stops, count);
+    if (friends.length !== friendIds.length) drawFriends();
     const changed = fresh || rebuilt || destinationId !== destination.id;
     destinationId = destination.id;
     svg.dataset.scene = destination.scene || "meadow";
@@ -235,5 +270,5 @@
     frame = requestAnimationFrame(advance);
   }
 
-  window.BB_SCENE = { render };
+  window.BB_SCENE = { render, setFriends };
 })();
