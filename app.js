@@ -223,6 +223,8 @@
   const stageProgress = {}; // seconds left per stage id, so switching stages never loses progress
   let musicTimer = null;
   let musicStep = 0;
+  let nextBeat = 0; // when the next step sounds, on the audio clock
+  let musicSong = ""; // the song the steps are counted in
 
   let stream = null;
   let cameraStarting = false;
@@ -446,7 +448,12 @@
 
   /* Dynamic Chiptune Engine with Stage Awareness */
   const MUSIC_CEILING = 880;
+  /* Beats are queued this many seconds ahead on the audio clock, which keeps exact time. A
+     timer that fires late (the trail is being drawn) then can't stretch a beat. */
+  const MUSIC_AHEAD = 0.6;
+  const MUSIC_CHECK_MS = 100;
   let musicBus = null;
+  let musicOut = null; // one per stretch of playing, so stopping also silences queued beats
 
   /* One shared low-pass filter keeps the square-wave highs from getting piercing. */
   function getMusicBus(ctx) {
@@ -458,7 +465,11 @@
       filter.connect(ctx.destination);
       musicBus = filter;
     }
-    return musicBus;
+    if (!musicOut) {
+      musicOut = ctx.createGain();
+      musicOut.connect(musicBus);
+    }
+    return musicOut;
   }
 
   function shouldPlayMusic() {
@@ -468,6 +479,13 @@
   function stopMusic() {
     if (musicTimer !== null) clearTimeout(musicTimer);
     musicTimer = null;
+    if (!musicOut) return;
+    const out = musicOut;
+    const now = out.context.currentTime;
+    musicOut = null;
+    out.gain.setValueAtTime(1, now);
+    out.gain.linearRampToValueAtTime(0, now + 0.03);
+    setTimeout(() => out.disconnect(), (MUSIC_AHEAD + 1) * 1000);
   }
 
   /* Music follows the timer: plays while brushing or on a break, silent otherwise. */
@@ -475,6 +493,7 @@
     if (shouldPlayMusic()) {
       if (musicTimer === null) {
         musicStep = 0;
+        nextBeat = 0;
         musicTick();
       }
     } else {
@@ -484,19 +503,36 @@
 
   function musicTick() {
     if (!shouldPlayMusic()) {
-      musicTimer = null;
+      stopMusic();
       return;
     }
     const ctx = getAudioContext();
     if (!ctx) return;
 
-    // Declared outside try so the tempo calculation at the end of the function can use it.
-    const isBreak = phase === "break" || (phase === "paused" && pausedFrom === "break");
+    const now = ctx.currentTime;
+    if (!nextBeat) nextBeat = now + 0.05;
+    while (nextBeat < now + MUSIC_AHEAD) {
+      const key = stageSongKey();
+      if (key !== musicSong) {
+        // A stage with its own song starts it from the first note, not partway through.
+        musicSong = key;
+        musicStep = 0;
+      }
+      const song = getSong(key);
+      // After a stall longer than the queue, missed beats are skipped so the pulse stays put.
+      if (nextBeat >= now) playBeat(ctx, song, nextBeat);
+      musicStep++;
+      nextBeat += song.tempo / 1000;
+    }
+    musicTimer = setTimeout(musicTick, MUSIC_CHECK_MS);
+  }
+
+  /* Sounds one step of the song. Breaks keep the tempo and only get calmer. */
+  function playBeat(ctx, activeSong, when) {
+    const isBreak = phase === "break";
 
     try {
-      const activeSong = getSong(stageSongKey());
       const step = musicStep % activeSong.melody.length;
-      const now = ctx.currentTime;
 
       // Everything (melody, bass, harmony, percussion) shares one key shift so the
       // parts stay in tune with each other. Stages move the key up a little; breaks drop it.
@@ -521,20 +557,19 @@
       const bassFreq = variation % 2 === 1 ? bassBase * 2 : bassBase;
 
       const bus = getMusicBus(ctx);
-      const note = (freq, duration, wave, volume, delay = 0) => {
+      const note = (freq, duration, wave, volume) => {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
-        const at = now + delay;
         o.type = wave;
-        o.frequency.setValueAtTime(freq, at);
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(volume, at + 0.012);
-        g.gain.setValueAtTime(volume * 0.72, at + duration * 0.55);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+        o.frequency.setValueAtTime(freq, when);
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.exponentialRampToValueAtTime(volume, when + 0.012);
+        g.gain.setValueAtTime(volume * 0.72, when + duration * 0.55);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + duration);
         o.connect(g);
         g.connect(bus);
-        o.start(at);
-        o.stop(at + duration + 0.01);
+        o.start(when);
+        o.stop(when + duration + 0.01);
       };
 
       // Lead voice: softer timbres on alternate passes.
@@ -545,28 +580,26 @@
       // Variation 3 doubles the lead with a warm triangle an octave below.
       if (variation === 3 && !rest && !isBreak) note(melodyFreq / 2, 0.145, "triangle", 0.02);
 
+      // The accompaniment counts beats, not melody steps, so a melody of an odd length
+      // can't cut its bar short when it loops.
+
       // Harmony on even beats: a fifth or an octave, both consonant with any note.
-      if (step % 2 === 0 && !isBreak && !rest && variation !== 2) {
+      if (musicStep % 2 === 0 && !isBreak && !rest && variation !== 2) {
         const harmonyMult = loop % 2 === 0 ? 2 : 1.5;
-        note(fold(melodyFreq * harmonyMult), 0.075, "triangle", 0.011, 0.018);
+        note(fold(melodyFreq * harmonyMult), 0.075, "triangle", 0.011);
       }
 
       // Bass on chord changes, busier on variation 2.
       const bassEvery = variation === 2 ? 2 : 4;
-      if (step % bassEvery === 0) {
+      if (musicStep % bassEvery === 0) {
         note(bassFreq, isBreak ? 0.35 : 0.25, "triangle", isBreak ? 0.024 : 0.032);
       }
 
       // Soft, low percussion tick on backbeats (skipped on variations 1 and 2 for breathing room).
-      if (step % 8 === 4 && !isBreak && (variation === 0 || variation === 3)) {
-        note(bassBase * 4, 0.05, "triangle", 0.012, 0.025);
+      if (musicStep % 8 === 4 && !isBreak && (variation === 0 || variation === 3)) {
+        note(bassBase * 4, 0.05, "triangle", 0.012);
       }
     } catch {}
-
-    musicStep++;
-    const baseTempo = getSong(stageSongKey()).tempo || 175;
-    const currentTempo = isBreak ? baseTempo + 50 : baseTempo;
-    musicTimer = setTimeout(musicTick, currentTempo);
   }
 
   function toggleMusic() {
