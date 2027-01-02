@@ -6,7 +6,7 @@
 .journal-stories { display: grid; gap: .65rem; text-align: left; }
 .storybook-buddy {
   padding: .7rem;
-  border: 1px solid var(--line-strong);
+  border: 0;
   border-radius: var(--radius-m, 12px);
   background: var(--panel);
 }
@@ -50,7 +50,7 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--muted);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
   padding-bottom: .7rem;
 }
 .story-reader-body {

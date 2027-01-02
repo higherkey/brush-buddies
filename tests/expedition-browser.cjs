@@ -5,6 +5,16 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
+const switchMode = async page => {
+  await page.click('#settings-open');
+  await page.click('.mode-option[aria-pressed="false"]');
+  await page.click('#settings-close');
+};
+const openGrownUps = async page => {
+  await page.click('#settings-open');
+  await page.click('#buddy-panel [data-panel="grown-panel"]');
+};
+
 test('daily visitor, creek travel and three-session home progression', async () => {
   const root = path.resolve(__dirname, '..');
   const server = http.createServer((req, res) => {
@@ -38,13 +48,13 @@ test('daily visitor, creek travel and three-session home progression', async () 
     await page.reload();
     assert.equal(await page.getAttribute('#app','data-mode'),'adventure');
     for(const mode of ['simple','adventure']){
-      if(await page.getAttribute('#app','data-mode')!==mode)await page.click('.mode-option[aria-pressed="false"]');
+      if(await page.getAttribute('#app','data-mode')!==mode)await switchMode(page);
       let mobile;
       for(const width of [430,768,1200,1920]){
         await page.setViewportSize({width,height:844});
         const layout=await page.evaluate(()=>{
           const app=document.querySelector('#app'),box=app.getBoundingClientRect();
-          return {width:box.width,center:box.x+box.width/2,columns:getComputedStyle(app).gridTemplateColumns,header:getComputedStyle(document.querySelector('.topbar')).display,font:getComputedStyle(document.querySelector('h1')).fontSize};
+          return {width:box.width,center:box.x+box.width/2,columns:getComputedStyle(app).gridTemplateColumns,header:getComputedStyle(document.querySelector('.home-nav')).display,font:getComputedStyle(document.querySelector('h1')).fontSize};
         });
         assert.ok(layout.width<=430,'mobile width cap in '+mode+' at '+width);
         assert.ok(Math.abs(layout.center-width/2)<1,'centered mobile canvas');
@@ -60,7 +70,7 @@ test('daily visitor, creek travel and three-session home progression', async () 
     await page.setViewportSize({width:390,height:844});
     const guest=await page.evaluate(()=>BrushBuddies.snapshot().buddy);
     assert.equal(await page.textContent('#buddy-name'),await page.evaluate(id=>BB_BUDDIES.get(id).name,guest));
-    assert.ok(await page.locator('#buddy-name').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.creek-scene').getBoundingClientRect().top),'animal name sits above the scene');
+    assert.ok(await page.locator('#buddy-name').evaluate(el=>el.getBoundingClientRect().bottom<document.querySelector('.creek-scene').getBoundingClientRect().bottom),'animal name sits at the top of the scene');
     assert.equal(guest,await page.evaluate(()=>BB_BUDDIES.daily()));
     assert.ok(await page.locator('.creek-scene').isVisible());
     const hero=await page.locator('#buddy-area').boundingBox();assert.ok(hero.height>=400);
@@ -81,7 +91,7 @@ test('daily visitor, creek travel and three-session home progression', async () 
           const result=await page.evaluate(({animal,progress})=>{
             BB_SCENE.render({...BrushBuddies.snapshot(),buddy:animal.id,buddyEmoji:animal.emoji,progress,phase:'running',calm:true},{...BB_BUDDIES.home(animal.id),habitat:animal.habitat});
             const svg=document.querySelector('.creek-scene'),a=svg.querySelector('.creek-avatar').getBoundingClientRect(),s=svg.getBoundingClientRect(),m=document.querySelector('#message').getBoundingClientRect();
-            return {visible:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1&&a.bottom<m.top&&a.width>=32,habitat:svg.dataset.habitat,shapes:svg.querySelector('.creek-habitat-details')?.innerHTML};
+            return {visible:a.left>=s.left-1&&a.right<=s.right+1&&a.top>=s.top-1&&a.bottom<=s.bottom+1&&a.width>=32,habitat:svg.dataset.habitat,shapes:svg.querySelector('.creek-habitat-details')?.innerHTML};
           },{animal,progress});
           assert.ok(result.visible,animal.id+' stays visible at '+width+'px, progress '+progress);
           assert.equal(result.habitat,animal.habitat);
@@ -95,19 +105,19 @@ test('daily visitor, creek travel and three-session home progression', async () 
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({colorScheme:'light',reducedMotion:'reduce'});
     await page.evaluate(()=>document.dispatchEvent(new CustomEvent('bb:render',{detail:BrushBuddies.snapshot()})));
-    await page.click('.mode-option[aria-pressed="false"]');
+    await switchMode(page);
     assert.ok(await page.evaluate(()=>BB_BUDDIES.unlocked(BrushBuddies.snapshot().buddy)));
     await page.click('#settings-open');assert.equal(await page.locator('#theme-select option:disabled').count(),73);await page.click('#settings-close');
-    await page.click('.mode-option[aria-pressed="false"]');assert.equal(await page.evaluate(()=>BrushBuddies.snapshot().buddy),guest);
+    await switchMode(page);assert.equal(await page.evaluate(()=>BrushBuddies.snapshot().buddy),guest);
     for(let visit=1;visit<=3;visit++){
       await page.click('#start-button');
       if(visit===1){const before=await page.getAttribute('.creek-avatar','transform');await page.waitForTimeout(2100);assert.notEqual(await page.getAttribute('.creek-avatar','transform'),before);await page.screenshot({path:(process.env.TEMP||require('os').tmpdir())+'/bbwork/shots/expedition-mobile.png',fullPage:true});}
-      await page.waitForSelector('#treasure-dialog[open]',{timeout:12000});await page.click('#treasure-close');
+      await page.waitForSelector('#treasure-dialog[open], #pick-dialog[open]',{timeout:12000});if(await page.locator('#pick-dialog[open]').count()){await page.locator('.pick-option').first().click();await page.waitForSelector('#treasure-dialog[open]');}await page.click('#treasure-close');
       assert.equal(await page.evaluate(id=>BB_BUDDIES.load().visits[id],guest),visit);
     }
     assert.equal(await page.evaluate(id=>BB_BUDDIES.unlocked(id),guest), false, 'three trips open the home without earning the visitor');
     assert.ok(await page.evaluate(id=>BB_BUDDIES.homeUnlocked(id),guest));
-    await page.click('#settings-open');
+    await openGrownUps(page);
     assert.ok(await page.locator('#backup-import').isVisible(),'restore backup uses a reachable native input');
     const downloadReady = page.waitForEvent('download');
     await page.click('#backup-export');

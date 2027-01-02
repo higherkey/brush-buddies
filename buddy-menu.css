@@ -28,7 +28,7 @@
   inline-size: 100%;
   block-size: .375rem;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--line);
 }
 .buddy-meter i { display: block; block-size: 100%; background: var(--accent); }
@@ -48,8 +48,8 @@
   gap: .125rem;
   min-block-size: 112px;
   padding: .5rem .25rem;
-  border: 3px solid var(--line-strong);
-  border-radius: 1.25rem;
+  border: 0;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -96,8 +96,8 @@
   gap: .25rem;
   min-block-size: 80px;
   padding: .375rem .25rem;
-  border: 2px solid var(--line);
-  border-radius: 1rem;
+  border: 0;
+  border-radius: 8px;
   background: var(--panel);
   color: var(--ink);
   font: inherit;
@@ -128,8 +128,8 @@ html[data-scheme="dark"] .buddy-shadow > img { filter: brightness(0) invert(1); 
   margin-block-start: .625rem;
   padding: .625rem .5rem 0;
   border: 0;
-  border-block-start: 2px dashed var(--line-strong);
-  border-radius: 1rem 1rem 0 0;
+  border-block-start: 0;
+  border-radius: 8px 8px 0 0;
   background: var(--surface);
   cursor: pointer;
   touch-action: none;

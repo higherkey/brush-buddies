@@ -10,6 +10,21 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
   '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 
+// Camera settings are under Grown-ups, and the camera switch is on that page.
+const openCameraPage = async page => {
+  await page.locator('#buddy-panel [data-panel="grown-panel"]').click();
+  await page.locator('#grown-panel [data-panel="motion-panel"]').click();
+};
+const toggleCamera = async page => {
+  const dialog = page.locator('#settings-dialog');
+  if (!await dialog.evaluate(el => el.open)) {
+    await page.locator('#settings-open').click();
+    await openCameraPage(page);
+  }
+  await page.locator('#motion-toggle').click();
+  if (await dialog.evaluate(el => el.open)) await page.keyboard.press('Escape');
+};
+
 test('real MediaPipe worker, camera UI, timer integration, offline assets and mobile layout', { timeout: 180000 }, async () => {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -66,7 +81,7 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     check(await page.locator('#motion-auto-pause').isChecked() === false, 'Assist defaults to normal timer');
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'true', null, { timeout: 45000 });
     await page.waitForFunction(() => document.querySelector('#motion-diagnostics').textContent.includes('Face tracked'), null, { timeout: 15000 });
     check(true, 'real bundled MediaPipe detects the public portrait in the worker');
@@ -80,7 +95,7 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
     await page.locator('#motion-calibrate').click();
     check(await page.locator('#motion-status').textContent().then(t => t.includes('Hold still')), 'calibration gives quiet phase instruction');
     await page.locator('#settings-open').click();
-    await page.locator('[data-panel="motion-panel"]').click();
+    await openCameraPage(page);
     await page.locator('#motion-target').selectOption('manual');
     check(await page.locator('#manual-target-controls').isVisible(), 'manual controls visible');
     await page.locator('#motion-target-size').fill('80');
@@ -96,7 +111,7 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
     await page.waitForTimeout(700);
     check((await page.evaluate(() => window.BrushBuddies.snapshot())).phase === 'motion-paused', 'strict calibration cannot resume from queued motion');
     await page.locator('#settings-open').click();
-    await page.locator('[data-panel="motion-panel"]').click();
+    await openCameraPage(page);
     await page.locator('#motion-sensitivity').selectOption('high');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.BrushBuddies.snapshot().phase === 'running', null, { timeout: 8000 });
@@ -108,36 +123,36 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
     check((await page.evaluate(() => window.BrushBuddies.snapshot())).phase !== 'running', 'stage selection cannot override user pause');
     check(await page.locator('#pause-button-label').textContent() === 'Start brushing', 'unarmed strict target offers an explicit start');
     await page.locator('#settings-open').click();
-    await page.locator('[data-panel="motion-panel"]').click();
+    await openCameraPage(page);
     await page.locator('#motion-brush-type').selectOption('electric');
     check(await page.locator('#motion-auto-pause').isDisabled(), 'electric brush cannot enable strict motion gating');
     await page.keyboard.press('Escape');
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     check(await page.evaluate(() => window.__tracks.every(track => track.readyState === 'ended')), 'camera off stops every track');
     check(await page.locator('#camera-view').isHidden(), 'camera preview hidden after off');
     await page.locator('#start-button').click();
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'true');
     await page.evaluate(() => window.__tracks.at(-1).dispatchEvent(new Event('ended')));
     check((await page.evaluate(() => window.BrushBuddies.snapshot())).phase === 'running', 'Assist camera failure does not pause normal timer');
     check(await page.evaluate(() => window.__tracks.every(track => track.readyState === 'ended')), 'camera failure releases all tracks');
     await page.locator('#reset-button').click();
     await page.locator('#settings-open').click();
-    await page.locator('[data-panel="motion-panel"]').click();
+    await openCameraPage(page);
     await page.locator('#motion-brush-type').selectOption('manual');
     await page.locator('#motion-auto-pause').check();
     await page.keyboard.press('Escape');
     await page.evaluate(() => { window.__cameraMode = 'blank'; });
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'true');
     await page.locator('#pause-button').click(); // arm strict wait
     await page.locator('#pause-button').click(); // user pauses strict wait
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.locator('#pause-button').click();
     check((await page.evaluate(() => window.BrushBuddies.snapshot())).phase === 'running', 'camera off while strict wait paused resumes a normal timer');
     await page.locator('#reset-button').click();
     await page.evaluate(() => { window.__holdPermission = true; });
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.waitForFunction(() => typeof window.__releasePermission === 'function');
     await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); window.__holdPermission = false; window.__releasePermission(); });
     await page.waitForTimeout(300);
@@ -157,20 +172,21 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
       return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
     });
     await page.locator('#settings-open').click();
-    await page.locator('[data-panel="motion-panel"]').click();
+    await openCameraPage(page);
     await page.locator('#motion-replay').setInputFiles({ name: 'local-test.webm', mimeType: 'video/webm', buffer: Buffer.from(clip) });
     await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'true');
     await page.waitForFunction(() => document.querySelector('#motion-diagnostics').textContent.includes('Local test video'));
     check(await page.evaluate(() => document.querySelector('#motion-preview').srcObject === null), 'local replay uses no camera stream');
     await page.locator('#settings-open').click();
-    await page.locator('[data-panel="motion-panel"]').click();
+    await openCameraPage(page);
+    await page.locator('#motion-panel .panel-back').click();
     await page.locator('#settings-reset').click();
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('#motion-status').textContent.includes('Bring your face'));
     check(await page.locator('#motion-target').inputValue() === 'auto', 'Settings Reset updates active worker target');
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); }; });
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.waitForFunction(() => document.querySelector('#motion-status').textContent.includes('permission was denied'));
     check(await page.locator('#motion-toggle').isEnabled(), 'permission denial leaves Camera control usable');
     await page.locator('#start-button').click();
@@ -185,16 +201,16 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
     check(cached.some(p => p.endsWith('.wasm')), 'WASM cached for offline tracking');
     await context.setOffline(true);
     await page.reload();
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'true', null, { timeout: 45000 });
     check(true, 'real worker starts offline after first camera use');
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await context.setOffline(false);
     for (const width of [360, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow at ' + width);
       await page.locator('#settings-open').click();
-      await page.locator('[data-panel="motion-panel"]').click();
+      await openCameraPage(page);
       check(await page.evaluate(() => document.querySelector('#settings-dialog').scrollWidth <= document.querySelector('#settings-dialog').clientWidth), 'camera controls fit at ' + width);
       await page.keyboard.press('Escape');
     }
@@ -207,7 +223,7 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
     });
     await page.reload();
     await page.evaluate(() => { window.__cameraMode = 'motion'; });
-    await page.locator('#motion-toggle').click();
+    await toggleCamera(page);
     await page.waitForFunction(() => document.querySelector('#motion-toggle').getAttribute('aria-pressed') === 'true');
     await page.locator('#pause-button').click();
     await page.waitForFunction(() => window.BrushBuddies.snapshot().phase === 'break');
@@ -220,7 +236,7 @@ test('real MediaPipe worker, camera UI, timer integration, offline assets and mo
     await page.waitForTimeout(500);
     await page.locator('#pause-button').click();
     await page.locator('#settings-open').click();
-    await page.locator('[data-panel="motion-panel"]').click();
+    await openCameraPage(page);
     await page.locator('#motion-brush-type').selectOption('electric');
     check((await page.evaluate(() => window.BrushBuddies.snapshot())).phase === 'break', 'switching from strict wait to Assist preserves unfinished break');
     await page.keyboard.press('Escape');

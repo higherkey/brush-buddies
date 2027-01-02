@@ -5,6 +5,19 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
+// The Trail/Timer switch lives on the first settings page.
+const switchMode = async (page, button = '.mode-option[aria-pressed="false"]') => {
+  await page.click('#settings-open');
+  await page.click(button);
+  await page.click('#settings-close');
+};
+
+// Backup, camera, story text and advanced tools are behind Grown-ups.
+const openGrownUps = async page => {
+  await page.click('#settings-open');
+  await page.click('#buddy-panel [data-panel="grown-panel"]');
+};
+
 test('timer milestones, hidden actions, trail taps, and collectible stories work in the app', async () => {
   const root = path.resolve(__dirname, '..');
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
@@ -69,13 +82,15 @@ test('timer milestones, hidden actions, trail taps, and collectible stories work
     await page.selectOption('#appearance-select', 'dark');
     await waitUnlocked('lizard');
     await page.click('#settings-close');
+    await openGrownUps(page);
+    await page.click('#grown-panel [data-panel="motion-panel"]');
     await page.click('#motion-toggle');
     await waitUnlocked('owl');
     await page.evaluate(() => document.querySelector('#studio-link').addEventListener('click', event => event.preventDefault(), { once: true }));
     await page.click('#studio-link');
     await waitUnlocked('eagle');
 
-    await page.click('.mode-option[aria-pressed="false"]');
+    await switchMode(page);
     assert.match(await page.textContent('#buddy-status'), /· 5\/15 brushes$/);
     await page.click('#start-button');
     assert.ok(await page.locator('#trail-encounter').isHidden());
@@ -101,7 +116,7 @@ test('timer milestones, hidden actions, trail taps, and collectible stories work
     await page.reload();
     const discovered = ['dog', 'koala', 'lizard', 'owl', 'eagle', 'ladybug', 'mouse'];
     for (const buddy of discovered) assert.equal(await unlocked(buddy), true);
-    await page.click('#settings-open');
+    await openGrownUps(page);
     const downloadReady = page.waitForEvent('download');
     await page.click('#backup-export');
     const backup = await (await downloadReady).path();

@@ -55,8 +55,10 @@
     updateMarkers(x, moving);
     // The camera keeps the next goal in view; the sky stays put and the horizon drifts.
     const aspect = backdrop.clientHeight > 0 && backdrop.clientWidth > 0 ? backdrop.clientWidth / backdrop.clientHeight : 2;
-    const width = Math.min(1000, 500 * aspect);
-    const height = Math.min(500, 1000 / aspect);
+    // A tall phone screen moves in closer, so the animal is the thing you see.
+    const zoom = aspect < 1.2 ? 0.68 : 1;
+    const width = Math.min(1000, 500 * aspect) * zoom;
+    const height = Math.min(500, 1000 / aspect) * zoom;
     // With friends behind, the camera looks back far enough to keep the last one in view.
     const last = friends.length ? x - FRIEND_GAP * friends.length - 45 : Infinity;
     const cameraX = Math.max(Math.min(0, last), Math.min(track.width - width, x - width * 0.32, last));
