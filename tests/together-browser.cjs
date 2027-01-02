@@ -11,7 +11,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const SYNC = process.env.SYNC_URL || 'http://127.0.0.1:8787/toothpaws-sync';
 const shots = process.env.SHOTS_DIR;
 
-test('friends share the main phone’s timer, walk its trail, earn badges and survive drop-outs', { timeout: 120000 }, async () => {
+// A static server, a browser and phones with their own storage.
+async function world() {
   const root = path.resolve(__dirname, '..');
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -26,9 +27,7 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const app = 'http://127.0.0.1:' + server.address().port + '/';
   const errors = [];
-  let browser;
-  try {
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE || undefined });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE || undefined });
     async function phone(theme, seconds, extra = {}) {
       const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
       await context.route('**/sync-config.js*', route => route.fulfill({ contentType: 'text/javascript', body: `window.BB_SYNC_CONFIG={url:${JSON.stringify(SYNC)}};` }));
@@ -64,6 +63,16 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
       for (const animal of animals) await page.click(`#together-keys button:nth-child(${1 + ['cat', 'dog', 'bunny', 'fox', 'penguin', 'lion', 'frog', 'owl', 'elephant', 'octopus', 'turtle', 'whale'].indexOf(animal)})`);
     };
 
+    const close = async () => {
+      await browser.close();
+      server.close();
+    };
+    return { app, errors, phone, shot, snap, host, join, close };
+}
+
+test('friends share the main phone’s timer, walk its trail, earn badges and survive drop-outs', { timeout: 120000 }, async () => {
+  const { app, errors, phone, shot, snap, host, join, close } = await world();
+  try {
     const main = await phone('cat', 8, { experience: 'adventure' });
     const friend = await phone('bunny', 30);
     const code = await host(main.page);
@@ -132,7 +141,7 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
     await friend.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()));
     await friend.page.click('#start-button');
     assert.equal((await snap(friend.page)).stageSeconds, 30, 'the next solo brush uses this phone’s own stages');
-    assert.equal(await friend.page.textContent('#music-toggle'), '♫ Music on');
+    assert.equal(await friend.page.textContent('#music-toggle'), 'Music on');
     assert.equal(await friend.page.locator('#settings-open').isDisabled(), false);
 
     // A shared link joins by itself, and a friend who drops out leaves the trail.
@@ -181,7 +190,7 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
     await target.page.waitForFunction(() => BrushBuddies.snapshot().phase === 'done');
     await target.page.click('#together-leave');
     assert.equal(await target.page.locator('#settings-open').isDisabled(), false, 'leaving after a brush gives settings back');
-    assert.equal(await target.page.textContent('#music-toggle'), '♫ Music on');
+    assert.equal(await target.page.textContent('#music-toggle'), 'Music on');
 
     // Half seconds, which settings allow, still share.
     const half = await phone('cat', 12.5);
@@ -191,7 +200,68 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
     assert.equal((await snap(halfFriend.page)).stageSeconds, 13);
     assert.deepEqual(errors, []);
   } finally {
-    await browser?.close();
-    server.close();
+    await close();
+  }
+});
+
+test('every phone shows the whole group, and a reload carries the brush on', { timeout: 120000 }, async () => {
+  const { errors, phone, shot, snap, host, join, close } = await world();
+  const trail = page => page.locator('.creek-friend image').evaluateAll(images =>
+    images.map(image => image.getAttribute('href').split('/').pop().replace('.svg', '')).sort().join());
+  try {
+    const stages = { experience: 'adventure' };
+    const main = await phone('cat', 30, stages);
+    const one = await phone('bunny', 30, stages);
+    const two = await phone('dog', 30, stages);
+    const code = await host(main.page);
+    await join(one.page, code);
+    await join(two.page, code);
+    await main.page.waitForFunction(() => document.querySelectorAll('#together-joined img').length === 2);
+    await main.page.click('#together-go');
+    await main.page.click('#start-button');
+    for (const [{ page }, others] of [[main, 'bunny,dog'], [one, 'cat,dog'], [two, 'bunny,cat']]) {
+      await page.waitForFunction(() => BrushBuddies.snapshot().phase === 'running');
+      await page.waitForFunction(() => document.querySelectorAll('.creek-friend').length === 2);
+      assert.equal(await trail(page), others, 'the other two walk this phone’s trail');
+      assert.equal(await page.locator('#together-faces img').count(), 2);
+    }
+    assert.match(await one.page.textContent('#together-status'), /Tobee, Scout|Scout, Tobee/);
+    await main.page.waitForTimeout(3000);
+    await shot(one.page, '8-joined-sees-group');
+
+    // The main phone reloads by accident: same code, same brush, paused until someone taps.
+    const before = await snap(main.page);
+    await main.page.reload();
+    await main.page.waitForFunction(() => BrushBuddies.snapshot().phase === 'paused');
+    const kept = await snap(main.page);
+    assert.equal(kept.sessionId, before.sessionId);
+    assert.ok(kept.sessionElapsed >= before.sessionElapsed, `${kept.sessionElapsed} after ${before.sessionElapsed}`);
+    assert.match(await main.page.textContent('#message'), /Welcome back/);
+    await shot(main.page, '9-main-back');
+    for (const { page } of [one, two]) {
+      await page.waitForFunction(() => document.querySelector('#app').classList.contains('following') && BrushBuddies.snapshot().phase === 'paused', null, { timeout: 40000 });
+    }
+    await main.page.waitForFunction(() => document.querySelectorAll('.creek-friend').length === 2, null, { timeout: 15000 });
+    await main.page.click('#pause-button');
+    await one.page.waitForFunction(() => BrushBuddies.snapshot().phase === 'running');
+
+    // A joined phone reloads: it finds its way back and keeps its own saved stages.
+    await main.page.waitForTimeout(2000);
+    await one.page.reload();
+    await one.page.waitForFunction(() => document.querySelector('#app').classList.contains('following'), null, { timeout: 20000 });
+    await one.page.waitForFunction(() => document.querySelectorAll('.creek-friend').length === 2);
+    const [a, b] = await Promise.all([snap(main.page), snap(one.page)]);
+    assert.ok(Math.abs(a.sessionElapsed - b.sessionElapsed) <= 1, `clocks ${a.sessionElapsed} and ${b.sessionElapsed}`);
+    assert.equal(await one.page.evaluate(() => JSON.parse(localStorage.getItem('brushBuddiesSettingsV2')).stages.map(s => s.name).join()), 'Top teeth,Bottom teeth');
+
+    // Leaving on purpose is remembered too.
+    await two.page.click('#together-leave');
+    await two.page.reload();
+    await two.page.waitForSelector('#together-open:not([hidden])');
+    assert.equal(await two.page.locator('#together-bar').isHidden(), true);
+    await one.page.waitForFunction(() => document.querySelectorAll('.creek-friend').length === 1, null, { timeout: 15000 });
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
   }
 });

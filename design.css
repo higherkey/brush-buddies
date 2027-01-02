@@ -1,0 +1,287 @@
+/* The whole look, loaded last: one screen with no scrolling, no outlines or
+   pills, tight spacing, and what matters up front. */
+
+.ui-icon { inline-size: 24px; block-size: 24px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Home: trail, timer, Start, then the ways to everything else ---- */
+html, body { margin: 0; padding: 0; }
+body { min-block-size: 100dvh; }
+#app.app {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 430px;
+  block-size: 100dvh;
+  min-block-size: 0;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#app.app #unlock-status { flex: 0 0 auto; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; border-radius: 0; background: var(--ink); color: var(--surface); font-weight: 800; text-align: center; }
+
+#app.app .buddy-area {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: hidden;
+  text-align: start;
+}
+#app.app .adv-scene { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; min-block-size: 0; max-block-size: none; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; }
+#app.app .adv-backdrop { border-radius: 0; }
+/* Words sit on the scene with a soft edge of the page colour so they read on any sky. */
+#app.app .buddy-area > :is(.visitor-label, .buddy-name, .speech, .adv-bar) {
+  position: relative;
+  z-index: 2;
+  order: 0;
+  inline-size: auto;
+  max-inline-size: 85%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: start;
+  text-shadow: 0 0 4px var(--surface), 0 0 4px var(--surface), 0 0 10px var(--surface), 0 0 10px var(--surface);
+  pointer-events: none;
+}
+#app.app .buddy-area > .buddy-name { order: -2; font-size: 1.5rem; line-height: 1.15; }
+#app.app .buddy-area > .visitor-label { order: -3; font-size: .75rem; font-weight: 800; }
+#app.app .buddy-area > .adv-bar { order: -1; display: flex; }
+#app.app .adv-place { padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font-size: .8125rem; font-weight: 800; }
+#app.app .buddy-area > .speech { order: 1; margin-block-start: 4px; font-size: .875rem; font-weight: 800; line-height: 1.35; }
+#app.app .speech::before, #app.app .speech::after { content: none; }
+#app.app .buddy-status, #app.app .floaty { display: none; }
+
+#app.app .together-bar { position: absolute; z-index: 3; inset-inline: 8px; inset-block-end: 8px; inline-size: auto; padding: 4px 8px; border-radius: 8px; background: var(--surface); }
+
+/* Timer view: the buddy is the picture. */
+#app.app[data-mode="simple"] .buddy-area { align-items: center; text-align: center; }
+#app.app[data-mode="simple"] .buddy-area > :is(.buddy-name, .speech) { align-self: center; text-align: center; }
+#app.app[data-mode="simple"] .buddy { order: 2; flex: 1 1 0; display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: auto; min-block-size: 0; margin: 0; background: none; box-shadow: none; border: 0; }
+#app.app[data-mode="simple"] .buddy-emoji { display: flex; align-items: flex-end; justify-content: center; block-size: 100%; max-block-size: 240px; }
+#app.app[data-mode="simple"] .buddy-emoji img { inline-size: auto; block-size: 100%; max-block-size: 240px; aspect-ratio: 1; }
+
+/* ---- Timer dock ---- */
+#app.app .timer-card {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "total reset" "title stage" "zones zones" "go go";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+  margin: 0;
+  padding: 8px 16px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+}
+#app.app .total-row { grid-area: total; display: block; margin: 0; padding: 0; border: 0; }
+#app.app #status-text, #app.app .stage-hint, #app.app .timer-ring svg, #app.app .timer-caption { display: none; }
+#app.app #total-time { display: block; color: var(--ink); font: 600 clamp(2.75rem, 9dvh, 4rem)/1 Fredoka, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+#app.app .zone-title { grid-area: title; margin: 0; font-size: 1.125rem; text-align: start; }
+#app.app .timer-ring { grid-area: stage; display: flex; align-items: center; justify-content: flex-end; inline-size: auto; min-inline-size: 48px; block-size: auto; min-block-size: 32px; margin: 0; border-radius: 6px; background: none; box-shadow: none; cursor: pointer; }
+#app.app .timer-readout { position: static; display: block; transform: none; inset: auto; }
+#app.app .timer-time { color: var(--muted); font-size: 1.125rem; }
+
+#app.app .zone-track { grid-area: zones; display: flex; gap: 4px; margin: 0; padding: 0; background: none; border: 0; overflow: visible; }
+#app.app .zone-track::before { content: none; }
+#app.app .zone {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  inline-size: auto;
+  min-inline-size: 0;
+  block-size: 48px;
+  min-block-size: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font: 800 .75rem/1.2 Nunito, system-ui, sans-serif;
+  transform: none;
+}
+#app.app .zone-name { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app.app .zone::after { content: ""; position: static; display: block; flex: 0 0 auto; inline-size: 100%; block-size: 8px; margin: 0; padding: 0; border: 0; border-radius: 3px; background: var(--line); transform: none; }
+#app.app .zone.active { color: var(--ink); background: none; }
+#app.app .zone.active::after { content: ""; background: var(--orange, #ff8a4c); }
+#app.app .zone.done { background: none; color: var(--ink); }
+#app.app .zone.done::after { content: ""; background: var(--ink); }
+#app.app .zone.dragging { background: var(--panel); }
+
+#app.app .timer-controls { display: contents; }
+#app.app .timer-controls > button { min-inline-size: 48px; margin: 0; border: 0; border-radius: 8px; box-shadow: none; }
+#app.app :is(#start-button, #pause-button) { grid-area: go; display: flex; align-items: center; justify-content: center; gap: 12px; inline-size: 100%; min-block-size: 60px; margin-block-start: 4px; font: 600 1.375rem Fredoka, system-ui, sans-serif; }
+#app.app #start-button { background: #ff8a4c; color: #3a1c08; }
+#app.app #reset-button { grid-area: reset; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-block-size: 48px; padding: 4px 8px; background: none; color: var(--ink); font: 800 .75rem Nunito, system-ui, sans-serif; }
+#app.app #reset-button[hidden], #app.app .timer-controls > button[hidden] { display: none; }
+#app.app.following :is(#start-button, #pause-button, #reset-button) { display: none; }
+
+/* Drawn icons in place of text symbols, which some phones turn into emoji. */
+#app.app :is(#start-button-icon, #pause-button-icon, #reset-button > span[aria-hidden]) { inline-size: 24px; block-size: 24px; overflow: hidden; font-size: 0; background: currentColor; -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
+#app.app #start-button-icon, #app.app #pause-button-icon { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4l13 8-13 8z'/%3E%3C/svg%3E"); }
+#app.app #pause-button[aria-label="Pause brushing"] #pause-button-icon { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h4v16H6zM14 4h4v16h-4z'/%3E%3C/svg%3E"); }
+#app.app #start-button.again #start-button-icon, #app.app #reset-button > span[aria-hidden] { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 3-6.2M4 3v5h5'/%3E%3C/svg%3E"); }
+
+/* ---- Bottom bar ---- */
+#app.app .home-nav { flex: 0 0 auto; display: flex; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+#app.app .home-nav .nav-button {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-inline-size: 0;
+  min-block-size: 56px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: 800 .75rem Nunito, system-ui, sans-serif;
+  cursor: pointer;
+}
+#app.app .home-nav .nav-button[hidden] { display: none; }
+#app.app .home-nav .nav-button:disabled { opacity: .4; cursor: default; }
+#app.app .home-nav #buddy-menu-face { display: none; }
+#app.app .home-nav .buddy-pill-label { display: inline; }
+#app.app .home-nav .journal-badge { position: absolute; inset-block-start: 4px; inset-inline-start: calc(50% + 6px); min-inline-size: 16px; block-size: 16px; padding-inline: 4px; border-radius: 4px; background: #ff8a4c; color: #3a1c08; font-size: .625rem; line-height: 16px; }
+#app.app .home-nav .journal-badge:empty { display: none; }
+#app.app #music-toggle::before { content: ""; inline-size: 24px; block-size: 24px; background: currentColor; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E"); -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; }
+#app.app #music-toggle[aria-pressed="false"] { color: var(--muted); }
+
+/* Camera preview takes room from the trail, never a scroll. */
+#app.app .camera-view { flex: 0 1 auto; min-block-size: 0; margin: 0; padding: 4px 16px; border: 0; overflow: auto; }
+#app.app .camera-view .camera-frame { max-block-size: 24dvh; margin-inline: auto; }
+#app.app .camera-view :is(.camera-heading, .camera-diagnostics) { display: none; }
+
+/* ---- Every pop-up: flat, no outlines ---- */
+.settings-dialog, .settings-dialog .settings-shell { border: 0; box-shadow: none; }
+.settings-dialog :is(.eyebrow) { display: none; }
+.settings-dialog :is(.icon-button, .close-button) { border: 0; background: none; box-shadow: none; }
+.settings-dialog :is(.quick-button, .secondary-button, .step-button) { border: 0; border-radius: 6px; background: var(--panel); box-shadow: none; color: var(--ink); }
+.settings-dialog :is(input:not([type="checkbox"]):not([type="range"]), textarea, select) { border: 0; border-radius: 6px; background-color: var(--panel); box-shadow: none; }
+.settings-dialog :is(input, textarea, select, button, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.settings-dialog .setting-group { margin: 0; padding: 12px 0; border: 0; background: none; }
+
+/* Settings and Journal fill the screen. */
+#settings-dialog, #journal-dialog { box-sizing: border-box; inline-size: 100%; max-inline-size: 430px; block-size: 100dvh; max-block-size: 100dvh; margin: 0 auto; padding: 0; border-radius: 0; background: var(--surface); }
+#settings-dialog .settings-shell, #journal-dialog .settings-shell { box-sizing: border-box; inline-size: 100%; min-block-size: 100%; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 16px 16px; border-radius: 0; background: var(--surface); }
+#settings-dialog .settings-shell { display: flex; flex-direction: column; }
+#settings-dialog .settings-header, #journal-dialog .settings-header { display: flex; align-items: center; justify-content: space-between; min-block-size: 56px; margin: 0; padding: 0; border: 0; }
+
+/* Settings: one short list; the rest is a tap away. */
+#settings-dialog .settings-panel { padding: 0; }
+#settings-dialog:has(.settings-panel.active:not(#buddy-panel)) #settings-title { visibility: hidden; }
+#settings-dialog .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; inline-size: 100%; min-block-size: 56px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font: 800 1.0625rem Nunito, system-ui, sans-serif; text-align: start; }
+#settings-dialog button.list-row { cursor: pointer; }
+#settings-dialog .list-row > select { inline-size: auto; max-inline-size: 60%; min-block-size: 48px; padding-inline: 8px; background-color: transparent; color: var(--muted); font-weight: 800; text-align: end; text-align-last: end; }
+#settings-dialog .row-value { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .875rem; }
+#settings-dialog .list-gap { block-size: 16px; }
+#settings-dialog .panel-head { display: flex; align-items: center; gap: 4px; block-size: 56px; margin: -56px 56px 4px -8px; }
+#settings-dialog .panel-head h3 { margin: 0; font-size: 1.25rem; }
+#settings-dialog .panel-back { display: flex; align-items: center; justify-content: center; inline-size: 48px; block-size: 48px; min-inline-size: 48px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--ink); cursor: pointer; }
+#settings-dialog .mode-switch { display: flex; gap: 2px; padding: 3px; border: 0; border-radius: 8px; background: var(--panel); }
+#settings-dialog .mode-option { min-inline-size: 64px; min-block-size: 44px; justify-content: center; border: 0; border-radius: 6px; box-shadow: none; font-size: .875rem; }
+#settings-dialog .mode-option[aria-pressed="true"] { background: var(--ink); color: var(--surface); box-shadow: none; }
+#settings-dialog .mode-option span:last-child { display: inline; }
+#settings-dialog .settings-actions { position: sticky; inset-block-end: 0; display: flex; margin: auto 0 0; padding: 12px 0 env(safe-area-inset-bottom); border: 0; background: var(--surface); }
+#settings-dialog #settings-save { inline-size: 100%; min-block-size: 52px; border-radius: 8px; box-shadow: none; }
+#settings-dialog .account-row .text-button { min-block-size: 56px; padding: 0; font: 800 1.0625rem Nunito, system-ui, sans-serif; text-decoration: none; }
+#settings-dialog .about-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 12px; color: var(--muted); font-size: .75rem; }
+#settings-dialog .about-links .text-button { min-block-size: 48px; }
+#settings-dialog #motion-toggle { inline-size: 100%; min-block-size: 52px; }
+
+/* Brushing steps: one row each, extras folded away. */
+#settings-dialog .stage-editor { display: grid; gap: 4px; }
+#settings-dialog .stage-edit-card { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#settings-dialog .stage-edit-heading { display: grid; grid-template-columns: 40px minmax(0, 1fr) 48px 44px 48px; align-items: center; gap: 4px; }
+#settings-dialog .stage-drag-handle { display: flex; align-items: center; justify-content: center; inline-size: 40px; block-size: 48px; padding: 0; border: 0; background: none; box-shadow: none; }
+#settings-dialog .stage-edit-heading input { min-inline-size: 0; inline-size: 100%; block-size: 48px; margin: 0; padding: 0 8px; font-weight: 800; }
+#settings-dialog .stage-edit-heading .stage-name-input { background-color: transparent; }
+#settings-dialog .stage-edit-heading .stage-seconds-input { padding: 0; background-color: transparent; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+#settings-dialog .stage-seconds-input::-webkit-inner-spin-button { display: none; }
+#settings-dialog .step-button { inline-size: 48px; block-size: 48px; padding: 0; font-size: 1.25rem; cursor: pointer; }
+#settings-dialog .stage-more summary { display: flex; align-items: center; min-block-size: 44px; padding-inline-start: 44px; color: var(--muted); font-size: .8125rem; font-weight: 800; cursor: pointer; }
+#settings-dialog .stage-more[open] { padding-block-end: 12px; }
+#settings-dialog .stage-more > :not(summary) { margin-inline-start: 44px; }
+
+/* Journal: tabs as words, stickers by place. */
+#journal-dialog .journal-tabs { display: flex; gap: 24px; margin: 0 0 8px; padding: 0; border: 0; border-radius: 0; background: none; }
+#journal-dialog .journal-tab { display: flex; align-items: center; gap: 6px; inline-size: auto; min-block-size: 48px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: .9375rem; }
+#journal-dialog .journal-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -4px #ff8a4c; }
+#journal-dialog .journal-page { margin: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#journal-dialog .journal-page h3 { margin: 0 0 4px; font-size: 1.0625rem; text-align: start; }
+#journal-dialog .journal-list .sticker-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; }
+#journal-dialog .journal-list .sticker { inline-size: 100%; block-size: auto; min-inline-size: 0; min-block-size: 44px; aspect-ratio: 1; margin: 0; border: 0; border-radius: 8px; background: var(--panel); box-shadow: none; }
+#journal-dialog .journal-list .sticker.found { background: var(--r-soft, var(--panel)); box-shadow: none; }
+#journal-dialog .rarity-legend { display: none; }
+#journal-dialog .buddy-card, .together-badge { border: 0; border-radius: 8px; background: none; box-shadow: none; }
+#journal-dialog .buddy-card.current { background: var(--panel); }
+#journal-dialog .buddy-card.visitor { background: var(--accent-soft, var(--panel)); }
+#journal-dialog .buddy-card img { inline-size: 88px; block-size: 88px; }
+#journal-dialog .storybook-buddy { border: 0; box-shadow: none; }
+
+/* Buddies menu: pictures, not buttons. */
+.buddy-dialog .buddy-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.buddy-dialog .buddy-face, .buddy-dialog .buddy-face.visitor { border: 0; border-radius: 8px; background: none; box-shadow: none; }
+.buddy-dialog .buddy-face img { inline-size: 88px; block-size: 88px; }
+.buddy-dialog .buddy-face[aria-pressed="true"] { background: var(--panel); box-shadow: none; }
+.buddy-dialog .buddy-shadow { border: 0; border-radius: 8px; background: none; }
+.buddy-dialog .buddy-shadow[aria-expanded="true"] { background: var(--panel); }
+.buddy-dialog .buddy-more { border: 0; }
+
+.together-code li, .together-picks li, .together-key { border: 0; border-radius: 8px; background: var(--panel); }
+.pick-option { border-width: 0; border-radius: 8px; }
+
+/* The step bars: one mark per step, none of the old corner badges. */
+#app.app[data-mode] .zone:is(.active, .done)::after { position: static; inset: auto; content: ""; font-size: 0; }
+#app.app[data-mode] :is(#start-button, #pause-button) { justify-self: stretch; inline-size: 100%; max-inline-size: none; grid-column: 1 / -1; }
+#app.app .buddy-area > .speech { align-self: flex-start; }
+
+/* Short phones: a smaller dock, so the trail keeps its room. */
+@media (max-height: 660px) {
+  #app.app .timer-card { padding-block-start: 4px; row-gap: 0; }
+  #app.app #total-time { font-size: 2.5rem; }
+  #app.app .zone { block-size: 44px; min-block-size: 44px; }
+  #app.app :is(#start-button, #pause-button) { min-block-size: 52px; }
+  #app.app .home-nav .nav-button { min-block-size: 48px; }
+}
+
+/* A phone on its side: the trail on the left, everything to press on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app.app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); grid-template-rows: minmax(0, 1fr) auto auto; max-inline-size: none; }
+  #app.app .buddy-area { grid-column: 1; grid-row: 1 / -1; }
+  #app.app .camera-view { grid-column: 2; grid-row: 1; }
+  #app.app .timer-card { grid-column: 2; grid-row: 2; }
+  #app.app .home-nav { grid-column: 2; grid-row: 3; }
+}

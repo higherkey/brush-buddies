@@ -2,7 +2,7 @@
 .app, .app[data-mode="adventure"] { grid-template-areas: "top" "status" "buddy" "timer" "tools" "camera" "save" "footer"; }
 .session-tools { grid-area: tools; }
 .collection-save { grid-area: save; }
-.app .topbar { display: flex; gap: .5rem; padding-block-end: .5rem; border-block-end: 1px solid var(--line); }
+.app .topbar { display: flex; gap: .5rem; padding-block-end: .5rem; border-block-end: 0; }
 .app .top-actions { display: flex; inline-size: auto; }
 .app .top-actions .icon-button { inline-size: 48px; border: 0; }
 .brand { font-size: .75rem; letter-spacing: .08em; }

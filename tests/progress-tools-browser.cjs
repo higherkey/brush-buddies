@@ -3,6 +3,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 
+// Advanced tools are behind Grown-ups.
+const openGrownUps = async page => {
+  await page.click('#settings-open');
+  await page.click('#buddy-panel [data-panel="grown-panel"]');
+};
+
 test('mobile tools edit and undo guest progress without losing newer rewards',async()=>{
   const root=path.resolve(__dirname,'..');
   const server=http.createServer((req,res)=>{
@@ -30,11 +36,11 @@ test('mobile tools edit and undo guest progress without losing newer rewards',as
     assert.equal(await page.getAttribute('.creek-buddy','width'),'64');
     assert.equal(await page.textContent('#visitor-label'),"Today's visitor");
     assert.match(await page.textContent('#buddy-status'),/^Next buddy: .* · 0\/2 brushes$/);
-    assert.equal(await page.locator('.topbar button').count(),1,'only settings in header');
+    assert.equal(await page.locator('.home-nav #settings-open').count(),1,'settings in the bottom bar');
     assert.equal(await page.locator('.collection-save #backup-export').count(),0);
-    assert.ok((await page.locator('#start-button').boundingBox()).height<=49,'compact primary button');
+    assert.ok((await page.locator('#start-button').boundingBox()).height<=64,'compact primary button');
     async function openTools(code='brush-admin'){
-      await page.click('#settings-open');
+      await openGrownUps(page);
       if(!await page.locator('.progress-entry').evaluate(el=>el.open))await page.locator('.progress-entry summary').click();
       await page.fill('#progress-code',code);await page.locator('#progress-unlock button').click();
     }

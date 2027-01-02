@@ -13,10 +13,11 @@ Two-minute toothbrushing trails with an animal friend. A kid-friendly toothbrush
 ## Features
 
 - 75 animal buddies, including Tobee the Cat and Bubbles the Bunny as starters. Each other buddy has its own discovery, from brushing milestones to collectible stories, trail encounters, and secrets in the app.
-- Two experiences: a Simple timer, or Adventure Mode, where each brush is a short trip with scenery to explore and stickers to collect in a Field Journal (switch with the 🗺️ button or in Buddy settings)
+- Two experiences: a Simple timer, or Adventure Mode, where each brush is a short trip with scenery to explore and stickers to collect in a Field Journal (switch under Settings, Brushing view)
 - A Stories tab in the Field Journal: each of the 75 buddies has a story after their first completed adventure, and additional chapters unlock as more stories are authored
 
 - Customizable brushing stages: rename, change emoji, edit reminders, set each stage duration, add or remove stages
+- The first screen never scrolls: the trail, the time, one bar per step, Start, and a bottom bar for Buddies, Journal, Together, Music and Settings. Camera, account, backup and advanced tools are under Settings, Grown-ups.
 - Tap a stage to jump to it; touch and hold a stage on the main screen to reorder it
 - When every stage is done, one big **Brush again** button starts a fresh session; **Start over** restarts a session in progress
 - Separate settings submenus for Buddy, Stages, Timer & sounds, and Motion
@@ -71,6 +72,8 @@ The music is queued 0.6 seconds ahead on the audio clock, so drawing the trail c
 
 ## Brand
 
+The look is set in `design.css`, loaded last: no outlines or pill shapes, corners of 6 to 8px, drawn icons rather than emoji in the controls, and 48px touch targets. Animals whose emoji art is only a face sit on a drawn body and walk on a big-headed one (`adventure-avatar.js`; `animals/heads/` holds our own heads for three of them).
+
 - **Name:** Toothpaws: teeth plus paws. Every brush is a short trip with an animal friend.
 - **Mark:** a paw print whose big pad is a tooth, with orange toe beans and a mint sparkle. Source is `icon.svg`; `icons/icon-maskable.svg` is the padded version for Android's adaptive icons and `icons/icon-full.svg` the full-bleed version for iOS. The PNGs in `icons/` are rendered from these.
 - **Palette:** Pine `#1d4a3a`, Leaf `#2f8a5f`, Mint `#a8ebcf`, Sunrise `#ff8a4c`, Cream `#fffaf0`. Each buddy keeps its own accent for the timer ring and the active stage.
@@ -103,7 +106,7 @@ Adventure Mode is optional and can be switched on or off at any time without res
 - Animals that share a habitat get their own version of it: a different landmark, time of day, wiggle in the path, and birds, butterflies, a kite or falling leaves.
 - A buddy's home is the same place at golden hour, with their home on the horizon. Bubbles' clover burrow, a hollow tree, an igloo, a treehouse, a shell house and a cloud castle are some examples. Bunting, warm lights and fireflies complete it.
 - Finishing every stage awards a sticker for the Field Journal, with an occasional rare 🌟.
-- It's picture-first by default. Turn on **Story text** in Buddy settings to add a short line at each stop.
+- It's picture-first by default. Turn on **Story text** under Settings, Grown-ups to add a short line at each stop.
 - Journal progress is separate from timer settings, so "Reset settings" does not erase it. Sign in to save the collection across devices.
 
 ## Toothpaws Storybook
@@ -125,7 +128,7 @@ Tap any sticker in the Field Journal, or a treasure under a buddy, to open its c
 
 ## Buddy discoveries
 
-The **Buddies** button in the top bar opens the buddy menu, a picture-first sheet. It opens small: friends as big faces (today's visitor, marked ☀️, then recent picks), with a few shadows peeking from the bottom. Tapping or swiping that handle up expands it: friends gain paws for trips toward their home route and the treasures they kept, and buddies still to meet appear as shadows with a picture clue and a progress bar; a tap says the clue in words. The button waits while brushing. `tests/buddy-menu-browser.cjs` covers it.
+The **Buddies** button in the bottom bar opens the buddy menu, a picture-first sheet. It opens small: friends as big faces (today's visitor, marked ☀️, then recent picks), with a few shadows peeking from the bottom. Tapping or swiping that handle up expands it: friends gain paws for trips toward their home route and the treasures they kept, and buddies still to meet appear as shadows with a picture clue and a progress bar; a tap says the clue in words. The button waits while brushing. `tests/buddy-menu-browser.cjs` covers it.
 
 The Journal’s Buddies tab is available in both modes. A completed brush in either mode counts toward milestones, starting at 1, 5, 15, and 30. Other goals use visits, homes, and stickers. Finding certain stickers opens a short story about meeting the new buddy. A few trail friends only appear with a particular buddy, at a certain point in the walk, or under special conditions. Tap the animal in the scene to say hello. Camera Assist and other controls hide a few more discoveries.
 
@@ -137,7 +140,11 @@ Phones near each other can share one brush. The main phone runs the timer and pl
 
 **Joining.** The main phone shows four pictures and a square code. A friend taps the same pictures, scans the square code with their camera, or opens a link sent to them. A scanned or sent link opens in the browser, which on iPhone keeps separate progress from the home screen app, so tapping the pictures is the way to join from the installed app.
 
+**The group.** Every phone shows everyone: its own animal leads, and the others follow on its trail and in the strip under it.
+
 **Dropping out.** A friend who goes quiet leaves the trail after a few seconds. A phone that loses the main one carries its timer on by itself.
+
+**Closed by accident.** For ten minutes, reopening the app brings a half-done brush back, paused, and a phone that was brushing together rejoins with the same code. **Start over**, **Stop** and **Leave** forget it on purpose. The service worker opens the app without internet, so a solo brush comes back offline too. `node --test tests/resume-browser.cjs` checks this.
 
 **Privacy.** The relay passes on animal names from the built-in list, stage lengths, stage emoji and the timer position. No names, typed text, location or account details are sent. The relay logs nothing and stores only a room's random key, which it forgets a couple of minutes after everyone leaves.
 

@@ -15,7 +15,9 @@
   const BEAT = 2000; // how often each phone says it is still there
   const SILENT = 7000; // a phone quiet for this long has dropped out
   const RETRY = 3000;
-  const TRIES = 20; // about a minute of looking before giving up
+  const TRIES = 20; // about two minutes of looking before giving up
+  const SAVED = "brushBuddiesTogetherV1";
+  const REJOIN_MS = 10 * 60000; // how long a closed app still remembers who it was brushing with
 
   let role = null; // "host" (main phone) or "guest" (joined phone)
   let code = "";
@@ -27,6 +29,7 @@
   let wakeLock = null;
   const guests = new Map(); // main phone: id -> { buddy, seen }
   let party = []; // joined phone: everyone brushing, main phone first
+  let others = []; // joined phone: everyone but this phone's own animal
   let linked = false; // joined phone: mirroring right now
   let joined = false; // joined phone: has ever reached this main phone
   let heard = 0;
@@ -40,6 +43,26 @@
   const word = id => id.charAt(0).toUpperCase() + id.slice(1);
   const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   const friends = () => [...guests.values()].map(guest => guest.buddy);
+
+  // Closing or reloading the app by accident shouldn't end the brush together.
+  function remember() {
+    try {
+      localStorage.setItem(SAVED, JSON.stringify({ role, code, key: role === "host" ? key : undefined, at: Date.now() }));
+    } catch {}
+  }
+
+  function forget() {
+    try { localStorage.removeItem(SAVED); } catch {}
+  }
+
+  function recall() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED) || "null");
+      if (!saved || !(Date.now() - saved.at < REJOIN_MS) || !core.isCode(saved.code)) return null;
+      if (saved.role === "guest" || (saved.role === "host" && typeof saved.key === "string")) return saved;
+    } catch {}
+    return null;
+  }
 
   function picture(id, size = 40) {
     const img = document.createElement("img");
@@ -114,13 +137,16 @@
       leave(role === "host" ? "Couldn't reach Brush together. You can still brush here." : "Couldn't find the main phone. You can still brush here.");
       return;
     }
-    retry = setTimeout(connect, RETRY + random() * 1000); // phones shouldn't all retry at once
+    // Slower after the first few, so a family's phones stay under the relay's limit on joins.
+    // The jitter stops them all retrying at once.
+    retry = setTimeout(connect, (tries > 5 ? RETRY * 2 : RETRY) + random() * 1000);
     draw();
   }
 
   function closed(reason) {
     if (role === "host") {
-      if (reason === 4001) { code = core.randomCode(random); showCode(); connect(); }
+      if (reason === 4001) { code = core.randomCode(random); remember(); showCode(); connect(); }
+      else if (reason === 4002) leave("Brush together moved to another window.", true);
       else if (reason === 4005) leave("That was a long session. Start Brush together again.");
       else again();
       return;
@@ -154,6 +180,17 @@
     showFriends();
   }
 
+  // Every phone shows the whole group: its own animal leads and the others follow.
+  function showGroup(everyone) {
+    const next = [...everyone];
+    const mine = next.indexOf(app.snapshot().buddy, 1); // the first is the main phone's
+    if (mine > 0) next.splice(mine, 1);
+    window.BB_SCENE?.setFriends(next);
+    if (next.join() === others.join()) return;
+    others = next;
+    draw();
+  }
+
   function showFriends() {
     window.BB_SCENE?.setFriends(friends());
     draw();
@@ -180,15 +217,18 @@
     // Settings would edit the borrowed stages, so they close while following.
     if ($("settings-dialog").open) $("settings-dialog").close();
     app.follow(state);
+    showGroup(party);
     if (fresh) {
       if ($("together-dialog").open) $("together-dialog").close();
-      if (state.phase !== "done") app.say("You're in! Look for your buddy on the main phone.");
+      if (state.phase !== "done") app.say("You're in! The whole group is on your trail.");
       draw();
     }
   }
 
   function release() {
     linked = false;
+    others = [];
+    window.BB_SCENE?.setFriends([]);
     $("app").classList.remove("following");
     app.unfollow();
   }
@@ -201,6 +241,7 @@
   }
 
   function pulse() {
+    remember();
     const now = Date.now();
     const slept = now - lastBeat > SILENT; // this phone was asleep, so give everyone a moment
     lastBeat = now;
@@ -242,6 +283,7 @@
     code = core.randomCode(random);
     key = crypto.randomUUID();
     begin("host");
+    remember();
     connect();
     showCode();
   }
@@ -250,11 +292,24 @@
     leave();
     code = wanted;
     begin("guest");
+    remember();
     connect();
     status("Looking for the main phone…");
   }
 
-  function leave(message) {
+  // Back after a close or reload: the same code, and the same part in it.
+  function resume(saved) {
+    code = saved.code;
+    key = saved.key || "";
+    begin(saved.role);
+    joined = saved.role === "guest"; // keep looking if the main phone isn't back yet
+    connect();
+    $("together-open").hidden = false;
+    draw();
+  }
+
+  function leave(message, elsewhere) {
+    if (role && !elsewhere) forget();
     const was = role;
     role = null;
     clearInterval(beat);
@@ -392,11 +447,13 @@
     const bar = $("together-bar");
     bar.hidden = !role;
     if (!role) return;
-    $("together-faces").replaceChildren(...(role === "host" ? friends().map(id => picture(id, 36)) : []));
+    const here = role === "host" ? friends() : others;
+    $("together-faces").replaceChildren(...here.map(id => picture(id, 36)));
     const count = guests.size;
+    const names = "Brushing together: " + here.map(name).join(", ");
     $("together-status").textContent =
-      role === "host" ? (!socket ? "Reconnecting…" : count ? "Brushing together: " + friends().map(name).join(", ") : "Waiting for friends to join") :
-      linked ? "Brushing with the main phone" : "Looking for the main phone…";
+      role === "host" ? (!socket ? "Reconnecting…" : count ? names : "Waiting for friends to join") :
+      linked ? names : "Looking for the main phone…";
     $("together-show").hidden = role !== "host";
     $("together-leave").textContent = role === "host" ? "Stop" : "Leave";
     if (role === "host" && $("together-dialog").open) {
@@ -444,6 +501,9 @@
     leave();
     app.say("Brushing on your own now.");
   });
+
+  const saved = core.joinCode(location.search) ? null : recall();
+  if (saved) resume(saved);
 
   // The button only appears once the relay answers, so nothing shows before it is set up.
   fetch(relay + "/health", { cache: "no-store" })

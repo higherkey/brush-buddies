@@ -843,7 +843,7 @@
     const page = document.createElement("section");
     page.className = "journal-page together-page";
     const h = document.createElement("h3");
-    h.textContent = "🤝 Brushing together · " + earned.length + "/" + together.BADGES.length;
+    h.textContent = "Brushing together · " + earned.length + "/" + together.BADGES.length;
     const list = document.createElement("ul");
     list.className = "together-badges";
     list.append(...together.BADGES.map(badge => {
@@ -870,9 +870,9 @@
     const buddy = api()?.snapshot().buddy;
     // Shared places, then homes the child has visited or the current buddy's home.
     const pages = ALL.filter(d => !d.id.startsWith("home-") || d.id === "home-" + buddy || d.stickers.some(st => store.stickers[st.id]));
-    const list = pages.map(d => journalPage(d.emoji + " " + d.name, d.stickers));
-    if (store.stickers[RARE.id]) list.push(journalPage("✨ Lucky finds", [RARE]));
-    if (COLLECTION && window.BB_TOGETHER_CORE) list.unshift(togetherPage());
+    const list = pages.map(d => journalPage(d.name, d.stickers));
+    if (store.stickers[RARE.id]) list.push(journalPage("Lucky finds", [RARE]));
+    if (COLLECTION && window.BB_TOGETHER_CORE) list.push(togetherPage());
     $("journal-list").replaceChildren(...list);
     $("journal-tab-buddies").hidden = !COLLECTION;
     if (COLLECTION) renderBuddies();

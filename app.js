@@ -148,9 +148,9 @@
   }
 
   function songOptions() {
-    const list = [["", "Use default music"], ["silent", "🔇 No music this stage"]];
+    const list = [["", "Use default music"], ["silent", "No music this stage"]];
     Object.keys(SONGS).forEach(k => list.push([k, SONGS[k].name]));
-    list.push(["custom", "🎹 My Melody"]);
+    list.push(["custom", "My Melody"]);
     return list;
   }
 
@@ -180,6 +180,8 @@
   };
 
   const KEY = "brushBuddiesSettingsV2";
+  const RESUME_KEY = "brushBuddiesResumeV1";
+  const RESUME_MS = 10 * 60000; // after this long a half-done brush is forgotten
   const CIRC = 2 * Math.PI * 99;
   const GRACE = 2500;
 
@@ -246,6 +248,7 @@
   let followed = null; // the main phone's brush being mirrored, and how much of it happened here
   let ownStages = null; // this phone's own stage plan while it borrows the main phone's
   let quiet = false; // only the main phone plays music
+  let untouched = true; // nothing brushed since the page opened, so a kept brush may come back
 
   let hold = null;
   let dragging = false;
@@ -442,7 +445,7 @@
     if (!b) return;
     const on = settings.musicOn && !quiet;
     b.setAttribute("aria-pressed", String(on));
-    b.textContent = following ? "♫ Music on the main phone" : on ? "♫ Music on" : "♫ Music off";
+    b.textContent = following ? "On main phone" : on ? "Music on" : "Music off";
     b.classList.toggle("enabled", on);
     b.disabled = following;
   }
@@ -780,8 +783,9 @@
       b.type = "button";
       b.className = "zone" + (i === stageIndex ? " active" : "") + (i < stageIndex ? " done" : "");
       b.dataset.index = i;
-      b.innerHTML = '<span class="zone-icon"></span>';
-      b.querySelector(".zone-icon").textContent = s.icon;
+      b.innerHTML = '<span class="zone-name"></span>';
+      // The bar is narrow: "Top teeth" reads as "Top".
+      b.querySelector(".zone-name").textContent = s.name.replace(/\s+teeth$/i, "") || s.name;
       b.setAttribute("aria-label", "Stage " + (i + 1) + ": " + s.name + ", " + fmt(s.seconds) + ". Drag to reorder.");
       b.title = s.name;
       host.appendChild(b);
@@ -795,7 +799,7 @@
     const s = settings.stages[stageIndex];
 
     $("time").textContent = fmt(br ? breakLeft : stageLeft);
-    $("total-time").textContent = fmt(left) + " left";
+    $("total-time").textContent = fmt(left);
     $("status-text").textContent = "Brushing time " + fmt(sessionElapsed);
 
     // CSS Custom Property update instead of inline style attribute mutation
@@ -846,7 +850,75 @@
     $("camera-view").hidden = !motionOn;
     $("camera-view").dataset.region = settings.motionRegion;
     syncMusic();
+    keepBrush();
     emit("render", snapshot());
+  }
+
+  /* A brush in progress is kept on the phone, so closing or reloading by accident
+     doesn't lose it. A joined phone keeps its finished one too, so the main phone
+     can't start it over. */
+  function forgetBrush() {
+    try {
+      localStorage.removeItem(RESUME_KEY);
+    } catch {}
+  }
+
+  function keepBrush() {
+    const done = phase === "done";
+    if (done && !following) {
+      // Only a brush that just finished here is forgotten, not one kept by another profile.
+      if (readBrush()?.sessionId === sessionId) forgetBrush();
+      return;
+    }
+    if (!done && !sessionElapsed && phase !== "running") return;
+    try {
+      localStorage.setItem(RESUME_KEY, JSON.stringify({
+        at: Date.now(), scope: window.BB_PROFILE_SCOPE || "", sessionId, buddy: selected,
+        stages: settings.stages, borrowed: Boolean(ownStages), progress: stageProgress,
+        stageIndex, stageLeft, breakLeft, sessionElapsed, phase, pausedFrom,
+        followed: followed && { session: followed.session, seen: followed.seen, real: followed.real, over: Boolean(followed.over) }
+      }));
+    } catch {}
+  }
+
+  function readBrush() {
+    try {
+      return JSON.parse(localStorage.getItem(RESUME_KEY) || "null");
+    } catch {
+      return null;
+    }
+  }
+
+  // Comes back paused: one tap carries on, and nothing counts down while nobody is brushing.
+  function resumeBrush() {
+    const saved = readBrush();
+    if (!saved || !(Date.now() - saved.at < RESUME_MS) || saved.scope !== (window.BB_PROFILE_SCOPE || "")) return;
+    if (!Array.isArray(saved.stages) || !saved.stages[saved.stageIndex]) return;
+    const shape = stages => stages.map(s => s.id + ":" + s.seconds).join();
+    // The stages were edited since, so the old positions no longer mean anything.
+    if (!saved.borrowed && shape(saved.stages) !== shape(settings.stages)) return;
+    if (saved.borrowed) {
+      ownStages ||= settings.stages;
+      settings.stages = cloneStages(saved.stages);
+      quiet = true;
+    }
+    if (COLLECTION && (COLLECTION.unlocked(saved.buddy) || COLLECTION.daily() === saved.buddy)) selected = saved.buddy;
+    sessionId = saved.sessionId;
+    Object.keys(stageProgress).forEach(k => delete stageProgress[k]);
+    Object.assign(stageProgress, saved.progress);
+    stageIndex = saved.stageIndex;
+    stageLeft = saved.stageLeft;
+    breakLeft = saved.breakLeft;
+    sessionElapsed = saved.sessionElapsed;
+    const onBreak = saved.phase === "break" || (saved.phase !== "running" && saved.pausedFrom === "break" && saved.breakLeft > 0);
+    pausedFrom = onBreak ? "break" : "running";
+    phase = saved.phase === "done" || saved.phase === "ready" ? saved.phase : "paused";
+    followed = saved.followed ? { ...saved.followed, plan: "", last: sessionElapsed, at: performance.now(), brushing: false } : null;
+    applyTheme();
+    renderStages();
+    renderMusicButton();
+    render();
+    if (phase === "paused") say("Welcome back! Tap Resume to finish your brush.");
   }
 
   function stopClock() {
@@ -964,6 +1036,7 @@
   }
 
   function start() {
+    untouched = false;
     if (following) {
       say("The main phone is in charge of the timer. Brush along!");
       return;
@@ -1011,6 +1084,7 @@
 
   function jump(i) {
     if (following || i < 0 || i >= settings.stages.length) return;
+    untouched = false;
     const was = phase === "running";
     stopClock();
     saveStageLeft();
@@ -1141,11 +1215,19 @@
 
   function persistStagePlan() {
     settings.totalSeconds = total();
+    renderStepsSummary();
     save();
     render();
   }
 
+  function renderStepsSummary() {
+    const first = settings.stages[0]?.seconds;
+    const same = settings.stages.every(s => s.seconds === first);
+    $("steps-summary").textContent = same ? settings.stages.length + " × " + first + " s" : fmt(total());
+  }
+
   function renderEditor() {
+    renderStepsSummary();
     const host = $("stage-editor");
     host.innerHTML = "";
     settings.stages.forEach((s, i) => {
@@ -1153,11 +1235,11 @@
       card.className = "stage-edit-card";
       card.dataset.index = i;
       card.innerHTML =
-        '<div class="stage-edit-heading"><span class="stage-drag-handle" role="button" tabindex="0" aria-label="Hold and drag to reorder stage">⠿</span><span class="stage-edit-number"></span><button class="text-button remove-stage" type="button">Remove</button></div>' +
-        '<div class="stage-fields"><label>Picture<input class="stage-icon-input" maxlength="4"></label><label>Stage name<input class="stage-name-input" maxlength="28"></label><label>Seconds<input class="stage-seconds-input" type="number" min="5" max="180" step="5"></label></div>' +
+        '<div class="stage-edit-heading"><span class="stage-drag-handle" role="button" tabindex="0" aria-label="Hold and drag to reorder stage">⠿</span><input class="stage-name-input" maxlength="28" aria-label="Step name">' +
+        '<button class="step-button" type="button" data-step="-5" aria-label="5 seconds less">−</button><input class="stage-seconds-input" type="number" min="5" max="180" step="5" aria-label="Seconds"><button class="step-button" type="button" data-step="5" aria-label="5 seconds more">+</button></div>' +
+        '<details class="stage-more"><summary>Picture, reminder and music</summary><div class="stage-fields"><label>Picture<input class="stage-icon-input" maxlength="4"></label></div>' +
         '<label class="tip-field">Reminder<textarea class="stage-tip-input" rows="2" maxlength="140"></textarea></label>' +
-        '<label class="tip-field">Music for this stage<select class="select-control stage-sound-input"></select></label>';
-      card.querySelector(".stage-edit-number").textContent = "Stage " + (i + 1);
+        '<label class="tip-field">Music for this stage<select class="select-control stage-sound-input"></select></label><button class="text-button remove-stage" type="button">Remove this step</button></details>';
 
       const icon = card.querySelector(".stage-icon-input");
       const name = card.querySelector(".stage-name-input");
@@ -1172,6 +1254,10 @@
       sec.value = s.seconds;
       tip.value = s.tip;
 
+      card.querySelectorAll(".step-button").forEach(button => button.addEventListener("click", () => {
+        sec.value = String(Number(sec.value) + Number(button.dataset.step));
+        sec.dispatchEvent(new Event("change"));
+      }));
       icon.addEventListener("input", e => {
         s.icon = e.target.value || "✨";
         persistStagePlan();
@@ -1209,7 +1295,7 @@
     if (COLLECTION) {
       COLLECTION.load();
       const select = $("theme-select");
-      select.replaceChildren(new Option("Surprise me (unlocked buddies)", "random"));
+      select.replaceChildren(new Option("Surprise me", "random"));
       COLLECTION.catalog.forEach(a => {
         const unlocked = COLLECTION.unlocked(a.id);
         const option = new Option(a.name + (unlocked ? "" : " (locked)"), a.id);
@@ -1224,6 +1310,8 @@
     checkCustomMelody();
     $("appearance-select").value = settings.appearance;
     $("break-select").value = String(settings.breakSeconds);
+    $("music-on").checked = settings.musicOn && !quiet;
+    $("sounds-on").checked = settings.animalSounds || settings.uiSounds;
     $("animal-sounds").checked = settings.animalSounds;
     $("ui-sounds").checked = settings.uiSounds;
     $("animations").checked = settings.animations;
@@ -1661,6 +1749,16 @@
     });
   }
 
+  // The two switches on the first settings page act at once.
+  $("music-on").addEventListener("change", toggleMusic);
+  $("sounds-on").addEventListener("change", () => {
+    const on = $("sounds-on").checked;
+    settings.animalSounds = on;
+    settings.uiSounds = on;
+    $("animal-sounds").checked = on;
+    $("ui-sounds").checked = on;
+    save();
+  });
   $("settings-open").addEventListener("click", () => openSettings());
   $("settings-close").addEventListener("click", () => $("settings-dialog").close());
   $("settings-save").addEventListener("click", () => {
@@ -1755,7 +1853,10 @@
       start();
     }
   });
-  $("reset-button").addEventListener("click", reset);
+  $("reset-button").addEventListener("click", () => {
+    if (!following) forgetBrush(); // starting over on purpose
+    reset();
+  });
   $("music-toggle").addEventListener("click", toggleMusic);
   $("buddy").addEventListener("pointerdown", pokeBuddy);
   $("buddy").addEventListener("animationend", e => {
@@ -1765,6 +1866,8 @@
     if (motionOn) stopCamera(true);
     else {
       discoverAction("camera");
+      // The preview is on the first screen.
+      if ($("settings-dialog").open) $("settings-dialog").close();
       startCamera();
     }
   });
@@ -1838,6 +1941,8 @@
     visitorDate = COLLECTION.load().daily.date;
     applyTheme();
     reset();
+    // A signed-in child's brush can only come back once their profile is chosen.
+    if (untouched) resumeBrush();
   }
   function refreshDailyVisitor() {
     if (!COLLECTION || settings.experience !== 'adventure' || sessionElapsed > 0 || !['ready', 'motion-wait'].includes(phase)) return;
@@ -1861,4 +1966,5 @@
   renderMusicButton();
   save();
   say("Ready for the trail? Grab your toothbrush!");
+  resumeBrush();
 })();

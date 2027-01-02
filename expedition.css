@@ -7,7 +7,7 @@
 #app[data-mode="adventure"] .buddy-name { order: -2; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--ink); background: none; padding: 0; margin: 0; font-weight: 800; }
 .buddy-status { font-size: .8rem; color: var(--muted); }
 .footer-link { display: inline-flex; align-items: center; min-inline-size: 48px; min-block-size: 48px; }
-.collection-save { grid-column: 1 / -1; padding-block: 1rem; border-block-start: 1px solid var(--line); }
+.collection-save { grid-column: 1 / -1; padding-block: 1rem; border-block-start: 0; }
 .collection-save p { max-inline-size: 65ch; font-size: .875rem; }
 .account-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
 #account-dialog label { display: block; margin-block: .75rem; text-align: start; }
@@ -29,7 +29,7 @@
 .app[data-mode="adventure"] .buddy-area {
   display: flex; flex-direction: column; justify-content: end; align-items: start;
   min-block-size: clamp(380px, 58vh, 650px); padding: 1rem; overflow: hidden;
-  border: 1px solid var(--line-strong); gap: .5rem;
+  border: 0; gap: .5rem;
 }
 .app[data-mode="adventure"] .buddy-area > .buddy,
 .app[data-mode="adventure"] .floaty { display: none; }
@@ -50,9 +50,9 @@
 .app[data-mode="adventure"] .total-row { grid-column: 1 / -1; }
 .app[data-mode="adventure"] .zone-track { margin: 0; }
 .app[data-mode="adventure"] .camera-view { max-inline-size: 32rem; }
-.animal-collection { border-block-end: 1px solid var(--line); padding-block-end: 1rem; }
+.animal-collection { border-block-end: 0; padding-block-end: 1rem; }
 .collection-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: .5rem; }
-.collection-grid button { min-block-size: 72px; padding: .75rem; text-align: start; background: var(--panel); color: var(--ink); border: 1px solid var(--line-strong); font: inherit; }
+.collection-grid button { min-block-size: 72px; padding: .75rem; text-align: start; background: var(--panel); color: var(--ink); border: 0; font: inherit; }
 .collection-grid button:disabled { opacity: .7; }
 .quick-button, .icon-button { min-block-size: 48px; min-inline-size: 48px; }
 .settings-dialog::backdrop { backdrop-filter: none; }
@@ -70,7 +70,7 @@ html[data-scheme="dark"] .app[data-mode="adventure"] { --accent-text: oklch(88% 
   grid-column: 1 / -1;
   margin: 0;
   padding: .45rem .75rem;
-  border-radius: .75rem;
+  border-radius: 8px;
   background: var(--accent-soft);
   color: var(--ink);
   font-size: .875rem;
