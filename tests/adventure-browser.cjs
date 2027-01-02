@@ -5,6 +5,12 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
+// Backup, camera, story text and advanced tools are behind Grown-ups.
+const openGrownUps = async page => {
+  await page.click('#settings-open');
+  await page.click('#buddy-panel [data-panel="grown-panel"]');
+};
+
 test('live story preference and open journal update during a brushing session', async () => {
   const root = path.resolve(__dirname, '..');
   const server = http.createServer((req, res) => {
@@ -31,7 +37,7 @@ test('live story preference and open journal update during a brushing session', 
     })));
     await page.reload();
     await page.click('#start-button');
-    await page.click('#settings-open');
+    await openGrownUps(page);
     await page.check('#story-text');
     await page.click('#settings-close');
     const message = await page.textContent('#message');
@@ -51,12 +57,7 @@ test('live story preference and open journal update during a brushing session', 
     await page.click('#start-button');
     assert.equal(await page.evaluate(() => BrushBuddies.snapshot().phase), 'running', 'Brush again starts a fresh session');
     assert.ok(await page.locator('#reset-button').isVisible(), 'Start over returns during a session');
-    const fits = await page.evaluate(() => {
-      const ring = document.querySelector('#timer-ring').getBoundingClientRect();
-      const caption = document.querySelector('#time-caption').getBoundingClientRect();
-      return caption.left >= ring.left && caption.right <= ring.right && caption.height < 20;
-    });
-    assert.ok(fits, 'the timer caption stays on one line inside the small adventure ring');
+    assert.ok((await page.locator('#start-button, #pause-button').filter({ visible: true }).boundingBox()).width > 300, 'the main button spans the screen');
     await page.click('#pause-button');
     const visitor = await page.evaluate(() => BB_BUDDIES.daily());
     await page.click('#journal-open');

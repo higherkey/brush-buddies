@@ -32,14 +32,16 @@ require(path.join(root, 'adventure-avatar.js'));
 const avatar = global.window.BB_AVATAR;
 
 const escape = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-function faceMarkup(id, x, y) {
-  const source = fs.readFileSync(path.join(root, 'animals', id + '.svg'), 'utf8');
+function faceMarkup(file, x, y) {
+  const source = fs.readFileSync(path.join(root, file), 'utf8');
   const inner = source.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   return `<svg x="${x}" y="${y}" width="64" height="64" viewBox="0 0 36 36">${inner}</svg>`;
 }
 function serialize(node, id) {
-  if (node.tag === 'image') return faceMarkup(id, node.getAttribute('x'), node.getAttribute('y'));
-  const attrs = [...node.attrs].filter(([name]) => name !== 'class')
+  // Standing still hides the walking body; leave it out of the saved picture.
+  if (node.getAttribute('display') === 'none') return '';
+  if (node.tag === 'image') return faceMarkup(node.getAttribute('href') || 'animals/' + id + '.svg', node.getAttribute('x'), node.getAttribute('y'));
+  const attrs = [...node.attrs].filter(([name]) => name !== 'class' && name !== 'display')
     .map(([name, value]) => ` ${name}="${escape(value)}"`).join('');
   return `<${node.tag}${attrs}>${node.children.map(child => serialize(child, id)).join('')}</${node.tag}>`;
 }

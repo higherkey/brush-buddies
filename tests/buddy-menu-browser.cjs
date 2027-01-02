@@ -5,6 +5,13 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
+// The Trail/Timer switch lives on the first settings page.
+const switchMode = async (page, button = '.mode-option[aria-pressed="false"]') => {
+  await page.click('#settings-open');
+  await page.click(button);
+  await page.click('#settings-close');
+};
+
 test('one button opens a picture-first buddy menu', async () => {
   const root = path.resolve(__dirname, '..');
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.html': 'text/html' };
@@ -104,7 +111,7 @@ test('one button opens a picture-first buddy menu', async () => {
     assert.equal((await snapshot()).phase, 'ready', 'the next child starts a fresh brush');
     assert.equal((await snapshot()).buddy, 'cat');
 
-    await page.click('#mode-simple');
+    await switchMode(page, '#mode-simple');
     await open.tap();
     await face('dog').tap();
     assert.equal((await snapshot()).buddy, 'dog');

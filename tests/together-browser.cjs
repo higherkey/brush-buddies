@@ -141,7 +141,7 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
     await friend.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()));
     await friend.page.click('#start-button');
     assert.equal((await snap(friend.page)).stageSeconds, 30, 'the next solo brush uses this phone’s own stages');
-    assert.equal(await friend.page.textContent('#music-toggle'), '♫ Music on');
+    assert.equal(await friend.page.textContent('#music-toggle'), 'Music on');
     assert.equal(await friend.page.locator('#settings-open').isDisabled(), false);
 
     // A shared link joins by itself, and a friend who drops out leaves the trail.
@@ -190,7 +190,7 @@ test('friends share the main phone’s timer, walk its trail, earn badges and su
     await target.page.waitForFunction(() => BrushBuddies.snapshot().phase === 'done');
     await target.page.click('#together-leave');
     assert.equal(await target.page.locator('#settings-open').isDisabled(), false, 'leaving after a brush gives settings back');
-    assert.equal(await target.page.textContent('#music-toggle'), '♫ Music on');
+    assert.equal(await target.page.textContent('#music-toggle'), 'Music on');
 
     // Half seconds, which settings allow, still share.
     const half = await phone('cat', 12.5);

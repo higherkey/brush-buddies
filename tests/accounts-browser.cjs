@@ -5,6 +5,15 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
+// The account button is under Settings, Grown-ups.
+const openAccount = async page => {
+  if (!await page.locator('#settings-dialog').evaluate(el => el.open)) {
+    await page.click('#settings-open');
+    await page.click('#buddy-panel [data-panel="grown-panel"]');
+  }
+  await page.click('#account-open');
+};
+
 test('real sign-in, separate child profiles, offline queue and recovery on another device', { skip: !process.env.NEON_LIVE_TEST, timeout: 90000 }, async () => {
   const fixture = JSON.parse(fs.readFileSync('.local/synthetic-accounts.json','utf8'));
   const root = path.resolve(__dirname,'..');
@@ -17,7 +26,7 @@ test('real sign-in, separate child profiles, offline queue and recovery on anoth
   await new Promise(r=>server.listen(4173,'127.0.0.1',r));
   let browser;
   async function signIn(page,index){
-    await page.click('#account-open');
+    await openAccount(page);
     await page.waitForFunction(()=>!document.querySelector('#account-email').disabled);
     await page.fill('#account-email',fixture.credentials[index].email);
     await page.fill('#account-password',fixture.credentials[index].password);
@@ -48,7 +57,7 @@ test('real sign-in, separate child profiles, offline queue and recovery on anoth
     const holder=await context.newPage();await holder.goto('http://localhost:4173');
     await holder.evaluate(()=>new Promise(acquired=>navigator.locks.request('brushBuddiesAdventureV1',()=>new Promise(release=>{window.releaseReward=release;acquired();}))));
     await page.bringToFront();await page.click('#start-button');
-    await page.click('#account-open');
+    await openAccount(page);
     await page.selectOption('#account-profile',siblingId);
     await page.waitForFunction(()=>BrushBuddies.snapshot().phase==='done');
     await holder.evaluate(()=>window.releaseReward());await holder.close();
@@ -71,21 +80,21 @@ test('real sign-in, separate child profiles, offline queue and recovery on anoth
     await other.waitForFunction(()=>document.querySelector('#account-status').textContent.includes('saved to your account'));
     assert.equal(await other.evaluate(()=>JSON.parse(localStorage.getItem('brushBuddiesAdventureV1:'+BB_PROFILE_SCOPE)).sessions),3);
     if(await page.locator('#treasure-dialog').evaluate(d=>d.open))await page.click('#treasure-close');
-    const twin=await context.newPage();await twin.goto('http://localhost:4173');await twin.click('#account-open');
+    const twin=await context.newPage();await twin.goto('http://localhost:4173');await openAccount(twin);
     await twin.waitForFunction(()=>!document.querySelector('#account-profiles').hidden&&!document.querySelector('#account-profile').disabled);
     await twin.selectOption('#account-profile',fixture.profileId);await twin.waitForFunction(()=>document.querySelector('#account-status').textContent.includes('saved to your account'));await twin.click('#account-close');
     await context.setOffline(true);
     await Promise.all([page.click('#start-button'),twin.click('#start-button')]);
     await Promise.all([page.waitForFunction(()=>BrushBuddies.snapshot().phase==='done'),twin.waitForFunction(()=>BrushBuddies.snapshot().phase==='done')]);
     await twin.waitForFunction(()=>JSON.parse(localStorage.getItem('brushAccount:'+BB_PROFILE_SCOPE)).events.filter(event => BB_BUDDIES.isVisitCredit(event.session_id)).length===5);
-    await page.close();await context.setOffline(false);await twin.reload();await twin.click('#account-open');
+    await page.close();await context.setOffline(false);await twin.reload();await openAccount(twin);
     await twin.waitForFunction(()=>!document.querySelector('#account-profiles').hidden&&!document.querySelector('#account-profile').disabled);
     await twin.selectOption('#account-profile',fixture.profileId);await twin.waitForFunction(()=>document.querySelector('#account-status').textContent.includes('saved to your account'));
     assert.equal(await twin.evaluate(()=>JSON.parse(localStorage.getItem('brushBuddiesAdventureV1:'+BB_PROFILE_SCOPE)).sessions),5);
     if(await twin.locator('#treasure-dialog').evaluate(d=>d.open))await twin.click('#treasure-close');
     const originalFox=await twin.evaluate(()=>BB_BUDDIES.load().visits.fox);
     await twin.click('#account-close');
-    await twin.click('#settings-open');await twin.locator('.progress-entry summary').click();
+    await twin.click('#settings-open');await twin.click('#buddy-panel [data-panel="grown-panel"]');await twin.locator('.progress-entry summary').click();
     await twin.fill('#progress-code','brush-admin');await twin.locator('#progress-unlock button').click();
     await twin.waitForFunction(()=>!document.querySelector('#progress-save').disabled);
     await twin.selectOption('#progress-animal','fox');await twin.fill('#progress-visits','8');await twin.fill('#progress-trips','50');

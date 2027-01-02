@@ -148,9 +148,9 @@
   }
 
   function songOptions() {
-    const list = [["", "Use default music"], ["silent", "🔇 No music this stage"]];
+    const list = [["", "Use default music"], ["silent", "No music this stage"]];
     Object.keys(SONGS).forEach(k => list.push([k, SONGS[k].name]));
-    list.push(["custom", "🎹 My Melody"]);
+    list.push(["custom", "My Melody"]);
     return list;
   }
 
@@ -445,7 +445,7 @@
     if (!b) return;
     const on = settings.musicOn && !quiet;
     b.setAttribute("aria-pressed", String(on));
-    b.textContent = following ? "♫ Music on the main phone" : on ? "♫ Music on" : "♫ Music off";
+    b.textContent = following ? "On main phone" : on ? "Music on" : "Music off";
     b.classList.toggle("enabled", on);
     b.disabled = following;
   }
@@ -783,8 +783,9 @@
       b.type = "button";
       b.className = "zone" + (i === stageIndex ? " active" : "") + (i < stageIndex ? " done" : "");
       b.dataset.index = i;
-      b.innerHTML = '<span class="zone-icon"></span>';
-      b.querySelector(".zone-icon").textContent = s.icon;
+      b.innerHTML = '<span class="zone-name"></span>';
+      // The bar is narrow: "Top teeth" reads as "Top".
+      b.querySelector(".zone-name").textContent = s.name.replace(/\s+teeth$/i, "") || s.name;
       b.setAttribute("aria-label", "Stage " + (i + 1) + ": " + s.name + ", " + fmt(s.seconds) + ". Drag to reorder.");
       b.title = s.name;
       host.appendChild(b);
@@ -798,7 +799,7 @@
     const s = settings.stages[stageIndex];
 
     $("time").textContent = fmt(br ? breakLeft : stageLeft);
-    $("total-time").textContent = fmt(left) + " left";
+    $("total-time").textContent = fmt(left);
     $("status-text").textContent = "Brushing time " + fmt(sessionElapsed);
 
     // CSS Custom Property update instead of inline style attribute mutation
@@ -1214,11 +1215,19 @@
 
   function persistStagePlan() {
     settings.totalSeconds = total();
+    renderStepsSummary();
     save();
     render();
   }
 
+  function renderStepsSummary() {
+    const first = settings.stages[0]?.seconds;
+    const same = settings.stages.every(s => s.seconds === first);
+    $("steps-summary").textContent = same ? settings.stages.length + " × " + first + " s" : fmt(total());
+  }
+
   function renderEditor() {
+    renderStepsSummary();
     const host = $("stage-editor");
     host.innerHTML = "";
     settings.stages.forEach((s, i) => {
@@ -1226,11 +1235,11 @@
       card.className = "stage-edit-card";
       card.dataset.index = i;
       card.innerHTML =
-        '<div class="stage-edit-heading"><span class="stage-drag-handle" role="button" tabindex="0" aria-label="Hold and drag to reorder stage">⠿</span><span class="stage-edit-number"></span><button class="text-button remove-stage" type="button">Remove</button></div>' +
-        '<div class="stage-fields"><label>Picture<input class="stage-icon-input" maxlength="4"></label><label>Stage name<input class="stage-name-input" maxlength="28"></label><label>Seconds<input class="stage-seconds-input" type="number" min="5" max="180" step="5"></label></div>' +
+        '<div class="stage-edit-heading"><span class="stage-drag-handle" role="button" tabindex="0" aria-label="Hold and drag to reorder stage">⠿</span><input class="stage-name-input" maxlength="28" aria-label="Step name">' +
+        '<button class="step-button" type="button" data-step="-5" aria-label="5 seconds less">−</button><input class="stage-seconds-input" type="number" min="5" max="180" step="5" aria-label="Seconds"><button class="step-button" type="button" data-step="5" aria-label="5 seconds more">+</button></div>' +
+        '<details class="stage-more"><summary>Picture, reminder and music</summary><div class="stage-fields"><label>Picture<input class="stage-icon-input" maxlength="4"></label></div>' +
         '<label class="tip-field">Reminder<textarea class="stage-tip-input" rows="2" maxlength="140"></textarea></label>' +
-        '<label class="tip-field">Music for this stage<select class="select-control stage-sound-input"></select></label>';
-      card.querySelector(".stage-edit-number").textContent = "Stage " + (i + 1);
+        '<label class="tip-field">Music for this stage<select class="select-control stage-sound-input"></select></label><button class="text-button remove-stage" type="button">Remove this step</button></details>';
 
       const icon = card.querySelector(".stage-icon-input");
       const name = card.querySelector(".stage-name-input");
@@ -1245,6 +1254,10 @@
       sec.value = s.seconds;
       tip.value = s.tip;
 
+      card.querySelectorAll(".step-button").forEach(button => button.addEventListener("click", () => {
+        sec.value = String(Number(sec.value) + Number(button.dataset.step));
+        sec.dispatchEvent(new Event("change"));
+      }));
       icon.addEventListener("input", e => {
         s.icon = e.target.value || "✨";
         persistStagePlan();
@@ -1282,7 +1295,7 @@
     if (COLLECTION) {
       COLLECTION.load();
       const select = $("theme-select");
-      select.replaceChildren(new Option("Surprise me (unlocked buddies)", "random"));
+      select.replaceChildren(new Option("Surprise me", "random"));
       COLLECTION.catalog.forEach(a => {
         const unlocked = COLLECTION.unlocked(a.id);
         const option = new Option(a.name + (unlocked ? "" : " (locked)"), a.id);
@@ -1297,6 +1310,8 @@
     checkCustomMelody();
     $("appearance-select").value = settings.appearance;
     $("break-select").value = String(settings.breakSeconds);
+    $("music-on").checked = settings.musicOn && !quiet;
+    $("sounds-on").checked = settings.animalSounds || settings.uiSounds;
     $("animal-sounds").checked = settings.animalSounds;
     $("ui-sounds").checked = settings.uiSounds;
     $("animations").checked = settings.animations;
@@ -1734,6 +1749,16 @@
     });
   }
 
+  // The two switches on the first settings page act at once.
+  $("music-on").addEventListener("change", toggleMusic);
+  $("sounds-on").addEventListener("change", () => {
+    const on = $("sounds-on").checked;
+    settings.animalSounds = on;
+    settings.uiSounds = on;
+    $("animal-sounds").checked = on;
+    $("ui-sounds").checked = on;
+    save();
+  });
   $("settings-open").addEventListener("click", () => openSettings());
   $("settings-close").addEventListener("click", () => $("settings-dialog").close());
   $("settings-save").addEventListener("click", () => {
@@ -1841,6 +1866,8 @@
     if (motionOn) stopCamera(true);
     else {
       discoverAction("camera");
+      // The preview is on the first screen.
+      if ($("settings-dialog").open) $("settings-dialog").close();
       startCamera();
     }
   });

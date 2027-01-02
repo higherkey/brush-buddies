@@ -17,7 +17,7 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
   gap: .5rem;
   min-block-size: 56px;
   padding-block: .25rem .5rem;
-  border-block-end: 1px solid var(--line);
+  border-block-end: 0;
 }
 #app .brand { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; overflow: visible; }
 #app .brand-mark { flex: 0 0 32px; inline-size: 32px; block-size: 32px; }
@@ -45,9 +45,9 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
   display: inline-flex;
   padding: 3px;
   gap: 2px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 0;
 }
 .mode-option {
   display: inline-flex;
@@ -56,7 +56,7 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
   min-block-size: 38px;
   padding: 0 .625rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: none;
   color: var(--muted);
   font: inherit;
@@ -78,8 +78,8 @@ input, select, textarea, .select-control { font-size: max(16px, 1rem); }
   gap: .25rem;
   min-block-size: 44px;
   padding: 0 .625rem;
-  border: 2px solid var(--line-strong);
-  border-radius: 999px;
+  border: 0;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -160,7 +160,7 @@ html[data-scheme="dark"] {
 .rarity-chip, .new-chip {
   display: inline-block;
   padding: .125rem .5rem;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1.5px solid var(--r, var(--line-strong));
   background: var(--r-soft, var(--panel));
   color: var(--ink);
@@ -216,7 +216,7 @@ html[data-scheme="dark"] {
   block-size: 44px;
   min-block-size: 44px;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1.5px solid var(--r, var(--line-strong));
   background: var(--r-soft, var(--panel));
   color: var(--ink);
@@ -248,7 +248,7 @@ html[data-scheme="dark"] {
 #info-dialog .treasure-emoji { margin-block: .25rem; }
 #info-dialog .settings-actions { justify-content: center; }
 .info-facts { margin: .75rem 0 0; text-align: start; }
-.info-facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: .5rem; padding-block: .375rem; border-block-end: 1px solid var(--line); }
+.info-facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: .5rem; padding-block: .375rem; border-block-end: 0; }
 .info-facts dt { color: var(--muted); font-size: .8125rem; font-weight: 700; }
 .info-facts dd { margin: 0; font-weight: 800; }
 .info-history-title { margin: .75rem 0 .25rem; font-size: 1rem; text-align: start; }

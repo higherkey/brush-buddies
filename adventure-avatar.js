@@ -1,7 +1,7 @@
 /* Whole-body animals for Adventure Mode.
-   Each animal is a simple SVG body in one of a few body plans, with its
-   Twemoji face on top. Legs, wings, fins and tails follow a gait cycle driven
-   by the distance walked, so a bunny hops, a penguin waddles and an owl flaps.
+   Animals whose Twemoji art is only a face sit facing you on a small drawn
+   body and walk the trail on a big-headed one. The rest move as whole
+   sprites, so a penguin waddles and an owl flaps.
    Local coordinates: facing right, feet on y = 0. */
 (() => {
   "use strict";
@@ -66,320 +66,121 @@
   const CADENCE = { quad: 1.7, heavy: 0.9, tall: 1.4, neck: 1.1, small: 2.6, low: 1.8, hop: 1.1, waddle: 2.2, wader: 1.2,
     fly: 1.4, flutter: 2.6, swim: 0.9, ceph: 0.8, jelly: 0.6, crab: 2.4, turtle: 0.9, snail: 0.6, snake: 1.2, ape: 1.3, seal: 1.2 };
 
-  function leg(parent, x, y, length, width, color) {
-    const pivot = el(parent, "g", { transform: `translate(${x} ${y})` });
-    el(pivot, "rect", { x: -width / 2, y: 0, width, height: length, rx: width / 2, fill: color });
-    return pivot;
-  }
+  /* Animals whose Twemoji art is only a face get a drawn body in two poses:
+     "plush" sits facing you, "walker" is a big-headed side body for the trail.
+     Both share the same head, and the feet are on y = 0. */
+  /* id: [body, belly, tail] */
+  const CHIBI = {
+    cat: ["#f2a541", "#fbd9a0", "tail"], dog: ["#c98b4e", "#f4c7b5", "tail"], fox: ["#e8742c", "#fff3e6", "bushy"],
+    wolf: ["#66757f", "#ccd6dd", "bushy"], bear: ["#8a5a3c", "#c9976f", "nub"], panda: ["#f7f7f7", "#ffffff", "panda"],
+    lion: ["#e0a540", "#f8dfa0", "tuft"], tiger: ["#ef8a2e", "#ffe3c2", "stripes"], frog: ["#6dbb4a", "#dcefa8", "frog"],
+    bunny: ["#b8bcc8", "#f6f7fb", "puff"], koala: ["#9aa3ad", "#e4e9ee", "nub"], unicorn: ["#f6f0ff", "#ffffff", "rainbow"],
+    horse: ["#b5603f", "#d99e82", "mane"], cow: ["#f4f4f4", "#ffd9e0", "spots"], pig: ["#f4a7b9", "#fbd0da", "curly"],
+    boar: ["#a8553f", "#c1694f", "thin"], raccoon: ["#8b8f96", "#e1e8ed", "ringed"], mouse: ["#9aaab4", "#e1e8ed", "long"],
+    hamster: ["#e8b070", "#fff0d8", "nub"], moose: ["#8a4632", "#c1694f", "nub"], deer: ["#c1694f", "#f4d9c6", "fawn"],
+    gorilla: ["#3b4048", "#66757f", "none"], orangutan: ["#d8620f", "#e9a66a", "none"]
+  };
+  // Hooves: [colour] for the animals that stand on them.
+  const HOOF = { cow: "#5a4334", moose: "#3b2418", deer: "#5a2a1c", horse: "#292f33", boar: "#5a2a1c", pig: "#d9607a", unicorn: "#f5a6d6" };
+  // Faces whose emoji art is a side view or already has arms, so they use a drawn head.
+  const OWN_HEADS = new Set(["unicorn", "horse", "orangutan"]);
+
+  const oval = (parent, cx, cy, rx, ry, fill, extra) => el(parent, "ellipse", { cx, cy, rx, ry, fill, ...extra });
+  const shape = (parent, d, fill, extra) => el(parent, "path", { d, fill, ...extra });
+  const line = (parent, d, color, width, extra) => el(parent, "path", { d, fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", ...extra });
 
   function tail(parent, kind, x, y, color, accent) {
-    const pivot = el(parent, "g", { transform: `translate(${x} ${y})` });
-    const p = d => el(pivot, "path", { d, fill: "none", stroke: color, "stroke-width": 7, "stroke-linecap": "round" });
-    if (kind === "bushy") { el(pivot, "path", { d: "M0 0Q-26-6-36-26Q-14-28 0-8Z", fill: color }); el(pivot, "path", { d: "M-30-20Q-36-26-36-26Q-30-26-26-24Z", fill: accent }); }
-    else if (kind === "ringed") { p("M0 0Q-24-4-30-24"); for (const t of [[-12, -4], [-22, -12], [-28, -20]]) el(pivot, "circle", { cx: t[0], cy: t[1], r: 3.5, fill: accent }); }
-    else if (kind === "skunk") { el(pivot, "path", { d: "M0 0Q-34 0-30-40Q-10-30 0-6Z", fill: color }); el(pivot, "path", { d: "M-6-4Q-24-8-24-32", fill: "none", stroke: accent, "stroke-width": 5, "stroke-linecap": "round" }); }
-    else if (kind === "curly") el(pivot, "path", { d: "M0 0q-10-2-10-8t6-4", fill: "none", stroke: accent, "stroke-width": 3 });
-    else if (kind === "wool" || kind === "puff" || kind === "none" || kind === "spikes" || kind === "panda" || kind === "short") el(pivot, "circle", { cx: -3, cy: -2, r: kind === "puff" ? 8 : 4, fill: kind === "puff" ? accent : color });
-    else if (kind === "tuft") { p("M0 0Q-18 4-24-14"); el(pivot, "circle", { cx: -24, cy: -15, r: 5, fill: "#8a5a28" }); }
-    else if (kind === "mane") el(pivot, "path", { d: "M0 0Q-20 4-24 28Q-12 20-2 8Z", fill: accent });
-    else if (kind === "long") p("M0 0Q-26 6-40-6");
-    else if (kind === "squirrel") el(pivot, "path", { d: "M0 0Q-30 0-28-34Q-24-50-8-46Q-20-30-2-8Z", fill: color });
-    else if (kind === "paddle") el(pivot, "ellipse", { cx: -16, cy: 2, rx: 16, ry: 6, fill: accent });
-    else if (kind === "roo") el(pivot, "path", { d: "M0 0Q-30 8-46 22L-40 26Q-20 16 2 8Z", fill: color });
-    else if (kind === "croc") el(pivot, "path", { d: "M0-6L-50 4 0 6Z", fill: color });
-    else if (kind === "curl") p("M0 0Q-20 6-22-12Q-22-24-12-22");
-    else p("M0 0Q-18 2-24-12");
-    return pivot;
+    const place = g(parent);
+    set(place, `translate(${x} ${y})`);
+    const t = g(place);
+    if (kind === "tail") line(t, "M0 0C18 4 26-8 20-22", color, 8);
+    else if (kind === "stripes") { line(t, "M0 0C18 4 26-8 20-22", color, 8); line(t, "M0 0C18 4 26-8 20-22", "#3a2416", 8, { "stroke-dasharray": "3 9" }); }
+    else if (kind === "bushy") { shape(t, "M-2 6C26 14 38-8 22-30C20-14 8-6-4-4Z", color); shape(t, "M22-30C30-20 31-10 27-6C22-14 21-22 22-30Z", accent); }
+    else if (kind === "ringed") { line(t, "M0 0C18 4 26-8 20-22", color, 11); line(t, "M0 0C18 4 26-8 20-22", shade(color, .55), 11, { "stroke-dasharray": "5 9" }); }
+    else if (kind === "tuft") { line(t, "M0 0C18 6 28-6 24-18", color, 5); oval(t, 24, -21, 6, 7, "#9a5a28"); }
+    else if (kind === "puff") oval(t, 4, 0, 9, 9, accent);
+    else if (kind === "curly") line(t, "M0 0c12 2 12-12 4-10s-2 10 10 4", shade(color), 3.5);
+    else if (kind === "long") line(t, "M0 0C16 10 30 0 28-16", "#f4abba", 3.5);
+    else if (kind === "thin") { line(t, "M0 0C10 0 16 6 18 14", color, 4); oval(t, 18, 16, 3, 5, shade(color, .6)); }
+    else if (kind === "fawn") oval(t, 3, -4, 6, 9, "#fff3e6", { transform: "rotate(35 3 -4)" });
+    else if (kind === "rainbow") { shape(t, "M-2-6C22-12 30 10 20 22C18 8 10 6-4 6Z", "#f5a6d6"); line(t, "M2-2C16-4 22 6 19 15", "#b9a7f0", 3); }
+    else if (kind === "mane") { shape(t, "M-2-6C22-12 30 10 20 24C18 8 10 6-4 6Z", "#292f33"); }
+    else if (kind === "spots") { line(t, "M0 0C14 2 20 8 20 18", color, 4); oval(t, 20, 20, 4, 6, "#333333"); }
+    else if (kind !== "none" && kind !== "frog") oval(t, 0, 0, 5, 5, shade(color, .9));
+    return t;
   }
 
-  function markings(parent, kind, cx, cy, rx, ry, accent) {
-    if (kind === "stripes") for (const dx of [-0.5, -0.15, 0.2, 0.5]) el(parent, "path", { d: `M${cx + dx * rx} ${cy - ry * 0.9}q4 ${ry * 0.6} 0 ${ry * 1.1}`, fill: "none", stroke: accent, "stroke-width": 4, "stroke-linecap": "round" });
-    if (kind === "spots") for (const [dx, dy] of [[-0.5, -0.2], [0, -0.4], [0.35, 0.1], [-0.2, 0.3]]) el(parent, "circle", { cx: cx + dx * rx, cy: cy + dy * ry, r: ry * 0.22, fill: accent });
-    if (kind === "panda") el(parent, "path", { d: `M${cx - rx * 0.3} ${cy - ry}h${rx * 0.6}v${ry * 2}h-${rx * 0.6}Z`, fill: accent });
-    if (kind === "wool") for (const [dx, dy] of [[-0.6, -0.5], [-0.2, -0.8], [0.2, -0.8], [0.6, -0.5], [0.7, 0.1], [-0.7, 0.1]]) el(parent, "circle", { cx: cx + dx * rx, cy: cy + dy * ry, r: ry * 0.45, fill: "#ffffff" });
-    if (kind === "spikes") el(parent, "path", { d: `M${cx - rx} ${cy}l6-14 6 10 6-16 6 12 6-16 6 12 6-14 6 10 6-12 4 18Z`, fill: accent === "#d9c2a5" ? "#5b4330" : accent });
-    if (kind === "hump") el(parent, "ellipse", { cx: cx - rx * 0.1, cy: cy - ry * 0.9, rx: rx * 0.45, ry: ry * 0.55, fill: accent });
-    if (kind === "dots") for (const [dx, dy] of [[-0.4, -0.2], [0.1, -0.5], [0.3, 0.1], [-0.1, 0.2]]) el(parent, "circle", { cx: cx + dx * rx, cy: cy + dy * ry, r: 3.5, fill: accent });
-    if (kind === "bee") for (const dx of [-0.3, 0.1]) el(parent, "rect", { x: cx + dx * rx, y: cy - ry, width: rx * 0.22, height: ry * 2, fill: accent });
+  function plush(parent, id) {
+    const [c, a, k] = CHIBI[id];
+    const limb = k === "panda" ? "#2b2b2b" : shade(c, .86);
+    const wag = tail(parent, k, 70, 94, k === "panda" ? "#2b2b2b" : c, a);
+    oval(parent, 35, 105, 11, 7, limb);
+    oval(parent, 65, 105, 11, 7, limb);
+    shape(parent, "M50 58C72 58 78 82 76 92C74 106 64 108 50 108C36 108 26 106 24 92C22 82 28 58 50 58Z", c);
+    oval(parent, 50, 89, 15, 16, a);
+    if (k === "stripes") line(parent, "M27 84l8 2M26 94l8 0M73 84l-8 2M74 94l-8 0", "#3a2416", 3.5);
+    if (k === "spots") { oval(parent, 32, 82, 7, 9, "#333333"); oval(parent, 69, 97, 6, 6, "#333333"); oval(parent, 50, 94, 11, 9, a); }
+    oval(parent, 31, 80, 6, 11, limb, { transform: "rotate(24 31 80)" });
+    oval(parent, 69, 80, 6, 11, limb, { transform: "rotate(-24 69 80)" });
+    if (HOOF[id]) { oval(parent, 35, 109, 8, 3.5, HOOF[id]); oval(parent, 65, 109, 8, 3.5, HOOF[id]); }
+    else if (k === "frog") { oval(parent, 27, 108, 6, 3.5, limb); oval(parent, 73, 108, 6, 3.5, limb); }
+    else { oval(parent, 35, 106, 5, 3, a, { opacity: .85 }); oval(parent, 65, 106, 5, 3, a, { opacity: .85 }); }
+    return wag;
   }
 
-  /* Each builder draws the body into `rig` and returns where the head goes and
-     how to pose the parts for a gait phase (radians). */
-  const PLANS = {
-    quad(rig, c, a, extra, o = {}) {
-      const legLen = o.legLen ?? 26, rx = o.rx ?? 38, ry = o.ry ?? 18, w = o.legWidth ?? 9;
-      const back = g(rig);
-      const legs = [leg(back, -rx * 0.55, -legLen - 2, legLen + 2, w, a === "#2b2b2b" ? a : shade(c)), leg(back, rx * 0.55, -legLen - 2, legLen + 2, w, a === "#2b2b2b" ? a : shade(c))];
-      const t = tail(rig, extra, -rx + 4, -legLen - ry * 0.6, c, a);
-      const body = g(rig);
-      el(body, "ellipse", { cx: 0, cy: -legLen - ry + 4, rx, ry, fill: c });
-      el(body, "ellipse", { cx: 4, cy: -legLen - ry * 0.4 + 4, rx: rx * 0.7, ry: ry * 0.45, fill: o.belly ?? a, opacity: o.belly ? 1 : 0.35 });
-      markings(body, extra, 0, -legLen - ry + 4, rx, ry, a);
-      const front = [leg(rig, -rx * 0.45, -legLen - 2, legLen + 2, w, panda(extra, c, a)), leg(rig, rx * 0.65, -legLen - 2, legLen + 2, w, panda(extra, c, a))];
-      if (o.neck) el(body, "path", { d: `M${rx * 0.5} ${-legLen - ry}L${rx * 0.9} ${-legLen - ry - o.neck}`, stroke: c, "stroke-width": 16, "stroke-linecap": "round" });
-      const amp = o.amp ?? 30;
-      return {
-        head: [rx * 0.95, -legLen - ry * 2 - (o.neck ?? 0) + 2],
-        pose(p) {
-          const s = Math.sin(p) * amp;
-          set(front[0], `translate(${-rx * 0.45} ${-legLen - 2}) rotate(${s})`);
-          set(front[1], `translate(${rx * 0.65} ${-legLen - 2}) rotate(${-s})`);
-          set(legs[0], `translate(${-rx * 0.55} ${-legLen - 2}) rotate(${-s})`);
-          set(legs[1], `translate(${rx * 0.55} ${-legLen - 2}) rotate(${s})`);
-          set(t, `translate(${-rx + 4} ${-legLen - ry * 0.6}) rotate(${Math.sin(p * 0.5) * 12})`);
-          return { y: -Math.abs(Math.cos(p)) * (o.bob ?? 2.5), rotate: 0 };
-        }
-      };
-    },
-    heavy: (rig, c, a, e) => PLANS.quad(rig, c, a, e, { legLen: 24, rx: 46, ry: 25, legWidth: 11, amp: 14, bob: 3 }),
-    tall: (rig, c, a, e) => PLANS.quad(rig, c, a, e, { legLen: 34, rx: 32, ry: 15, legWidth: 7, amp: 26, bob: 3 }),
-    neck: (rig, c, a, e) => PLANS.quad(rig, c, a, e, { legLen: 34, rx: 30, ry: 15, legWidth: 7, amp: 24, bob: 2, neck: 30 }),
-    small: (rig, c, a, e) => PLANS.quad(rig, c, a, e, { legLen: 12, rx: 28, ry: 15, legWidth: 7, amp: 40, bob: 3 }),
-    low: (rig, c, a, e) => {
-      const r = PLANS.quad(rig, c, a, e, { legLen: 9, rx: 36, ry: 11, legWidth: 7, amp: 34, bob: 1 });
-      return { head: [40, -40], pose: p => ({ ...r.pose(p), rotate: Math.sin(p) * 2 }) };
-    },
-    hop(rig, c, a, extra) {
-      const t = tail(rig, extra, -24, -26, c, a);
-      const hind = el(rig, "g", { transform: "translate(-12 -14)" });
-      el(hind, "ellipse", { cx: 0, cy: 6, rx: 16, ry: 8, fill: shade(c) });
-      el(hind, "ellipse", { cx: 10, cy: 13, rx: 13, ry: 4, fill: shade(c) });
-      el(rig, "ellipse", { cx: -2, cy: -30, rx: 24, ry: 20, fill: c });
-      el(rig, "ellipse", { cx: 4, cy: -24, rx: 14, ry: 12, fill: a, opacity: 0.6 });
-      const front = leg(rig, 14, -20, 18, 6, shade(c));
-      return {
-        head: [16, -60],
-        pose(p) {
-          const air = Math.max(0, Math.sin(p));
-          set(hind, `translate(-12 -14) rotate(${air * -35})`);
-          set(front, `translate(14 -20) rotate(${air * 35 - 10})`);
-          set(t, `translate(-24 -26) rotate(${air * 15})`);
-          return { y: -air * 26, rotate: (air - 0.4) * -10 };
-        }
-      };
-    },
-    waddle(rig, c, a, extra) {
-      if (extra === "peacock" || extra === "fan") {
-        const fan = el(rig, "g", { transform: "translate(-16 -34)" });
-        for (let i = -3; i <= 3; i++) {
-          const f = el(fan, "g", { transform: `rotate(${i * 18 - 20})` });
-          el(f, "ellipse", { cx: 0, cy: -26, rx: 8, ry: 26, fill: extra === "peacock" ? a : c });
-          if (extra === "peacock") el(f, "circle", { cx: 0, cy: -44, r: 5, fill: "#2a7fa8" });
-        }
-      }
-      const feet = [leg(rig, -6, -8, 8, 6, "#f2a23a"), leg(rig, 8, -8, 8, 6, "#f2a23a")];
-      el(rig, "ellipse", { cx: 0, cy: -30, rx: 22, ry: 26, fill: c });
-      el(rig, "ellipse", { cx: 6, cy: -26, rx: 13, ry: 18, fill: a, opacity: extra === "peacock" || extra === "fan" ? 0 : 0.85 });
-      const wing = el(rig, "g", { transform: "translate(-6 -36)" });
-      el(wing, "ellipse", { cx: -4, cy: 10, rx: 9, ry: 16, fill: shade(c) });
-      return {
-        head: [8, -62],
-        pose(p) {
-          set(feet[0], `translate(-6 -8) rotate(${Math.sin(p) * 25})`);
-          set(feet[1], `translate(8 -8) rotate(${-Math.sin(p) * 25})`);
-          set(wing, `translate(-6 -36) rotate(${Math.sin(p * 2) * 10})`);
-          return { y: -Math.abs(Math.sin(p)) * 3, rotate: Math.sin(p) * 9 };
-        }
-      };
-    },
-    wader(rig, c, a) {
-      const legs = [leg(rig, -2, -46, 46, 4, "#e27aa8"), leg(rig, 8, -46, 46, 4, "#e27aa8")];
-      el(rig, "ellipse", { cx: 0, cy: -54, rx: 24, ry: 14, fill: c });
-      el(rig, "path", { d: "M14-58Q28-80 16-96", fill: "none", stroke: c, "stroke-width": 8, "stroke-linecap": "round" });
-      return {
-        head: [18, -110],
-        pose(p) {
-          set(legs[0], `translate(-2 -46) rotate(${Math.sin(p) * 22})`);
-          set(legs[1], `translate(8 -46) rotate(${-Math.sin(p) * 22})`);
-          return { y: -Math.abs(Math.cos(p)) * 2, rotate: 0 };
-        }
-      };
-    },
-    fly(rig, c, a, extra) {
-      const bat = extra === "bat";
-      const far = el(rig, "g", { transform: "translate(0 -60)" });
-      wingShape(far, bat ? "#3a2e48" : shade(c), bat);
-      el(rig, "ellipse", { cx: 0, cy: -58, rx: 20, ry: 14, fill: c });
-      el(rig, "path", { d: "M-18-60l-18-6 4 10Z", fill: bat ? c : shade(c) });
-      const near = el(rig, "g", { transform: "translate(0 -60)" });
-      wingShape(near, bat ? c : a, bat);
-      return {
-        head: [14, -80], hover: 40,
-        pose(p) {
-          const flap = Math.sin(p * 2) * 38;
-          set(near, `translate(0 -60) rotate(${-flap - 10})`);
-          set(far, `translate(0 -60) rotate(${flap * 0.8 - 20})`);
-          return { y: Math.sin(p) * 6, rotate: Math.sin(p) * 3 };
-        }
-      };
-    },
-    flutter(rig, c, a, extra) {
-      const wings = el(rig, "g", { transform: "translate(0 -54)" });
-      for (const [rx, ry, cy, cx] of [[20, 26, -18, -8], [16, 18, 6, -6]]) el(wings, "ellipse", { cx, cy, rx, ry, fill: extra === "bee" ? "#eaf6ff" : c, opacity: extra === "bee" ? 0.8 : 1 });
-      el(rig, "ellipse", { cx: 0, cy: -52, rx: extra === "bee" ? 16 : 6, ry: extra === "bee" ? 12 : 18, fill: extra === "bee" ? c : a });
-      if (extra === "bee") markings(rig, "bee", 0, -52, 16, 12, a);
-      return {
-        head: [12, -76], hover: 44,
-        pose(p) {
-          set(wings, `translate(0 -54) scale(${0.35 + Math.abs(Math.sin(p * 3)) * 0.65} 1)`);
-          return { y: Math.sin(p) * 10, rotate: 0 };
-        }
-      };
-    },
-    swim(rig, c, a, extra) {
-      const fluke = el(rig, "g", { transform: "translate(-34 -34)" });
-      el(fluke, "path", { d: "M0 0L-20-14-14 0-20 14Z", fill: c });
-      el(rig, "ellipse", { cx: 0, cy: -34, rx: 38, ry: 16, fill: c });
-      el(rig, "ellipse", { cx: 6, cy: -28, rx: 26, ry: 8, fill: a });
-      if (extra === "fin") el(rig, "path", { d: "M-6-48L4-72 14-48Z", fill: c });
-      const flipper = el(rig, "g", { transform: "translate(6 -28)" });
-      el(flipper, "ellipse", { cx: -4, cy: 8, rx: 5, ry: 11, fill: shade(c) });
-      return {
-        head: [34, -46], hover: 30,
-        pose(p) {
-          set(fluke, `translate(-34 -34) rotate(${Math.sin(p) * 28})`);
-          set(flipper, `translate(6 -28) rotate(${Math.sin(p) * 20})`);
-          return { y: Math.sin(p) * 8, rotate: Math.cos(p) * 5 };
-        }
-      };
-    },
-    ceph(rig, c, a) {
-      const arms = [];
-      for (let i = 0; i < 6; i++) arms.push(el(rig, "path", { d: "", fill: "none", stroke: c, "stroke-width": 6, "stroke-linecap": "round" }));
-      el(rig, "ellipse", { cx: -4, cy: -40, rx: 20, ry: 26, fill: c });
-      return {
-        head: [0, -50], hover: 24,
-        pose(p) {
-          arms.forEach((arm, i) => {
-            const x = -16 + i * 6;
-            const w = Math.sin(p * 2 + i) * 8;
-            arm.setAttribute("d", `M${x} -22Q${x - 4 + w} -6 ${x - 10 - w} 6`);
-          });
-          return { y: Math.sin(p) * 10, rotate: Math.sin(p) * -6 };
-        }
-      };
-    },
-    jelly(rig, c, a) {
-      const tentacles = [];
-      for (let i = 0; i < 4; i++) tentacles.push(el(rig, "path", { d: "", fill: "none", stroke: a, "stroke-width": 4, "stroke-linecap": "round" }));
-      const bell = el(rig, "g", { transform: "translate(0 -46)" });
-      el(bell, "path", { d: "M-26 0Q-26-30 0-30T26 0Z", fill: c });
-      return {
-        head: [0, -60], hover: 40,
-        pose(p) {
-          set(bell, `translate(0 -46) scale(${1 + Math.sin(p * 2) * 0.08} ${1 - Math.sin(p * 2) * 0.1})`);
-          tentacles.forEach((t, i) => {
-            const x = -15 + i * 10;
-            const w = Math.sin(p * 2 + i) * 6;
-            t.setAttribute("d", `M${x} -46Q${x + w} -26 ${x - w} -8`);
-          });
-          return { y: -Math.abs(Math.sin(p)) * 12, rotate: 0 };
-        }
-      };
-    },
-    crab(rig, c, a, extra) {
-      const legs = [];
-      for (let i = 0; i < 3; i++) for (const side of [-1, 1]) legs.push([leg(rig, side * (10 + i * 7), -14, 14, 4, extra === "dots" ? "#2b2b2b" : shade(c)), side, i]);
-      if (extra !== "dots") for (const side of [-1, 1]) el(rig, "circle", { cx: side * 30, cy: -30, r: 9, fill: c });
-      el(rig, "ellipse", { cx: 0, cy: -20, rx: 26, ry: 14, fill: c });
-      markings(rig, extra, 0, -20, 26, 14, a);
-      return {
-        head: [6, -46],
-        pose(p) {
-          for (const [node, side, i] of legs) set(node, `translate(${side * (10 + i * 7)} -14) rotate(${side * 20 + Math.sin(p * 2 + i) * 22})`);
-          return { y: -Math.abs(Math.sin(p * 2)) * 2, rotate: Math.sin(p) * 3 };
-        }
-      };
-    },
-    turtle(rig, c, a) {
-      const flips = [leg(rig, -16, -12, 12, 9, c), leg(rig, 16, -12, 12, 9, c)];
-      el(rig, "path", { d: "M-30-12Q-28-44 0-44Q28-44 30-12Z", fill: a });
-      el(rig, "path", { d: "M-18-14L-10-34H10L18-14M-10-34L0-44 10-34", fill: "none", stroke: shade(a), "stroke-width": 3 });
-      return {
-        head: [34, -36],
-        pose(p) {
-          set(flips[0], `translate(-16 -12) rotate(${Math.sin(p) * 25})`);
-          set(flips[1], `translate(16 -12) rotate(${-Math.sin(p) * 25})`);
-          return { y: 0, rotate: Math.sin(p) * 2 };
-        }
-      };
-    },
-    snail(rig, c, a) {
-      const foot = el(rig, "g", {});
-      el(foot, "path", { d: "M-30 0Q-30-12-10-12H24Q34-12 34 0Z", fill: a });
-      el(rig, "circle", { cx: -6, cy: -30, r: 22, fill: c });
-      el(rig, "path", { d: "M-6-30m-14 0a14 14 0 1 0 14-14a8 8 0 1 0 6 8", fill: "none", stroke: shade(c), "stroke-width": 4, "stroke-linecap": "round" });
-      return {
-        head: [30, -36],
-        pose(p) {
-          set(foot, `scale(${1 + Math.sin(p) * 0.08} 1)`);
-          return { y: 0, rotate: 0 };
-        }
-      };
-    },
-    snake(rig, c) {
-      const body = el(rig, "path", { d: "", fill: "none", stroke: c, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" });
-      return {
-        head: [30, -34],
-        pose(p) {
-          let d = "";
-          for (let i = 0; i <= 8; i++) {
-            const x = -50 + i * 9;
-            const y = -10 + Math.sin(p * 2 - i * 0.9) * 7;
-            d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
-          }
-          body.setAttribute("d", d + "L24 -16");
-          return { y: 0, rotate: 0 };
-        }
-      };
-    },
-    seal(rig, c, a) {
-      const body = el(rig, "g", {});
-      el(body, "path", { d: "M-40-2Q-40-34 8-40Q30-40 30-14Q30 0 10 0Z", fill: c });
-      el(body, "path", { d: "M-40-2L-54-12-50 4Z", fill: shade(c) });
-      const flipper = leg(rig, 8, -14, 14, 9, shade(c));
-      return {
-        head: [26, -50],
-        pose(p) {
-          set(body, `scale(1 ${1 + Math.sin(p) * 0.08}) translate(0 ${-Math.sin(p) * 2})`);
-          set(flipper, `translate(8 -14) rotate(${Math.sin(p) * 30 - 20})`);
-          return { y: -Math.abs(Math.sin(p)) * 4, rotate: 0 };
-        }
-      };
-    },
-    ape(rig, c, a, extra) {
-      const t = extra === "curl" ? tail(rig, "curl", -18, -30, c, a) : null;
-      const legs = [leg(rig, -8, -22, 22, 9, shade(c)), leg(rig, 8, -22, 22, 9, shade(c))];
-      const back = leg(rig, -4, -50, 30, 8, shade(c));
-      el(rig, "ellipse", { cx: 0, cy: -40, rx: 20, ry: 24, fill: c });
-      el(rig, "ellipse", { cx: 4, cy: -36, rx: 11, ry: 14, fill: a, opacity: 0.8 });
-      const arm = leg(rig, 8, -50, 30, 8, c);
-      const amp = extra === "slow" ? 14 : 28;
-      return {
-        head: [6, -72],
-        pose(p) {
-          const s = Math.sin(p) * amp;
-          set(legs[0], `translate(-8 -22) rotate(${s})`);
-          set(legs[1], `translate(8 -22) rotate(${-s})`);
-          set(arm, `translate(8 -50) rotate(${s - 25})`);
-          set(back, `translate(-4 -50) rotate(${-s - 15})`);
-          if (t) set(t, `translate(-18 -30) rotate(${Math.sin(p * 0.5) * 10})`);
-          return { y: -Math.abs(Math.cos(p)) * 2, rotate: 6 };
-        }
-      };
-    }
-  };
-
-  function wingShape(parent, color, bat) {
-    if (bat) el(parent, "path", { d: "M0 0L-10-34-20-22-30-30-36-14-48-16Q-30 4 0 0Z", fill: color });
-    else el(parent, "path", { d: "M0 0Q-14-36-42-30Q-30-10 0 0Z", fill: color });
+  function walker(parent, id) {
+    const [c, a, k] = CHIBI[id];
+    const limb = k === "panda" ? "#2b2b2b" : shade(c, .86), far = shade(limb, .85);
+    const flip = g(parent);
+    set(flip, "translate(20 78) scale(-1 1)");
+    const wag = tail(flip, k, 0, 0, k === "panda" ? "#2b2b2b" : c, a);
+    const leg = (x, fill) => {
+      const pivot = g(parent);
+      el(pivot, "rect", { x: -6.5, y: -2, width: 13, height: 23, rx: 6.5, fill });
+      if (HOOF[id]) el(pivot, "rect", { x: -6.5, y: 15, width: 13, height: 6, rx: 3, fill: HOOF[id] });
+      return [pivot, x];
+    };
+    const legs = [leg(30.5, far), leg(60.5, far)];
+    shape(parent, "M16 82C16 66 30 62 48 62C70 62 84 68 84 84C84 100 68 102 48 102C28 102 16 98 16 82Z", c);
+    oval(parent, 52, 94, 22, 8, a, { opacity: .9 });
+    if (k === "stripes") line(parent, "M30 66l2 12M42 63l2 13", "#3a2416", 4);
+    if (k === "spots") { oval(parent, 32, 77, 9, 7, "#333333"); oval(parent, 50, 70, 6, 5, "#333333"); }
+    legs.push(leg(36.5, limb), leg(68.5, limb));
+    const swing = (angles) => legs.forEach(([pivot, x], i) => set(pivot, `translate(${x} 90) rotate(${angles[i].toFixed(1)})`));
+    swing([10, -8, -8, 10]);
+    return { wag, swing };
   }
-  function panda(extra, c, a) { return extra === "panda" ? a : c; }
+
+  /* The two bodies and their shared head, scaled so the head stays about 64px. */
+  function chibi(rig, id, head, size) {
+    const holder = g(rig);
+    set(holder, `scale(${size.toFixed(3)})`);
+    const sit = g(holder, "avatar-sit");
+    const walk = g(holder, "avatar-walk");
+    const fit = 64 / 72, stride = 64 / 70;
+    const sitting = g(sit), walking = g(walk);
+    set(sitting, `scale(${fit.toFixed(4)}) translate(-50 -111)`);
+    set(walking, `scale(${stride.toFixed(4)}) translate(-58 -111)`);
+    plush(sitting, id);
+    const legs = walker(walking, id);
+    let face = head;
+    if (OWN_HEADS.has(id)) {
+      face = el(holder, "image", { width: 64, height: 64, class: "creek-buddy", href: "animals/heads/" + id + ".svg" });
+    } else holder.appendChild(face);
+    const show = moving => {
+      sit.setAttribute("display", moving ? "none" : "inline");
+      walk.setAttribute("display", moving ? "inline" : "none");
+      face.setAttribute("x", ((moving ? (44 - 58) * stride : (14 - 50) * fit)).toFixed(1));
+      face.setAttribute("y", ((moving ? (20 - 111) * stride : (4 - 111) * fit)).toFixed(1));
+    };
+    return { show, legs };
+  }
+
   // A darker version of a hex colour for legs and far-side parts.
-  function shade(hex) {
+  function shade(hex, k = 0.78) {
     const n = parseInt(String(hex).slice(1), 16);
     if (!Number.isFinite(n)) return hex;
-    const f = v => Math.round(v * 0.78).toString(16).padStart(2, "0");
+    const f = v => Math.round(v * k).toString(16).padStart(2, "0");
     return "#" + f(n >> 16 & 255) + f(n >> 8 & 255) + f(n & 255);
   }
 
@@ -452,21 +253,26 @@
       };
     }
 
-    const rig = el(breathe, "g", { class: "avatar-rig", transform: `scale(${scale})` });
-    const built = PLANS[plan](rig, color, accent, extra);
-    const [hx, hy] = built.head;
-    head.setAttribute("x", hx * scale - 32);
-    head.setAttribute("y", hy * scale - 38);
-    breathe.appendChild(head);
-    const hover = (built.hover || 0) * scale;
+    const rig = g(breathe, "avatar-rig");
+    // A small range of sizes: a mouse is still smaller than a bear, but both read on a phone.
+    const parts = chibi(rig, CHIBI[id] ? id : "cat", head, Math.max(0.9, Math.min(1.15, 0.5 + scale / 2)));
+    parts.show(false);
     return {
-      plan, hover, sprite: false,
+      plan, hover: 0, sprite: false,
       pose(distance, moving) {
         advance(moving);
-        // Flyers and swimmers keep moving gently even when resting.
-        const { y, rotate } = built.pose(moving || built.hover ? phase : 0);
-        // Lean into the walk a little.
-        set(mover, `translate(0 ${(-hover + y * scale).toFixed(1)}) rotate(${(rotate + (moving ? 2 : 0)).toFixed(1)})`);
+        parts.show(Boolean(moving));
+        const s = Math.sin(moving ? phase : 0);
+        if (!moving) { set(mover, "translate(0 0)"); return; }
+        set(parts.legs.wag, `rotate(${(s * 10).toFixed(1)})`);
+        if (plan === "hop") {
+          const m = spriteMotion("hop", phase);
+          parts.legs.swing([10, -8, -8, 10]);
+          set(mover, `translate(0 ${m.y.toFixed(1)}) rotate(${m.rotate.toFixed(1)}) scale(${m.sx.toFixed(3)} ${m.sy.toFixed(3)})`);
+        } else {
+          parts.legs.swing([-26 * s, 26 * s, 26 * s, -26 * s]);
+          set(mover, `translate(0 ${(-Math.abs(Math.cos(phase)) * 3).toFixed(1)}) rotate(2)`);
+        }
       }
     };
   }

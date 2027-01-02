@@ -54,9 +54,9 @@
   --cta-ink: #fffaf0;
   --cta-edge: var(--pine-deep);
 
-  --radius-s: 10px;
-  --radius-m: 14px;
-  --radius-l: 20px;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 8px;
 
   font-family: var(--font-body);
 }
@@ -108,7 +108,7 @@ h1, h2, h3,
 .app .topbar {
   align-items: center;
   padding-block: .25rem .5rem;
-  border-block-end: 1px solid var(--line);
+  border-block-end: 0;
 }
 
 .brand {
@@ -122,7 +122,7 @@ h1, h2, h3,
   inline-size: 32px;
   block-size: 32px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   display: block;
 }
 
@@ -244,14 +244,14 @@ html[data-scheme="dark"] .visitor-label {
 .app .timer-controls .secondary-button,
 .secondary-button {
   border-radius: var(--radius-m);
-  border: 2px solid var(--line-strong);
+  border: 0;
   background: var(--surface);
   color: var(--ink);
   font-weight: 800;
 }
 
 .quick-button {
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .session-tools .quick-button,
@@ -261,7 +261,7 @@ html[data-scheme="dark"] .visitor-label {
 }
 
 #music-toggle.enabled {
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .text-button {
@@ -397,7 +397,7 @@ html[data-scheme="dark"] .eyebrow {
 /* Toggles */
 .toggle,
 .toggle::after {
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .toggle-row input:checked + .toggle {
@@ -416,7 +416,7 @@ html[data-scheme="dark"] .toggle-row input:checked + .toggle {
 .stage-edit-card {
   padding: .75rem;
   margin-block-end: .5rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-m);
   background: var(--panel);
 }
@@ -450,8 +450,8 @@ input[type="file"]::file-selector-button {
   min-block-size: 40px;
   margin-inline-end: .75rem;
   padding: .5rem .875rem;
-  border: 2px solid var(--line-strong);
-  border-radius: 999px;
+  border: 0;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -461,7 +461,7 @@ input[type="file"]::file-selector-button {
 
 /* Treasure and journal */
 #treasure-dialog .secondary-button {
-  border: 2px solid var(--line-strong);
+  border: 0;
   border-radius: var(--radius-m);
   font-weight: 800;
 }
@@ -483,7 +483,7 @@ input[type="file"]::file-selector-button {
 
 .sticker {
   border-radius: var(--radius-s);
-  border: 2px dashed var(--line-strong);
+  border: 0;
   color: var(--line-strong);
   font-family: var(--font-display);
   font-weight: 600;
@@ -518,24 +518,24 @@ html[data-scheme="dark"] .camera-heading {
   block-size: 12px;
   max-inline-size: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--panel);
   overflow: hidden;
 }
 
 .camera-tools progress::-webkit-progress-bar {
   background: var(--panel);
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .camera-tools progress::-webkit-progress-value {
   background: var(--leaf);
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .camera-tools progress::-moz-progress-bar {
   background: var(--leaf);
-  border-radius: 999px;
+  border-radius: 6px;
 }
 
 .camera-tools label {
@@ -614,7 +614,7 @@ html[data-scheme="dark"] .camera-heading {
   min-inline-size: 1.5rem;
   block-size: 1.5rem;
   padding-inline: .375rem;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--sun);
   color: var(--pine-deep);
   font-size: .75rem;
@@ -743,7 +743,7 @@ html[data-scheme="dark"] .camera-heading {
   gap: .375rem;
   min-block-size: 140px;
   padding: .75rem .5rem;
-  border: 2px solid var(--line);
+  border: 0;
   border-radius: var(--radius-m);
   background: var(--surface);
   color: var(--ink);
