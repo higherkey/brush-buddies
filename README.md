@@ -137,7 +137,11 @@ Phones near each other can share one brush. The main phone runs the timer and pl
 
 **Joining.** The main phone shows four pictures and a square code. A friend taps the same pictures, scans the square code with their camera, or opens a link sent to them. A scanned or sent link opens in the browser, which on iPhone keeps separate progress from the home screen app, so tapping the pictures is the way to join from the installed app.
 
+**The group.** Every phone shows everyone: its own animal leads, and the others follow on its trail and in the strip under it.
+
 **Dropping out.** A friend who goes quiet leaves the trail after a few seconds. A phone that loses the main one carries its timer on by itself.
+
+**Closed by accident.** For ten minutes, reopening the app brings a half-done brush back, paused, and a phone that was brushing together rejoins with the same code. **Start over**, **Stop** and **Leave** forget it on purpose. The service worker opens the app without internet, so a solo brush comes back offline too. `node --test tests/resume-browser.cjs` checks this.
 
 **Privacy.** The relay passes on animal names from the built-in list, stage lengths, stage emoji and the timer position. No names, typed text, location or account details are sent. The relay logs nothing and stores only a room's random key, which it forgets a couple of minutes after everyone leaves.
 
