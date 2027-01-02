@@ -180,6 +180,8 @@
   };
 
   const KEY = "brushBuddiesSettingsV2";
+  const RESUME_KEY = "brushBuddiesResumeV1";
+  const RESUME_MS = 10 * 60000; // after this long a half-done brush is forgotten
   const CIRC = 2 * Math.PI * 99;
   const GRACE = 2500;
 
@@ -246,6 +248,7 @@
   let followed = null; // the main phone's brush being mirrored, and how much of it happened here
   let ownStages = null; // this phone's own stage plan while it borrows the main phone's
   let quiet = false; // only the main phone plays music
+  let untouched = true; // nothing brushed since the page opened, so a kept brush may come back
 
   let hold = null;
   let dragging = false;
@@ -846,7 +849,75 @@
     $("camera-view").hidden = !motionOn;
     $("camera-view").dataset.region = settings.motionRegion;
     syncMusic();
+    keepBrush();
     emit("render", snapshot());
+  }
+
+  /* A brush in progress is kept on the phone, so closing or reloading by accident
+     doesn't lose it. A joined phone keeps its finished one too, so the main phone
+     can't start it over. */
+  function forgetBrush() {
+    try {
+      localStorage.removeItem(RESUME_KEY);
+    } catch {}
+  }
+
+  function keepBrush() {
+    const done = phase === "done";
+    if (done && !following) {
+      // Only a brush that just finished here is forgotten, not one kept by another profile.
+      if (readBrush()?.sessionId === sessionId) forgetBrush();
+      return;
+    }
+    if (!done && !sessionElapsed && phase !== "running") return;
+    try {
+      localStorage.setItem(RESUME_KEY, JSON.stringify({
+        at: Date.now(), scope: window.BB_PROFILE_SCOPE || "", sessionId, buddy: selected,
+        stages: settings.stages, borrowed: Boolean(ownStages), progress: stageProgress,
+        stageIndex, stageLeft, breakLeft, sessionElapsed, phase, pausedFrom,
+        followed: followed && { session: followed.session, seen: followed.seen, real: followed.real, over: Boolean(followed.over) }
+      }));
+    } catch {}
+  }
+
+  function readBrush() {
+    try {
+      return JSON.parse(localStorage.getItem(RESUME_KEY) || "null");
+    } catch {
+      return null;
+    }
+  }
+
+  // Comes back paused: one tap carries on, and nothing counts down while nobody is brushing.
+  function resumeBrush() {
+    const saved = readBrush();
+    if (!saved || !(Date.now() - saved.at < RESUME_MS) || saved.scope !== (window.BB_PROFILE_SCOPE || "")) return;
+    if (!Array.isArray(saved.stages) || !saved.stages[saved.stageIndex]) return;
+    const shape = stages => stages.map(s => s.id + ":" + s.seconds).join();
+    // The stages were edited since, so the old positions no longer mean anything.
+    if (!saved.borrowed && shape(saved.stages) !== shape(settings.stages)) return;
+    if (saved.borrowed) {
+      ownStages ||= settings.stages;
+      settings.stages = cloneStages(saved.stages);
+      quiet = true;
+    }
+    if (COLLECTION && (COLLECTION.unlocked(saved.buddy) || COLLECTION.daily() === saved.buddy)) selected = saved.buddy;
+    sessionId = saved.sessionId;
+    Object.keys(stageProgress).forEach(k => delete stageProgress[k]);
+    Object.assign(stageProgress, saved.progress);
+    stageIndex = saved.stageIndex;
+    stageLeft = saved.stageLeft;
+    breakLeft = saved.breakLeft;
+    sessionElapsed = saved.sessionElapsed;
+    const onBreak = saved.phase === "break" || (saved.phase !== "running" && saved.pausedFrom === "break" && saved.breakLeft > 0);
+    pausedFrom = onBreak ? "break" : "running";
+    phase = saved.phase === "done" || saved.phase === "ready" ? saved.phase : "paused";
+    followed = saved.followed ? { ...saved.followed, plan: "", last: sessionElapsed, at: performance.now(), brushing: false } : null;
+    applyTheme();
+    renderStages();
+    renderMusicButton();
+    render();
+    if (phase === "paused") say("Welcome back! Tap Resume to finish your brush.");
   }
 
   function stopClock() {
@@ -964,6 +1035,7 @@
   }
 
   function start() {
+    untouched = false;
     if (following) {
       say("The main phone is in charge of the timer. Brush along!");
       return;
@@ -1011,6 +1083,7 @@
 
   function jump(i) {
     if (following || i < 0 || i >= settings.stages.length) return;
+    untouched = false;
     const was = phase === "running";
     stopClock();
     saveStageLeft();
@@ -1755,7 +1828,10 @@
       start();
     }
   });
-  $("reset-button").addEventListener("click", reset);
+  $("reset-button").addEventListener("click", () => {
+    if (!following) forgetBrush(); // starting over on purpose
+    reset();
+  });
   $("music-toggle").addEventListener("click", toggleMusic);
   $("buddy").addEventListener("pointerdown", pokeBuddy);
   $("buddy").addEventListener("animationend", e => {
@@ -1838,6 +1914,8 @@
     visitorDate = COLLECTION.load().daily.date;
     applyTheme();
     reset();
+    // A signed-in child's brush can only come back once their profile is chosen.
+    if (untouched) resumeBrush();
   }
   function refreshDailyVisitor() {
     if (!COLLECTION || settings.experience !== 'adventure' || sessionElapsed > 0 || !['ready', 'motion-wait'].includes(phase)) return;
@@ -1861,4 +1939,5 @@
   renderMusicButton();
   save();
   say("Ready for the trail? Grab your toothbrush!");
+  resumeBrush();
 })();

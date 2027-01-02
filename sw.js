@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "brush-buddies-shell-v46";
+const CACHE_NAME = "brush-buddies-shell-v47";
 const APP_SHELL = [
   "./home.css?v=0.14.0",
   "./brand.css?v=0.14.0",
@@ -110,7 +110,7 @@ const APP_SHELL = [
   "./layout.css?v=0.16.0",
   "./rarity.js?v=0.14.0",
   "./together-core.js?v=0.15.1",
-  "./together.js?v=0.15.1",
+  "./together.js?v=0.15.2",
   "./together.css?v=0.15.1",
   "./sync-config.js?v=0.15.0",
   "./vendor/qrcode-generator/qrcode.js?v=2.0.4",
@@ -217,7 +217,7 @@ const APP_SHELL = [
   "./stories/trail/turtle.md",
   "./stories/trail/leopard.md",
   "./stories/trail/eagle.md",
-  "./app.js?v=0.15.2",
+  "./app.js?v=0.15.3",
   "./buddy-menu.js?v=0.3.0",
   "./buddy-menu.css?v=0.3.0",
   "./camera-helper.js?v=0.8.0",
